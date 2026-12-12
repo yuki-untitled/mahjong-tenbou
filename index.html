@@ -4,7 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="msapplication-TileColor" content="#0b7a90">
-  <meta name="theme-color" content="#f3fafc">
+  <meta name="theme-color" content="#dcebf1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a2230" media="(prefers-color-scheme: dark)">
+  <style>
+    /* 読み込み中や、時計の裏が白くならないよう、先に背景色を塗る。仕様: docs/spec/theme.md#アプリの外側の色 */
+    html { background-color: #dcebf1; }
+    @media (prefers-color-scheme: dark) { html { background-color: #0a2230; } }
+  </style>
   <meta name="description" content="麻雀の手牌から、得点や牌効率を計算する Web アプリケーション。オフラインでも動作可能。">
   <meta property="og:title" content="麻雀点棒 (Mahjong Tenbou)">
   <meta property="og:type" content="website">
