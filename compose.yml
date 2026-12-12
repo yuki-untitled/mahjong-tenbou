@@ -1,0 +1,14 @@
+# 仕様: docs/spec/docker.md#設定
+services:
+  mahjong-calc:
+    build: .
+    ports:
+      - '${HOST_BIND:-127.0.0.1}:${HOST_PORT:-8787}:8787'
+    environment:
+      CLIENT_IP_HEADER: ${CLIENT_IP_HEADER-cf-connecting-ip}
+    volumes:
+      - room-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  room-data:

@@ -1,0 +1,16 @@
+.git
+.github
+.husky
+.vscode
+node_modules
+dist
+data
+coverage
+docs
+wasm/decomposer/target
+wasm/decomposer/pkg
+*.md
+!wasm/decomposer/**/*.md
+Dockerfile
+compose.yml
+.dockerignore
