@@ -2,7 +2,7 @@ locale:
   name: English
 translation:
   header:
-    title: Mahjong Score Calculator
+    title: Mahjong Tenbou
     update: Update
     help: Help
     scoring-table: Scoring Table

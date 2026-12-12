@@ -1,4 +1,4 @@
-# mahjong-calc
+# 麻雀点棒 (Mahjong Tenbou)
 
 [![CI](https://github.com/yuki-untitled/mahjong-calc/workflows/CI/badge.svg)](https://github.com/yuki-untitled/mahjong-calc/actions?query=workflow%3ACI)
 [![LICENSE](https://img.shields.io/github/license/yuki-untitled/mahjong-calc)](./LICENSE)

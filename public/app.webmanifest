@@ -1,6 +1,6 @@
 {
-  "name": "麻雀得点計算機",
-  "short_name": "得点計算",
+  "name": "麻雀点棒",
+  "short_name": "点棒",
   "categories": ["utilities"],
   "description": "麻雀の手牌を入力して、待ち牌と得点を計算します。",
   "dir": "ltr",

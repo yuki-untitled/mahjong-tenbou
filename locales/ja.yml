@@ -2,7 +2,7 @@ locale:
   name: 日本語
 translation:
   header:
-    title: 麻雀得点計算機
+    title: 麻雀点棒
     update: アップデート
     help: ヘルプ
     scoring-table: 得点早見表

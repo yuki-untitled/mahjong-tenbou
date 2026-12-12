@@ -2,7 +2,7 @@ locale:
   name: 한국어
 translation:
   header:
-    title: 마작 점수 계산기
+    title: 마작 텐보
     update: 업데이트
     help: 도움말
     scoring-table: 점수표
