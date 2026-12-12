@@ -27,8 +27,8 @@ This app is available in Japanese, English, Simplified Chinese, and Korean. To t
 
 - 三人麻雀 (3 麻): [仕様](./docs/spec/sanma.md)
 - オープン立直 (ローカルルール): [仕様](./docs/spec/open-riichi.md)
-- ルールのカスタマイズ (赤ドラの枚数など): [使用方法](./docs/how-to-use.md#ルール設定)
-- 対局ルーム (複数の端末で点数を共有): [仕様](./docs/spec/game-room.md) / [サーバーの構築手順](./docs/server-setup.md)
+- ルールのカスタマイズ (赤ドラの枚数など): [使用方法](./docs/how-to-use-4p.md#ルール設定)
+- 対局ルーム (複数の端末で点数を共有): [仕様](./docs/spec/game-room.md) / [サーバーの構築手順](./docs/server-setup.md) / [Docker での起動](./docs/docker-setup.md)
 
 This project is based on [livewing/mahjong-calc](https://github.com/livewing/mahjong-calc) (MIT License) and adds sanma (3-player), open riichi, customizable rules, and a self-hosted game room.
 
