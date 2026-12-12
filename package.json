@@ -19,10 +19,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/livewing/mahjong-calc.git"
+    "url": "https://github.com/yuki-untitled/mahjong-tenbou.git"
   },
   "bugs": {
-    "url": "https://github.com/livewing/mahjong-calc/issues"
+    "url": "https://github.com/yuki-untitled/mahjong-tenbou/issues"
   },
   "private": true,
   "dependencies": {

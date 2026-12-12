@@ -9,8 +9,8 @@
 ## Clone and run
 
 ```
-$ git clone https://github.com/livewing/mahjong-calc.git
-$ cd mahjong-calc
+$ git clone https://github.com/yuki-untitled/mahjong-tenbou.git
+$ cd mahjong-tenbou
 $ npm i
 $ npm run build:wasm
 $ npm run dev
@@ -47,7 +47,7 @@ Bundle output directory is `dist/`.
 
 ## Translating
 
-See [#153](https://github.com/livewing/mahjong-calc/issues/153) for discussion on localization.
+See [#153](https://github.com/livewing/mahjong-calc/issues/153) in the original project for discussion on localization.
 
 ### New languages
 
