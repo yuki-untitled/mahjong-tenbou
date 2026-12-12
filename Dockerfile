@@ -21,6 +21,9 @@ COPY package.json package-lock.json ./
 COPY --from=wasm /src/wasm/decomposer/pkg ./wasm/decomposer/pkg
 RUN npm ci
 COPY . .
+# 仕様: docs/spec/docker.md#バージョン情報
+ARG COMMIT_HASH=
+ENV COMMIT_HASH=${COMMIT_HASH}
 RUN npm run build \
  && npm prune --omit=dev
 

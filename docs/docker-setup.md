@@ -16,6 +16,14 @@ docker compose up --build
 docker compose up --build -d
 ```
 
+### コミットのハッシュ
+
+アプリの「情報」には、ビルドしたコミットのハッシュが表示されます。Docker のビルドには git がないため、渡さないと `unknown` になります。表示したいときは、環境変数 `COMMIT_HASH` で渡します。
+
+```sh
+COMMIT_HASH=$(git rev-parse HEAD) docker compose up --build -d
+```
+
 ## 設定
 
 環境変数で指定します。シェルで指定するか、リポジトリの直下に `.env` ファイルを置きます。

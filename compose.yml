@@ -1,7 +1,10 @@
 # 仕様: docs/spec/docker.md#設定
 services:
   mahjong-calc:
-    build: .
+    build:
+      context: .
+      args:
+        COMMIT_HASH: ${COMMIT_HASH:-}
     ports:
       - '${HOST_BIND:-127.0.0.1}:${HOST_PORT:-8787}:8787'
     environment:
