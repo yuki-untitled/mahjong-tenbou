@@ -43,28 +43,6 @@ export const useBoundingClientRect = <T extends HTMLElement>() => {
   return [ref, boundingClientRect] as const;
 };
 
-// 画面の上の安全領域（時計・ノッチの高さ、px）。ない環境では 0。
-// 仕様: docs/spec/layout.md#画面の上端ステータスバーの裏
-export const useSafeAreaTop = () => {
-  const [top, setTop] = useState(0);
-
-  useEffect(() => {
-    const probe = document.createElement('div');
-    probe.style.cssText =
-      'position:fixed;top:0;visibility:hidden;pointer-events:none;height:env(safe-area-inset-top)';
-    document.body.appendChild(probe);
-    const f = () => setTop(probe.offsetHeight);
-    f();
-    window.addEventListener('resize', f);
-    return () => {
-      window.removeEventListener('resize', f);
-      probe.remove();
-    };
-  }, []);
-
-  return top;
-};
-
 export const useWindowSize = () => {
   const [windowSize, setWindowSize] = useState({
     width: window.innerWidth,

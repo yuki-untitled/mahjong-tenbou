@@ -2,14 +2,26 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
   <meta name="msapplication-TileColor" content="#0b7a90">
   <meta name="theme-color" content="#dcebf1" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0a2230" media="(prefers-color-scheme: dark)">
   <style>
-    /* 読み込み中や、時計の裏が白くならないよう、先に背景色を塗る。仕様: docs/spec/theme.md#アプリの外側の色 */
-    html { background-color: #dcebf1; }
-    @media (prefers-color-scheme: dark) { html { background-color: #0a2230; } }
+    /* 読み込み中や、時計の裏が白くならないよう、先に背景色を塗る。--outer-color は、テーマ設定に合わせて App が書き換える。
+       仕様: docs/spec/theme.md#アプリの外側の色 */
+    :root { --outer-color: #dcebf1; }
+    @media (prefers-color-scheme: dark) { :root { --outer-color: #0a2230; } }
+    html { background-color: var(--outer-color); }
+    /* iOS の PWA で、ステータスバーにぼかしがかからないようにする、見えない帯。
+       画面の最上端に固定した、全幅・背景色つきの要素があると、システムはぼかしの代わりにその色を塗る。
+       文字で切り抜いて何も描かないので、内容を隠さない。仕様: docs/spec/layout.md#画面の上端ステータスバーのぼかし */
+    #status-edge {
+      position: fixed; top: 0; left: 0; right: 0; height: 11px;
+      z-index: 2147483647; pointer-events: none;
+      background-color: var(--outer-color);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    @media (min-width: 640px) { #status-edge { display: none; } }
   </style>
   <meta name="description" content="麻雀の手牌から、得点や牌効率を計算する Web アプリケーション。オフラインでも動作可能。">
   <meta property="og:title" content="麻雀点棒 (Mahjong Tenbou)">
@@ -31,6 +43,7 @@
   <title>麻雀点棒</title>
 </head>
 <body>
+  <div id="status-edge" aria-hidden="true"></div>
   <div id="app"></div>
   <script type="module" src="/src/index.tsx"></script>
 </body>
