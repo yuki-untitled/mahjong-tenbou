@@ -8,6 +8,8 @@ translation:
     scoring-table: 得点早見表
     settings: 設定
     room: 対局
+    calculator: 計算
+    navigation: ナビゲーション
   table-settings:
     round-wind: 場風
     seat-wind: 自風

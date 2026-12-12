@@ -5,6 +5,7 @@ import { usePrefersColorScheme } from '../hooks/dom';
 import { AppContentLoading } from './AppContentLoading';
 import { Footer } from './Footer';
 import { Header } from './Header';
+import { Toolbar } from './Toolbar';
 
 const wrapperClasses = {
   light: 'flex flex-col min-h-screen touch-manipulation',
@@ -37,6 +38,7 @@ export const App: FC = () => {
         <AppContent />
       </Suspense>
       <Footer />
+      <Toolbar />
     </div>
   );
 };

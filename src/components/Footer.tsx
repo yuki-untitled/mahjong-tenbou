@@ -19,7 +19,7 @@ const Link: FC<{ href: string; children?: React.ReactNode }> = ({
 export const Footer: FC = () => {
   const { i18n } = useTranslation();
   return (
-    <footer className="flex flex-col gap-2 bg-neutral-300 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] text-xs text-neutral-700 transition dark:bg-neutral-700 dark:text-neutral-300">
+    <footer className="flex flex-col gap-2 bg-neutral-300 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+4.75rem)] pl-[max(0.5rem,env(safe-area-inset-left))] text-xs text-neutral-700 transition sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] dark:bg-neutral-700 dark:text-neutral-300">
       <p>
         &copy; <Link href="https://livewing.net/">livewing.net</Link>,{' '}
         <Link href="https://irulog.me/">irulog.me</Link>

@@ -8,6 +8,8 @@ translation:
     scoring-table: 得分速查表
     settings: 设置
     room: 对局
+    calculator: 计算
+    navigation: 导航
   table-settings:
     round-wind: 场风
     seat-wind: 自风

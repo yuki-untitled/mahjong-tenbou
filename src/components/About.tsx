@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import type React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { FaGithub } from 'react-icons/fa';
+import { MdHelp } from 'react-icons/md';
 import packageJSON from '../../package.json';
 
 declare global {
@@ -37,11 +38,18 @@ export const About: FC = () => {
           </h3>
         </div>
       </div>
-      <div className="flex">
+      <div className="flex flex-wrap gap-4">
         <Link href="https://github.com/yuki-untitled/mahjong-calc">
           <div className="flex items-center gap-2">
             <FaGithub size="1.8rem" />
             GitHub
+          </div>
+        </Link>
+        {/* 幅 640px 未満では、ヘッダーにヘルプがない。仕様: docs/spec/toolbar.md#ヘッダー */}
+        <Link href="https://github.com/yuki-untitled/mahjong-calc/blob/main/docs/how-to-use.md">
+          <div className="flex items-center gap-2">
+            <MdHelp size="1.8rem" />
+            {t('header.help')}
           </div>
         </Link>
       </div>

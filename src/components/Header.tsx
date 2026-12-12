@@ -52,67 +52,70 @@ export const Header: FC = () => {
             <div className="hidden sm:block">{t('header.update')}</div>
           </button>
         )}
-        <a
-          href="https://github.com/yuki-untitled/mahjong-calc/blob/main/docs/how-to-use.md"
-          target="_blank"
-          rel="noreferrer"
-          className={buttonClasses.default}
-        >
-          <MdHelp size="1.8rem" />
-          <div className="hidden sm:block">{t('header.help')}</div>
-        </a>
-        <button
-          type="button"
-          className={
-            currentScreen === 'room'
-              ? buttonClasses.active
-              : buttonClasses.default
-          }
-          onClick={() =>
-            dispatch({
-              type: 'set-current-screen',
-              payload: currentScreen === 'room' ? 'main' : 'room'
-            })
-          }
-        >
-          <MdGroups size="1.8rem" />
-          <div className="hidden sm:block">{t('header.room')}</div>
-        </button>
-        <button
-          type="button"
-          className={
-            currentScreen === 'scoring-table'
-              ? buttonClasses.active
-              : buttonClasses.default
-          }
-          onClick={() =>
-            dispatch({
-              type: 'set-current-screen',
-              payload:
-                currentScreen === 'scoring-table' ? 'main' : 'scoring-table'
-            })
-          }
-        >
-          <MdTableView size="1.8rem" />
-          <div className="hidden sm:block">{t('header.scoring-table')}</div>
-        </button>
-        <button
-          type="button"
-          className={
-            currentScreen === 'settings'
-              ? buttonClasses.active
-              : buttonClasses.default
-          }
-          onClick={() =>
-            dispatch({
-              type: 'set-current-screen',
-              payload: currentScreen === 'settings' ? 'main' : 'settings'
-            })
-          }
-        >
-          <MdSettings size="1.8rem" />
-          <div className="hidden sm:block">{t('header.settings')}</div>
-        </button>
+        {/* 幅 640px 未満では、画面の切り替えを、下のツールバーに移す。仕様: docs/spec/toolbar.md#ヘッダー */}
+        <div className="hidden items-center gap-1 sm:flex">
+          <a
+            href="https://github.com/yuki-untitled/mahjong-calc/blob/main/docs/how-to-use.md"
+            target="_blank"
+            rel="noreferrer"
+            className={buttonClasses.default}
+          >
+            <MdHelp size="1.8rem" />
+            <div className="hidden sm:block">{t('header.help')}</div>
+          </a>
+          <button
+            type="button"
+            className={
+              currentScreen === 'room'
+                ? buttonClasses.active
+                : buttonClasses.default
+            }
+            onClick={() =>
+              dispatch({
+                type: 'set-current-screen',
+                payload: currentScreen === 'room' ? 'main' : 'room'
+              })
+            }
+          >
+            <MdGroups size="1.8rem" />
+            <div className="hidden sm:block">{t('header.room')}</div>
+          </button>
+          <button
+            type="button"
+            className={
+              currentScreen === 'scoring-table'
+                ? buttonClasses.active
+                : buttonClasses.default
+            }
+            onClick={() =>
+              dispatch({
+                type: 'set-current-screen',
+                payload:
+                  currentScreen === 'scoring-table' ? 'main' : 'scoring-table'
+              })
+            }
+          >
+            <MdTableView size="1.8rem" />
+            <div className="hidden sm:block">{t('header.scoring-table')}</div>
+          </button>
+          <button
+            type="button"
+            className={
+              currentScreen === 'settings'
+                ? buttonClasses.active
+                : buttonClasses.default
+            }
+            onClick={() =>
+              dispatch({
+                type: 'set-current-screen',
+                payload: currentScreen === 'settings' ? 'main' : 'settings'
+              })
+            }
+          >
+            <MdSettings size="1.8rem" />
+            <div className="hidden sm:block">{t('header.settings')}</div>
+          </button>
+        </div>
       </div>
     </header>
   );

@@ -8,6 +8,8 @@ translation:
     scoring-table: Scoring Table
     settings: Settings
     room: Game Room
+    calculator: Calculator
+    navigation: Navigation
   table-settings:
     round-wind: Round Wind
     seat-wind: Seat Wind
