@@ -110,12 +110,18 @@ export const TileKeyboard: FC = () => {
                 </React.Fragment>
               )
             )}
+            {/* 3 人麻雀は、最後の行が 10 枠なので、赤牌が 1 種類のときも 10 枠に揃える */}
+            {sanma && !(showNonRed && showRed) && <div className="w-full" />}
           </div>
         )
       )}
       <div className="flex gap-px">
-        {sanma &&
-          ([1, 9] as const).map(n => plainButton({ type: 'm', n } as Tile))}
+        {sanma && (
+          <>
+            {([1, 9] as const).map(n => plainButton({ type: 'm', n } as Tile))}
+            <div className="w-full" />
+          </>
+        )}
         {([1, 2, 3, 4, 5, 6, 7] as const).map(n =>
           plainButton({ type: 'z', n })
         )}
@@ -125,7 +131,7 @@ export const TileKeyboard: FC = () => {
             <div className="w-full" />
           </>
         )}
-        {showNonRed && showRed && <div className="w-full" />}
+        {!sanma && showNonRed && showRed && <div className="w-full" />}
       </div>
     </div>
   );
