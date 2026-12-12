@@ -1,6 +1,7 @@
 import React, { type FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
+import { useWindowSize } from '../hooks/dom';
 import Stick100 from '../images/point-stick/100.svg?react';
 import Stick1000 from '../images/point-stick/1000.svg?react';
 import { doraLimit, instantiateMeld, isDoubleRiichi } from '../lib/input';
@@ -9,7 +10,9 @@ import type { Tile as TileType } from '../lib/tile';
 import { Tile } from './tile';
 
 const scrollMargin = 48;
-const headerHeight = 48;
+// 幅 640px 以上のときだけ、ヘッダー（高さ 48px）がある。仕様: docs/spec/toolbar.md#ヘッダー
+const headerHeightWide = 48;
+const headerBreakpoint = 640;
 
 interface InputGlanceProps {
   rulePosition?: number | undefined;
@@ -31,6 +34,8 @@ export const InputGlance: FC<InputGlanceProps> = ({
     }
   ] = useStore();
   const { t } = useTranslation();
+  const { width } = useWindowSize();
+  const headerHeight = width >= headerBreakpoint ? headerHeightWide : 0;
 
   if (rulePosition - headerHeight - scrollMargin >= 0) return null;
 
@@ -72,7 +77,7 @@ export const InputGlance: FC<InputGlanceProps> = ({
   ].join(' · ');
 
   return (
-    <div className="fixed top-12 z-20 flex w-full flex-col gap-1 bg-white/80 p-2 shadow backdrop-blur dark:bg-neutral-800/80 lg:hidden">
+    <div className="fixed top-0 z-20 sm:top-12 flex w-full flex-col gap-1 bg-white/80 p-2 shadow backdrop-blur dark:bg-neutral-800/80 lg:hidden">
       <div className="flex justify-between gap-2">
         <div className="font-bold">{t('settings.rule')}</div>
         <div className="flex-1 truncate text-right">{ruleName}</div>

@@ -16,9 +16,10 @@ iOS の Safari などでページを共有したとき、共有のプレビュ�
 | `<title>` | 麻雀点棒 |
 | `og:title` | 麻雀点棒 (Mahjong Tenbou) |
 | マニフェストの `name` | 麻雀点棒 |
-| マニフェストの `short_name`、`apple-mobile-web-app-title`（ホーム画面のアイコンの下） | 点棒 |
+| マニフェストの `short_name`、`apple-mobile-web-app-title`（ホーム画面のアイコンの下） | 麻雀点棒 |
 | README の見出し | 麻雀点棒 (Mahjong Tenbou) |
 
+- ホーム画面のアイコンの下にも、短くせず、4 文字の「麻雀点棒」を出す（「点棒」だけでは、何のアプリか分からないため）。
 - 変えるのは、画面と共有に出る名前だけである。GitHub のリポジトリ名・`package.json` の `name`・Docker の名前は、`mahjong-calc` のままとする。
 - もとのプロジェクト（livewing/mahjong-calc）への言及は、元の名前のまま残す（[credits.md](credits.md)）。
 
@@ -44,8 +45,8 @@ iOS の Safari などでページを共有したとき、共有のプレビュ�
 - `dist/ogp-square.png` が 1200×1200 で、`dist/ogp.png` がない。
 - `index.html` の `og:image` が `https://mahjong.irulog.me/ogp-square.png`、`og:image:width` が 1200、`og:image:height` が 1200、`twitter:card` が `summary`。
 
-- `dist/index.html` の `<title>` が `麻雀点棒`、`apple-mobile-web-app-title` が `点棒`。
-- `dist/app.webmanifest` の `name` が `麻雀点棒`、`short_name` が `点棒`。
+- `dist/index.html` の `<title>` が `麻雀点棒`、`apple-mobile-web-app-title` が `麻雀点棒`。
+- `dist/app.webmanifest` の `name` が `麻雀点棒`、`short_name` が `麻雀点棒`。
 - 4 言語の `header.title` が、[アプリの名前](#アプリの名前)の表のとおりである。
 
 ## 変えないもの

@@ -32,7 +32,7 @@ export const ScoringTableHeader: FC = () => {
   const isDealer = table.seat === 'east';
 
   return (
-    <div className="sticky top-12 z-20 flex items-start justify-center bg-white/80 shadow backdrop-blur transition dark:bg-neutral-800/80 sm:px-2">
+    <div className="sticky top-0 z-20 sm:top-12 flex items-start justify-center bg-white/80 shadow backdrop-blur transition dark:bg-neutral-800/80 sm:px-2">
       <HeaderButton
         onClick={() =>
           dispatch({

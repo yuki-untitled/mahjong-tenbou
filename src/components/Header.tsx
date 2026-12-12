@@ -1,4 +1,4 @@
-import { type FC, useEffect, useState } from 'react';
+import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   MdGroups,
@@ -8,6 +8,7 @@ import {
   MdUpdate
 } from 'react-icons/md';
 import { useStore } from '../contexts/store';
+import { useUpdateAvailable } from '../hooks/update';
 
 const buttonClasses = {
   default: 'flex items-center gap-1 p-1 hover:bg-blue-500 rounded transition',
@@ -16,21 +17,12 @@ const buttonClasses = {
 } as const;
 
 export const Header: FC = () => {
-  const [showUpdateButton, setShowUpdateButton] = useState(false);
+  const showUpdateButton = useUpdateAvailable();
   const { t } = useTranslation();
   const [{ currentScreen }, dispatch] = useStore();
-  useEffect(() => {
-    (async () => {
-      if ('serviceWorker' in navigator) {
-        const registration = await navigator.serviceWorker.getRegistration();
-        registration?.addEventListener('updatefound', () => {
-          setShowUpdateButton(true);
-        });
-      }
-    })();
-  }, []);
   return (
-    <header className="sticky top-0 z-30 flex h-12 items-center justify-between bg-blue-600 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] text-white">
+    // 幅 640px 未満では、ヘッダーを表示しない。仕様: docs/spec/toolbar.md#ヘッダー
+    <header className="sticky top-0 z-30 hidden h-12 sm:flex items-center justify-between bg-blue-600 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] text-white">
       <button
         type="button"
         disabled={currentScreen === 'main'}
@@ -49,11 +41,10 @@ export const Header: FC = () => {
             onClick={() => location.reload()}
           >
             <MdUpdate size="1.8rem" />
-            <div className="hidden sm:block">{t('header.update')}</div>
+            <div>{t('header.update')}</div>
           </button>
         )}
-        {/* 幅 640px 未満では、画面の切り替えを、下のツールバーに移す。仕様: docs/spec/toolbar.md#ヘッダー */}
-        <div className="hidden items-center gap-1 sm:flex">
+        <div className="flex items-center gap-1">
           <a
             href="https://github.com/yuki-untitled/mahjong-calc/blob/main/docs/how-to-use.md"
             target="_blank"

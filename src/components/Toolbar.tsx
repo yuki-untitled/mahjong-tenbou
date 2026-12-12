@@ -2,6 +2,7 @@ import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdCalculate, MdGroups, MdSettings, MdTableView } from 'react-icons/md';
 import { useStore } from '../contexts/store';
+import { useUpdateAvailable } from '../hooks/update';
 import type { AppState } from '../lib/store/state';
 
 type Screen = AppState['currentScreen'];
@@ -25,6 +26,7 @@ const items = [
 export const Toolbar: FC = () => {
   const { t } = useTranslation();
   const [{ currentScreen }, dispatch] = useStore();
+  const updateAvailable = useUpdateAvailable();
   return (
     <nav
       aria-label={t('header.navigation')}
@@ -52,7 +54,16 @@ export const Toolbar: FC = () => {
                 dispatch({ type: 'set-current-screen', payload: screen })
               }
             >
-              <Icon size="1.5rem" />
+              <span className="relative">
+                <Icon size="1.5rem" />
+                {/* 新しい版があるとき、設定に緑の点を出す */}
+                {screen === 'settings' && updateAvailable && (
+                  <span
+                    aria-hidden
+                    className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border border-white bg-emerald-500 dark:border-neutral-900"
+                  />
+                )}
+              </span>
               <span className="truncate">{t(label)}</span>
             </button>
           );
