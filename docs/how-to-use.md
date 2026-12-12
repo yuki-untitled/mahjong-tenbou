@@ -6,7 +6,10 @@
 
 ### ルール・場の設定
 
-<img width="414" alt="ルール・場の設定" src="https://user-images.githubusercontent.com/7447366/167599245-24be6eb2-1969-468b-9794-e76a2cbeaae5.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./images/how-to-use/rule-table-dark.png">
+  <img width="414" alt="ルール・場の設定" src="./images/how-to-use/rule-table-light.png">
+</picture>
 
 ルール・局に関する設定を行います。
 
@@ -44,7 +47,10 @@
 
 ### ドラ表示牌・手牌の入力
 
-<img width="414" alt="ドラ表示牌・手牌の入力" src="https://user-images.githubusercontent.com/7447366/167600217-d3249ad9-7c49-4690-b6d6-a41ddee7a523.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./images/how-to-use/input-dark.png">
+  <img width="414" alt="ドラ表示牌・手牌の入力" src="./images/how-to-use/input-light.png">
+</picture>
 
 手牌・ドラ表示牌を設定します。
 
@@ -74,7 +80,10 @@
 
 ### 手牌・役の設定
 
-<img width="414" alt="手牌・役の設定" src="https://user-images.githubusercontent.com/7447366/167601761-addf9a11-614f-4c54-ba2a-b779468908a0.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./images/how-to-use/hand-options-dark.png">
+  <img width="414" alt="手牌・役の設定" src="./images/how-to-use/hand-options-light.png">
+</picture>
 
 手牌の状況の設定を行います。
 
@@ -110,7 +119,10 @@
 
 #### 不聴時
 
-<img width="828" alt="不聴時" src="https://user-images.githubusercontent.com/7447366/167604087-94b97407-c404-4c4d-acd5-a08c8fe061db.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./images/how-to-use/noten-dark.png">
+  <img width="228" alt="不聴時" src="./images/how-to-use/noten-light.png">
+</picture>
 
 不聴の場合は向聴数を表示し、 3n+1 枚の牌を入力している場合は有効牌の一覧、 3n+2 枚の牌を入力している場合は打牌候補と受け入れを表示します。
 
@@ -118,7 +130,10 @@
 
 #### 聴牌時
 
-<img width="828" alt="hora" src="https://user-images.githubusercontent.com/7447366/167611251-7f7e07e9-89d3-41e5-9bcd-4e098ef4a132.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./images/how-to-use/tenpai-dark.png">
+  <img width="582" alt="聴牌時" src="./images/how-to-use/tenpai-light.png">
+</picture>
 
 聴牌の場合は、待ち牌と点数のリストが表示されます。手牌 14 枚すべて入力され、和了している場合はその和了牌のみがリストに表示されます。
 
@@ -134,7 +149,10 @@
 
 ## 得点早見表
 
-<img width="736" alt="得点早見表" src="https://user-images.githubusercontent.com/7447366/167613744-0e480486-6b9c-4d40-a221-f95dcb35bb58.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./images/how-to-use/scoring-table-dark.png">
+  <img width="736" alt="得点早見表" src="./images/how-to-use/scoring-table-light.png">
+</picture>
 
 画面右上の `得点早見表` ボタンをタップすると、現在設定されているルールでの得点早見表を参照することができます。
 
@@ -178,7 +196,10 @@
 
 ### ルール設定
 
-<img width="736" alt="rule" src="https://user-images.githubusercontent.com/7447366/167616499-54e2f800-7ba7-4860-b07b-1aff37a50862.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./images/how-to-use/rule-dark.png">
+  <img width="736" alt="ルール設定" src="./images/how-to-use/rule-light.png">
+</picture>
 
 ルールを設定します。この設定は得点計算、得点早見表に影響します。デフォルトで [M リーグルール](https://m-league.jp/about) が設定されています。
 
@@ -239,7 +260,10 @@
 
 ### 表示設定
 
-<img width="414" alt="appearance" src="https://user-images.githubusercontent.com/7447366/167618491-afb7a060-573d-4d92-9907-1b4466285c97.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./images/how-to-use/appearance-dark.png">
+  <img width="414" alt="表示設定" src="./images/how-to-use/appearance-light.png">
+</picture>
 
 アプリケーションの表示を設定します。
 
