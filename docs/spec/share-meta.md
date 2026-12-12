@@ -20,7 +20,7 @@ iOS の Safari などでページを共有したとき、共有のプレビュ�
 | README の見出し | 麻雀点棒 (Mahjong Tenbou) |
 
 - ホーム画面のアイコンの下にも、短くせず、4 文字の「麻雀点棒」を出す（「点棒」だけでは、何のアプリか分からないため）。
-- 変えるのは、画面と共有に出る名前だけである。GitHub のリポジトリ名・`package.json` の `name`・Docker の名前は、`mahjong-calc` のままとする。
+- 画面と共有に出る名前に合わせて、GitHub のリポジトリ名は `mahjong-tenbou` とする（もとの livewing/mahjong-calc と区別するためでもある）。`package.json` の `name` と Docker の名前は、`mahjong-calc` のままとする。
 - もとのプロジェクト（livewing/mahjong-calc）への言及は、元の名前のまま残す（[credits.md](credits.md)）。
 
 ## 共有のプレビュー

@@ -27,7 +27,7 @@ export const Footer: FC = () => {
       <p>
         <Trans i18n={i18n} i18nKey="footer.license">
           {''}
-          <Link href="https://github.com/yuki-untitled/mahjong-calc/blob/main/LICENSE" />
+          <Link href="https://github.com/yuki-untitled/mahjong-tenbou/blob/main/LICENSE" />
         </Trans>
       </p>
       <p>

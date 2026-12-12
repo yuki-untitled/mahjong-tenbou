@@ -46,7 +46,7 @@ export const Header: FC = () => {
         )}
         <div className="flex items-center gap-1">
           <a
-            href="https://github.com/yuki-untitled/mahjong-calc/blob/main/docs/how-to-use.md"
+            href="https://github.com/yuki-untitled/mahjong-tenbou/blob/main/docs/how-to-use.md"
             target="_blank"
             rel="noreferrer"
             className={buttonClasses.default}

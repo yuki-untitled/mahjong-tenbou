@@ -52,14 +52,14 @@ export const About: FC = () => {
         </button>
       )}
       <div className="flex flex-wrap gap-4">
-        <Link href="https://github.com/yuki-untitled/mahjong-calc">
+        <Link href="https://github.com/yuki-untitled/mahjong-tenbou">
           <div className="flex items-center gap-2">
             <FaGithub size="1.8rem" />
             GitHub
           </div>
         </Link>
         {/* 幅 640px 未満では、ヘッダーにヘルプがない。仕様: docs/spec/toolbar.md#ヘッダー */}
-        <Link href="https://github.com/yuki-untitled/mahjong-calc/blob/main/docs/how-to-use.md">
+        <Link href="https://github.com/yuki-untitled/mahjong-tenbou/blob/main/docs/how-to-use.md">
           <div className="flex items-center gap-2">
             <MdHelp size="1.8rem" />
             {t('header.help')}
@@ -71,7 +71,7 @@ export const About: FC = () => {
         <Link href="https://irulog.me/">irulog.me</Link>
       </p>
       <p>
-        <Link href="https://github.com/yuki-untitled/mahjong-calc/blob/main/LICENSE">
+        <Link href="https://github.com/yuki-untitled/mahjong-tenbou/blob/main/LICENSE">
           The MIT License
         </Link>
       </p>

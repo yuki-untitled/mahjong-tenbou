@@ -12,7 +12,7 @@
 
 ## リンク
 
-- ヘルプ（使い方）・GitHub・MIT License のリンクは、このリポジトリ（`yuki-untitled/mahjong-calc`）の `docs/how-to-use.md`・トップ・`LICENSE` を指す。
+- ヘルプ（使い方）・GitHub・MIT License のリンクは、このリポジトリ（`yuki-untitled/mahjong-tenbou`）の `docs/how-to-use.md`・トップ・`LICENSE` を指す。
 - もとのプロジェクトへのリンクは、「© livewing.net」のリンクと README の「このリポジトリについて」に残す。
 
 ## LICENSE

@@ -1,7 +1,7 @@
 # 麻雀点棒 (Mahjong Tenbou)
 
-[![CI](https://github.com/yuki-untitled/mahjong-calc/workflows/CI/badge.svg)](https://github.com/yuki-untitled/mahjong-calc/actions?query=workflow%3ACI)
-[![LICENSE](https://img.shields.io/github/license/yuki-untitled/mahjong-calc)](./LICENSE)
+[![CI](https://github.com/yuki-untitled/mahjong-tenbou/workflows/CI/badge.svg)](https://github.com/yuki-untitled/mahjong-tenbou/actions?query=workflow%3ACI)
+[![LICENSE](https://img.shields.io/github/license/yuki-untitled/mahjong-tenbou)](./LICENSE)
 
 <p>
   <img alt="昼の深海 (ライト) - Light theme (1/3)" src="./docs/images/screenshot-light-1.png" width="270">
