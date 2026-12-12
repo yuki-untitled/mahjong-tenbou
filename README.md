@@ -1,7 +1,7 @@
 # mahjong-calc
 
-[![CI](https://github.com/livewing/mahjong-calc/workflows/CI/badge.svg)](https://github.com/livewing/mahjong-calc/actions?query=workflow%3ACI)
-[![LICENSE](https://img.shields.io/github/license/livewing/mahjong-calc)](./LICENSE)
+[![CI](https://github.com/yuki-untitled/mahjong-calc/workflows/CI/badge.svg)](https://github.com/yuki-untitled/mahjong-calc/actions?query=workflow%3ACI)
+[![LICENSE](https://img.shields.io/github/license/yuki-untitled/mahjong-calc)](./LICENSE)
 
 ![Screenshot](https://user-images.githubusercontent.com/7447366/167593547-c88f910a-65f5-48ec-853b-668efe03c900.png)
 
@@ -9,13 +9,7 @@
 
 Riichi-Mahjong score calculator app in the web browser.
 
-## 実行 - Run
-
-[麻雀得点計算機](https://mahjong-calc.livewing.net/)
-
 This app is available in Japanese, English, Simplified Chinese, and Korean. To translate the app to a new language, see [CONTRIBUTING.md](./CONTRIBUTING.md).
-
-<img src="https://user-images.githubusercontent.com/7447366/107044000-11f10500-6807-11eb-99c9-198b481f0f3e.png" width="185" alt="QR Code" />
 
 ## このリポジトリについて - About this project
 
