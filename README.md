@@ -3,7 +3,17 @@
 [![CI](https://github.com/yuki-untitled/mahjong-calc/workflows/CI/badge.svg)](https://github.com/yuki-untitled/mahjong-calc/actions?query=workflow%3ACI)
 [![LICENSE](https://img.shields.io/github/license/yuki-untitled/mahjong-calc)](./LICENSE)
 
-![Screenshot](https://user-images.githubusercontent.com/7447366/167593547-c88f910a-65f5-48ec-853b-668efe03c900.png)
+<p>
+  <img alt="昼の深海 (ライト) - Light theme (1/3)" src="./docs/images/screenshot-light-1.png" width="270">
+  <img alt="昼の深海 (ライト) - Light theme (2/3)" src="./docs/images/screenshot-light-2.png" width="270">
+  <img alt="昼の深海 (ライト) - Light theme (3/3)" src="./docs/images/screenshot-light-3.png" width="270">
+</p>
+
+<p>
+  <img alt="夜の深海 (ダーク) - Dark theme (1/3)" src="./docs/images/screenshot-dark-1.png" width="270">
+  <img alt="夜の深海 (ダーク) - Dark theme (2/3)" src="./docs/images/screenshot-dark-2.png" width="270">
+  <img alt="夜の深海 (ダーク) - Dark theme (3/3)" src="./docs/images/screenshot-dark-3.png" width="270">
+</p>
 
 麻雀の手牌を入力すると、待ち牌・得点や牌効率の計算をすることができる Web アプリケーション (PWA) です。スマートフォンと PC の Web ブラウザ上で動作します。
 
