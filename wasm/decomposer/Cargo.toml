@@ -4,7 +4,7 @@ version = "0.1.0"
 authors = ["livewing.net <dev@livewing.net>"]
 edition = "2021"
 description = "Mahjong hand decomposer"
-repository = "https://github.com/livewing/mahjong-calc"
+repository = "https://github.com/yuki-untitled/mahjong-tenbou"
 license = "MIT"
 
 [lib]
