@@ -15,6 +15,7 @@ import {
 import { calculateBasePoint } from '../lib/score';
 import type { AppState } from '../lib/store/state';
 import { MenuTab } from './ui/MenuTab';
+import { PinchZoomBox } from './ui/PinchZoomBox';
 import { ScoringTableHeader } from './ui/ScoringTableHeader';
 
 const Header: FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -162,7 +163,7 @@ export const ScoringTable: FC = () => {
             }
           />
         </div>
-        <div className="overflow-x-auto">
+        <PinchZoomBox>
           <div className="mx-0 grid grid-cols-[max-content_repeat(4,_minmax(max-content,_1fr))] gap-px p-2">
             {(
               ['head', 20, 25, 30, 40, 50, 60, 70, 80, 90, 100, 110] as const
@@ -251,7 +252,7 @@ export const ScoringTable: FC = () => {
             <Content fu={0} han={11} />
             <Content fu={0} han={13} />
           </div>
-        </div>
+        </PinchZoomBox>
       </div>
     </div>
   );

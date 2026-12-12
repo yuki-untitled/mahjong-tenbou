@@ -1,4 +1,4 @@
-import { type FC, Suspense, lazy, useLayoutEffect } from 'react';
+import { type FC, Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
 import { usePrefersColorScheme } from '../hooks/dom';
@@ -8,29 +8,22 @@ import { Header } from './Header';
 import { Toolbar } from './Toolbar';
 
 const wrapperClasses = {
-  light: 'flex flex-col min-h-screen',
-  dark: 'flex flex-col min-h-screen dark'
+  light: 'flex flex-col min-h-screen touch-pan-x touch-pan-y',
+  dark: 'flex flex-col min-h-screen touch-pan-x touch-pan-y dark'
 } as const;
 
 // ページの一番外側の色。コンテンツの背景（青灰 100 / 青灰 900）と同じ。
 // 仕様: docs/spec/theme.md#アプリの外側の色、docs/spec/layout.md#画面の上端ステータスバーのぼかし
 const outerColor = { light: '#dcebf1', dark: '#0a2230' } as const;
 
-// 拡大縮小は、得点早見表だけできる。ほかの画面では、ピンチもダブルタップも使えない。
-// 仕様: docs/spec/zoom.md
-const viewportBase = 'width=device-width, initial-scale=1, viewport-fit=cover';
-const viewportFixed = `${viewportBase}, maximum-scale=1, user-scalable=no`;
-
 const AppContent = lazy(() => import('./AppContent'));
 
 export const App: FC = () => {
   const [
     {
-      appConfig: { theme },
-      currentScreen
+      appConfig: { theme }
     }
   ] = useStore();
-  const zoomable = currentScreen === 'scoring-table';
   const systemColor = usePrefersColorScheme();
   const isDark =
     theme === 'dark' || (theme === 'auto' && systemColor === 'dark');
@@ -49,22 +42,16 @@ export const App: FC = () => {
     for (const meta of document.querySelectorAll('meta[name="theme-color"]'))
       meta.setAttribute('content', color);
   }, [isDark]);
-  useLayoutEffect(() => {
-    document
-      .querySelector('meta[name="viewport"]')
-      ?.setAttribute('content', zoomable ? viewportBase : viewportFixed);
-    // iOS の Safari は user-scalable=no を無視することがあるので、ピンチの開始も止める
-    if (zoomable) return;
+  // アプリ全体は、ピンチで拡大縮小しない（得点早見表の表だけ、表の中で拡大縮小する）。
+  // iOS の Safari は user-scalable=no を無視することがあるので、ピンチの開始も止める。
+  // 仕様: docs/spec/zoom.md
+  useEffect(() => {
     const prevent = (e: Event) => e.preventDefault();
     document.addEventListener('gesturestart', prevent);
     return () => document.removeEventListener('gesturestart', prevent);
-  }, [zoomable]);
+  }, []);
   return (
-    <div
-      className={`${isDark ? wrapperClasses.dark : wrapperClasses.light} ${
-        zoomable ? 'touch-manipulation' : 'touch-pan-x touch-pan-y'
-      }`}
-    >
+    <div className={isDark ? wrapperClasses.dark : wrapperClasses.light}>
       <Header />
       <Suspense fallback={<AppContentLoading />}>
         <AppContent />
