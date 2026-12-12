@@ -1,0 +1,32 @@
+# 共有とホーム画面追加の情報
+
+## 目的（Why）
+
+iOS の Safari などでページを共有したとき、共有のプレビューに、横長の画像が使われて、アイコンのように見えてしまう。共有のプレビュー画像を正方形にして、アイコンと同じ見た目にする。また、アプリの名前・アイコン・色を書いたマニフェストが使われておらず、既定の（名前が `mahjong-calc`、アイコンなしの）マニフェストが配信されていたため、使われるマニフェストを 1 つにそろえる。
+
+## 共有のプレビュー
+
+- 共有のプレビュー画像（`og:image`）は、正方形（1200×1200）とする。絵は、アイコン（`apple-touch-icon.png` など）と同じである（[theme.md](theme.md#アプリの外側の色)）。
+- ファイル名は `ogp-square.png` とする。共有する側（iOS・各種 SNS）が、古い横長の画像をキャッシュしていても、新しい画像が使われるようにするため、これまでの `ogp.png` とは別の名前にする。
+- `og:image` の大きさ（`og:image:width`・`og:image:height`）と種類（`og:image:type`）を、`index.html` に書く。
+- 共有のカードの種類は、小さい正方形の画像と文を並べる形（`twitter:card` が `summary`）にする。大きい横長のカードは使わない。
+- 古い `ogp.png` は、削除する。
+
+## マニフェスト
+
+- 配信するマニフェストは、`public/app.webmanifest` の 1 つだけとする。ビルド時に、既定のマニフェストを自動で作らない。
+- `index.html` の `<link rel="manifest">` は、`/app.webmanifest` を指す。
+- マニフェストには、アプリの名前・短い名前・アイコン（192×192 と 512×512）・開始する場所・表示の仕方（`standalone`）・テーマ色・背景色（[theme.md](theme.md#アプリの外側の色)）を書く。
+- アプリの名前を変えるときは、`index.html`・ロケールの名前と同じ変更で、マニフェストの `name` と `short_name` も変える。
+
+## 受け入れ条件
+
+- ビルドした `dist/index.html` に、`<link rel="manifest" href="/app.webmanifest">` があり、`manifest.webmanifest` というファイルが作られない。
+- `dist/app.webmanifest` の内容が、`public/app.webmanifest` と同じで、アイコンの項目が 2 つある。
+- `dist/ogp-square.png` が 1200×1200 で、`dist/ogp.png` がない。
+- `index.html` の `og:image` が `https://mahjong.irulog.me/ogp-square.png`、`og:image:width` が 1200、`og:image:height` が 1200、`twitter:card` が `summary`。
+
+## 変えないもの
+
+- アイコンの画像（`apple-touch-icon.png`・`favicon-*`・`android-chrome-*`）。
+- アプリの名前、説明の文。

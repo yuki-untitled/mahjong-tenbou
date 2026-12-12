@@ -53,7 +53,7 @@
 
 - ブラウザのアドレスバーの色（`theme-color`）: 昼は white と同じ `#f3fafc`。
 - PWA のマニフェスト: `theme_color` は発光 600 の `#0b7a90`、`background_color` は black の `#020b18`。
-- アイコン（`android-chrome-192x192.png`・`android-chrome-512x512.png`・`apple-touch-icon.png`・`favicon-16x16.png`・`favicon-32x32.png`・`favicon.ico`）と、共有時のプレビュー画像（`ogp.png`、1200×630）: 同じ絵にそろえる。背景は発光 600（`#0b7a90`）から青灰 900（`#0a2230`）への、左上から右下への斜めのグラデーション。中央に、斜め 30 度の白（`#f3fafc`）の点棒と、赤（`#e5303f`）の点を置く。光・影・泡などの効果は入れない。
+- アイコン（`android-chrome-192x192.png`・`android-chrome-512x512.png`・`apple-touch-icon.png`・`favicon-16x16.png`・`favicon-32x32.png`・`favicon.ico`）と、共有時のプレビュー画像（`ogp-square.png`、1200×1200。[share-meta.md](share-meta.md)）: 同じ絵にそろえる。背景は発光 600（`#0b7a90`）から青灰 900（`#0a2230`）への、左上から右下への斜めのグラデーション。中央に、斜め 30 度の白（`#f3fafc`）の点棒と、赤（`#e5303f`）の点を置く。光・影・泡などの効果は入れない。
 - `safari-pinned-tab.svg`: 同じ点棒の単色の形（赤い点の部分は抜く）。`index.html` の `mask-icon` と `msapplication-TileColor` は、発光 600 の `#0b7a90`。
 - `og:url` と `og:image` は、`https://mahjong.irulog.me/` 配下を指す。
 

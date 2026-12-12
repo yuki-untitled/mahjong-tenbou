@@ -15,6 +15,7 @@ mahjong-calc の仕様書です。利用者向けの使い方は [../how-to-use.
 | [theme.md](theme.md) | テーマ（昼の深海・夜の深海） | 実装済み |
 | [credits.md](credits.md) | 著作権表示（もとの作者と改変した側） | 実装済み |
 | [layout.md](layout.md) | 計算画面のレイアウト（1 列と 2 列の切り替え） | 実装済み |
+| [share-meta.md](share-meta.md) | 共有のプレビュー画像（正方形）とマニフェスト | 実装済み |
 | [toolbar.md](toolbar.md) | スマホ向けのツールバー（画面下部、リキッドグラス） | 実装済み |
 | [ura-dora.md](ura-dora.md) | 裏ドラ表示牌（ドラと分けて入力し、立直のときだけ数える） | 実装済み |
 | [docker.md](docker.md) | Docker での起動（アプリとサーバーを 1 イメージで提供） | 実装済み |

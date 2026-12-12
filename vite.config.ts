@@ -18,6 +18,9 @@ export default {
     }),
     commitHash(),
     VitePWA({
+      // マニフェストは、public/app.webmanifest を使う。既定のマニフェストを自動で作らない。
+      // 仕様: docs/spec/share-meta.md#マニフェスト
+      manifest: false,
       registerType: 'autoUpdate',
       workbox: {
         skipWaiting: true,
