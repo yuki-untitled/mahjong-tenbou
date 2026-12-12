@@ -9,7 +9,7 @@ RUN apt-get update \
  && rustup target add wasm32-unknown-unknown \
  && curl -sSf https://rustwasm.github.io/wasm-pack/installer/init.sh | sh
 WORKDIR /src/wasm/decomposer
-COPY wasm/decomposer/Cargo.toml wasm/decomposer/Cargo.lock ./
+COPY wasm/decomposer/Cargo.toml ./
 COPY wasm/decomposer/src ./src
 RUN wasm-pack build
 
