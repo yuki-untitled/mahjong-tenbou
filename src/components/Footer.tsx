@@ -21,7 +21,8 @@ export const Footer: FC = () => {
   return (
     <footer className="flex flex-col gap-2 bg-neutral-300 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[max(0.5rem,env(safe-area-inset-left))] text-xs text-neutral-700 transition dark:bg-neutral-700 dark:text-neutral-300">
       <p>
-        &copy; <Link href="https://livewing.net/">livewing.net</Link>
+        &copy; <Link href="https://livewing.net/">livewing.net</Link>,{' '}
+        <Link href="https://irulog.me/">irulog.me</Link>
       </p>
       <p>
         <Trans i18n={i18n} i18nKey="footer.license">

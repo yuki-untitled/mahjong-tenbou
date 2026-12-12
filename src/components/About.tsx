@@ -46,7 +46,8 @@ export const About: FC = () => {
         </Link>
       </div>
       <p>
-        &copy; <Link href="https://livewing.net/">livewing.net</Link>
+        &copy; <Link href="https://livewing.net/">livewing.net</Link>,{' '}
+        <Link href="https://irulog.me/">irulog.me</Link>
       </p>
       <p>
         <Link href="https://github.com/livewing/mahjong-calc/blob/main/LICENSE">
