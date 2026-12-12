@@ -15,7 +15,11 @@
 - ヘルプ（使い方）・GitHub・MIT License のリンクは、このリポジトリ（`yuki-untitled/mahjong-calc`）の `docs/how-to-use.md`・トップ・`LICENSE` を指す。
 - もとのプロジェクトへのリンクは、「© livewing.net」のリンクと README の「このリポジトリについて」に残す。
 
+## LICENSE
+
+- もとの著作権表示（Copyright 2021 livewing.net）の下に、「Copyright 2026 irulog.me」を足す。
+
 ## 変えないもの
 
-- `LICENSE` の著作権表示（Copyright 2021 livewing.net）。
+- `LICENSE` の、もとの著作権表示（Copyright 2021 livewing.net）。
 - MIT License の説明文と、牌の画像の出典（FluffyStuff/riichi-mahjong-tiles、CC BY）。

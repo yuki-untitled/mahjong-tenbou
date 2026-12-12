@@ -1,3 +1,4 @@
+// 列の切り替え（1 列・2 列）。仕様: docs/spec/layout.md
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdNavigateNext } from 'react-icons/md';
@@ -30,8 +31,8 @@ export const Calculator: FC = () => {
 
   return (
     <>
-      <div className="flex flex-col gap-2 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] md:mx-auto md:flex-row md:gap-8 lg:container">
-        <div className="flex flex-col gap-2 md:basis-1/2 lg:basis-2/5">
+      <div className="flex flex-col gap-2 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] mx-auto max-w-2xl lg:container lg:flex-row lg:gap-8">
+        <div className="flex flex-col gap-2 lg:basis-2/5">
           <ConfigItem label={t('settings.rule')}>
             <Button
               onClick={() => {
@@ -60,9 +61,9 @@ export const Calculator: FC = () => {
         </div>
         <div
           ref={handOptionsRef}
-          className="border-t border-neutral-300 dark:border-neutral-700 md:hidden"
+          className="border-t border-neutral-300 dark:border-neutral-700 lg:hidden"
         />
-        <div className="flex-1 md:basis-1/2 lg:basis-3/5">
+        <div className="flex-1 lg:basis-3/5">
           <Result result={result} />
         </div>
       </div>

@@ -14,6 +14,7 @@ mahjong-calc の仕様書です。利用者向けの使い方は [../how-to-use.
 | [room-server.md](room-server.md) | 対局ルームのサーバー（自前運用） | 実装済み |
 | [theme.md](theme.md) | テーマ（昼の深海・夜の深海） | 実装済み |
 | [credits.md](credits.md) | 著作権表示（もとの作者と改変した側） | 実装済み |
+| [layout.md](layout.md) | 計算画面のレイアウト（1 列と 2 列の切り替え） | 実装済み |
 
 ## 書き方
 
