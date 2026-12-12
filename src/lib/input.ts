@@ -24,6 +24,9 @@ export interface Input {
   hand: Tile[];
   melds: Meld[];
   dora: Tile[];
+  /** 裏ドラ表示牌。立直が成立するときだけ数える。 */
+  // 仕様: docs/spec/ura-dora.md#数え方
+  uraDora: Tile[];
   /** 抜きドラ（北）の枚数。3 人麻雀のみ。 */
   nuki: number;
 }
@@ -77,6 +80,7 @@ export const instantiateMeld = (meld: Meld, red: Rule['red']): Tile[] => {
 export type InputFocus =
   | { type: 'hand' }
   | { type: 'dora' }
+  | { type: 'ura-dora' }
   | { type: 'meld'; i: number };
 
 export const riichiKinds = [
@@ -132,15 +136,20 @@ export interface HandOptions {
   tenho: boolean;
 }
 
-/** 入力されている全ての牌（手牌・副露・ドラ表示牌・抜きドラ）。枚数の上限の判定に使う。 */
+/** ドラ表示牌・裏ドラ表示牌が、それぞれ入力できる枚数の上限。 */
+// 仕様: docs/spec/ura-dora.md#入力
+export const doraLimit = 5;
+
 /** 抜きドラの牌（北）の一覧。 */
 export const nukiTiles = (nuki: number): Tile[] =>
   Array.from({ length: nuki }, () => northTile);
 
+/** 入力されている全ての牌（手牌・副露・ドラ表示牌・裏ドラ表示牌・抜きドラ）。枚数の上限の判定に使う。 */
 export const usedTiles = (input: Input, red: Rule['red']): Tile[] => [
   ...input.hand,
   ...input.melds.flatMap(meld => instantiateMeld(meld, red)),
   ...input.dora,
+  ...input.uraDora,
   ...nukiTiles(input.nuki)
 ];
 

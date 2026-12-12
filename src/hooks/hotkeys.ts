@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useHotkeys } from 'react-hotkeys-hook';
 import { useStore } from '../contexts/store';
-import { instantiateMeld, usedTiles } from '../lib/input';
+import { doraLimit, instantiateMeld, usedTiles } from '../lib/input';
 import type { Meld } from '../lib/input';
 import { isSanma } from '../lib/rule';
 import { type Tile, compareTiles, isAvailableTiles } from '../lib/tile';
@@ -12,21 +12,27 @@ export const useTileInputAreaHotkeys = () => {
   const [
     {
       currentRule,
-      input: { dora, hand, melds, nuki },
+      input: { dora, uraDora, hand, melds, nuki },
       inputFocus
     },
     dispatch
   ] = useStore();
   // biome-ignore lint/correctness/useExhaustiveDependencies:
-  useEffect(() => setInputString(''), [inputFocus, dora, hand, melds]);
+  useEffect(() => setInputString(''), [inputFocus, dora, uraDora, hand, melds]);
   useHotkeys('ctrl+backspace, cmd+backspace', () =>
     dispatch({ type: 'clear-input', payload: null })
   );
   useHotkeys(
     'up',
     e => {
+      // 上へ: 手牌・副露 → 裏ドラ表示牌 → ドラ表示牌（仕様: docs/spec/ura-dora.md#キーボード）
       if (inputFocus.type !== 'dora') {
-        dispatch({ type: 'set-input-focus', payload: { type: 'dora' } });
+        dispatch({
+          type: 'set-input-focus',
+          payload: {
+            type: inputFocus.type === 'ura-dora' ? 'dora' : 'ura-dora'
+          }
+        });
         e.preventDefault();
       }
     },
@@ -35,8 +41,11 @@ export const useTileInputAreaHotkeys = () => {
   useHotkeys(
     'down',
     e => {
-      if (inputFocus.type === 'dora') {
-        dispatch({ type: 'set-input-focus', payload: { type: 'hand' } });
+      if (inputFocus.type === 'dora' || inputFocus.type === 'ura-dora') {
+        dispatch({
+          type: 'set-input-focus',
+          payload: { type: inputFocus.type === 'dora' ? 'ura-dora' : 'hand' }
+        });
         e.preventDefault();
       }
     },
@@ -88,6 +97,9 @@ export const useTileInputAreaHotkeys = () => {
       } else if (inputFocus.type === 'dora' && dora.length > 0) {
         dispatch({ type: 'remove-dora-tile', payload: dora.length - 1 });
         e.preventDefault();
+      } else if (inputFocus.type === 'ura-dora' && uraDora.length > 0) {
+        dispatch({ type: 'remove-ura-dora-tile', payload: uraDora.length - 1 });
+        e.preventDefault();
       } else if (inputFocus.type === 'hand' && hand.length > 0) {
         dispatch({ type: 'remove-hand-tile', payload: hand.length - 1 });
         e.preventDefault();
@@ -105,7 +117,7 @@ export const useTileInputAreaHotkeys = () => {
         e.preventDefault();
       }
     },
-    [dora, hand, melds, inputFocus, inputString]
+    [dora, uraDora, hand, melds, inputFocus, inputString]
   );
   useHotkeys(
     '0, 1, 2, 3, 4, 5, 6, 7, 8, 9',
@@ -118,7 +130,8 @@ export const useTileInputAreaHotkeys = () => {
       )
         return;
       if (
-        (inputFocus.type === 'dora' && l + dora.length < 10) ||
+        (inputFocus.type === 'dora' && l + dora.length < doraLimit) ||
+        (inputFocus.type === 'ura-dora' && l + uraDora.length < doraLimit) ||
         (inputFocus.type === 'hand' &&
           l + hand.length - melds.length * 3 < 14) ||
         (inputFocus.type === 'meld' &&
@@ -130,7 +143,7 @@ export const useTileInputAreaHotkeys = () => {
         e.preventDefault();
       }
     },
-    [dora, hand, melds, inputFocus, inputString]
+    [dora, uraDora, hand, melds, inputFocus, inputString]
   );
   useHotkeys(
     'm, p, s, z',
@@ -147,7 +160,7 @@ export const useTileInputAreaHotkeys = () => {
         ) as Tile;
       });
       const allInputTiles = usedTiles(
-        { dora, hand, melds, nuki },
+        { dora, uraDora, hand, melds, nuki },
         currentRule.red
       );
       if (
@@ -157,7 +170,23 @@ export const useTileInputAreaHotkeys = () => {
         dispatch({
           type: 'set-input',
           payload: {
-            dora: [...dora, ...addTiles].slice(0, 10),
+            dora: [...dora, ...addTiles].slice(0, doraLimit),
+            uraDora,
+            hand,
+            melds,
+            nuki
+          }
+        });
+        e.preventDefault();
+      } else if (
+        inputFocus.type === 'ura-dora' &&
+        isAvailableTiles(currentRule, allInputTiles, addTiles)
+      ) {
+        dispatch({
+          type: 'set-input',
+          payload: {
+            dora,
+            uraDora: [...uraDora, ...addTiles].slice(0, doraLimit),
             hand,
             melds,
             nuki
@@ -173,6 +202,7 @@ export const useTileInputAreaHotkeys = () => {
           type: 'set-input',
           payload: {
             dora,
+            uraDora,
             hand: (h.length % 3 === 2
               ? [
                   ...h.slice(0, h.length - 1).sort(compareTiles),
@@ -209,7 +239,7 @@ export const useTileInputAreaHotkeys = () => {
         }
       }
     },
-    [dora, hand, melds, inputFocus, inputString, currentRule]
+    [dora, uraDora, hand, melds, inputFocus, inputString, currentRule]
   );
   useHotkeys('esc', e => {
     setInputString('');

@@ -20,6 +20,7 @@ translation:
     players: 人数
   tile-input:
     dora-indicators: 宝牌指示牌
+    ura-dora-indicators: 里宝牌指示牌
     nuki: 拔北宝牌
     hand: 手牌
     clear-inputs: 清除输入
@@ -177,6 +178,7 @@ translation:
     ryampeko: 二杯口
     chinitsu: 清一色
     dora: 宝牌
+    ura-dora: 里宝牌
     red-dora: 赤牌
     nuki-dora: 拔北宝牌
     kokushi: 国士无双

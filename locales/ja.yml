@@ -20,6 +20,7 @@ translation:
     players: 人数
   tile-input:
     dora-indicators: ドラ表示牌
+    ura-dora-indicators: 裏ドラ表示牌
     nuki: 抜きドラ
     hand: 手牌
     clear-inputs: 入力を消去
@@ -177,6 +178,7 @@ translation:
     ryampeko: 二盃口
     chinitsu: 清一色
     dora: ドラ
+    ura-dora: 裏ドラ
     red-dora: 赤ドラ
     nuki-dora: 抜きドラ
     kokushi: 国士無双

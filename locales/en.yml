@@ -20,6 +20,7 @@ translation:
     players: Players
   tile-input:
     dora-indicators: Dora Indicators
+    ura-dora-indicators: Ura Dora Indicators
     nuki: Nuki Dora
     hand: Hand
     clear-inputs: Clear Inputs
@@ -179,6 +180,7 @@ translation:
     ryampeko: Twice Pure Double Sequence
     chinitsu: Full Flush
     dora: Dora
+    ura-dora: Ura Dora
     red-dora: Red Dora
     nuki-dora: Nuki Dora
     kokushi: 13 Orphans

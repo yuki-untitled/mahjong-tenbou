@@ -212,6 +212,17 @@ export const dora: YakuDetector = c => {
   return d > 0 ? [entry('dora', d)] : [];
 };
 
+/** 裏ドラ。立直が成立するとき（立直の役と同じ条件）だけ数える。 */
+// 仕様: docs/spec/ura-dora.md#数え方
+const uraDora: YakuDetector = c => {
+  if (!c.menzen || c.options.riichi === 'none') return [];
+  const d = sumBy(
+    c.input.uraDora,
+    t => c.typeTilesCounts[nextIndex(tileToCountsIndex(t), c.rule.players)] ?? 0
+  );
+  return d > 0 ? [entry('ura-dora', d)] : [];
+};
+
 /** 抜きドラ（北 1 枚につき 1 飜） */
 // 仕様: docs/spec/sanma.md#抜きドラ
 const nukiDora: YakuDetector = c =>
@@ -249,6 +260,7 @@ export const yakuDetectors: YakuDetector[] = [
   ryampeko,
   chinitsu,
   dora,
+  uraDora,
   redDora,
   nukiDora
 ];

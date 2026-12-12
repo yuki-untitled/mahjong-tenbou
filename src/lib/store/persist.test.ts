@@ -67,7 +67,7 @@ describe('loadState', () => {
         players: 4,
         tsumoSettlement: 'tsumo-loss'
       },
-      input: { ...v1.store.input, hand: tiles('1m'), nuki: 0 }
+      input: { ...v1.store.input, hand: tiles('1m'), uraDora: [], nuki: 0 }
     });
   });
 
@@ -165,7 +165,7 @@ describe('sanitizeState', () => {
   });
 
   test('不正な牌・枚数超過の入力は、入力を空にする', () => {
-    const empty = { hand: [], melds: [], dora: [], nuki: 0 };
+    const empty = { hand: [], melds: [], dora: [], uraDora: [], nuki: 0 };
     expect(
       sanitizeState({
         input: { hand: [{ type: 'q', n: 1 }], melds: [], dora: [] }
@@ -213,5 +213,51 @@ describe('sanitizeState', () => {
   test('オブジェクトでなければ初期状態', () => {
     expect(sanitizeState(undefined)).toEqual(initialState);
     expect(sanitizeState([])).toEqual(initialState);
+  });
+});
+
+// 仕様: docs/spec/ura-dora.md#保存データ
+describe('裏ドラ表示牌の保存データ', () => {
+  test('ドラ表示牌が 1 つの一覧だった保存データは、先頭 5 枚をドラ表示牌、残りを裏ドラ表示牌にする', () => {
+    const s = sanitizeState({
+      input: { hand: [], melds: [], dora: tiles('1m2p3p4p5p6p7p') }
+    });
+    expect(s.input.dora).toEqual(tiles('1m2p3p4p5p'));
+    expect(s.input.uraDora).toEqual(tiles('6p7p'));
+  });
+
+  test('ドラ表示牌が 5 枚以下で、裏ドラ表示牌の項目がない保存データは、裏ドラ表示牌なしにする', () => {
+    const s = sanitizeState({
+      input: { hand: [], melds: [], dora: tiles('1m2p') }
+    });
+    expect(s.input.dora).toEqual(tiles('1m2p'));
+    expect(s.input.uraDora).toEqual([]);
+  });
+
+  test('裏ドラ表示牌は、そのまま読み込める', () => {
+    const s = sanitizeState({
+      input: { hand: [], melds: [], dora: tiles('1m'), uraDora: tiles('2m3m') }
+    });
+    expect(s.input.uraDora).toEqual(tiles('2m3m'));
+  });
+
+  test('裏ドラ表示牌が 5 枚を超える、または不正な牌のときは、入力を空にする', () => {
+    const empty = { hand: [], melds: [], dora: [], uraDora: [], nuki: 0 };
+    expect(
+      sanitizeState({
+        input: { hand: [], melds: [], dora: [], uraDora: tiles('123456p') }
+      }).input
+    ).toEqual(empty);
+    expect(
+      sanitizeState({
+        input: { hand: [], melds: [], dora: [], uraDora: [{ type: 'q', n: 1 }] }
+      }).input
+    ).toEqual(empty);
+  });
+
+  test('裏ドラ表示牌へのフォーカスを復元できる', () => {
+    expect(
+      sanitizeState({ inputFocus: { type: 'ura-dora' } }).inputFocus
+    ).toEqual({ type: 'ura-dora' });
   });
 });

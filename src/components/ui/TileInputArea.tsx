@@ -5,15 +5,19 @@ import { IoMdCopy } from 'react-icons/io';
 import { MdKeyboard, MdMenu, MdRefresh, MdShuffle } from 'react-icons/md';
 import { useStore } from '../../contexts/store';
 import { useTileInputAreaHotkeys } from '../../hooks/hotkeys';
-import { type Meld, instantiateMeld, northTile } from '../../lib/input';
+import {
+  type Meld,
+  doraLimit,
+  instantiateMeld,
+  northTile
+} from '../../lib/input';
 import { formatKeys } from '../../lib/os';
 import { isSanma } from '../../lib/rule';
-import { isAvailableTiles, tilesToMpsz } from '../../lib/tile';
+import { type Tile, isAvailableTiles, tilesToMpsz } from '../../lib/tile';
 import { KeyboardHelp } from '../KeyboardHelp';
 import { Button } from './Button';
 import { ConfigItem } from './ConfigItem';
 import { Dropdown } from './Dropdown';
-import { SimpleStepper } from './SimpleStepper';
 import { TileButton } from './TileButton';
 
 export const TileInputArea: FC = () => {
@@ -22,7 +26,7 @@ export const TileInputArea: FC = () => {
   const [
     {
       currentRule,
-      input: { hand, melds, dora, nuki },
+      input: { hand, melds, dora, uraDora, nuki },
       inputFocus
     },
     dispatch
@@ -34,77 +38,54 @@ export const TileInputArea: FC = () => {
   return (
     <>
       <div className="flex flex-col gap-2">
-        <ConfigItem label={t('tile-input.dora-indicators')}>
-          <div className="flex flex-1 gap-px">
-            {[...Array(10)].map((_, i) =>
-              i >= dora.length ? (
-                <TileButton
-                  key={i}
-                  dim
-                  focusIndicator={
-                    inputFocus.type === 'dora' && i === dora.length
-                  }
-                  overlayText={
-                    inputFocus.type === 'dora'
-                      ? inputString[i - dora.length]
-                      : void 0
-                  }
-                  onClick={() =>
-                    dispatch({
-                      type: 'set-input-focus',
-                      payload: { type: 'dora' }
-                    })
-                  }
-                />
-              ) : (
-                <TileButton
-                  key={i}
-                  tile={dora[i]}
-                  onClick={() =>
-                    dispatch({ type: 'remove-dora-tile', payload: i })
-                  }
-                />
-              )
-            )}
-            <div className="w-full" />
-            <div className="w-full" />
-            <div className="w-full" />
-            <div className="w-full" />
+        {/* 仕様: docs/spec/ura-dora.md#入力 */}
+        <div className="grid grid-cols-14 gap-x-px gap-y-1">
+          <div className="col-span-5 font-bold">
+            {t('tile-input.dora-indicators')}
           </div>
-        </ConfigItem>
+          <div className="col-span-8 col-start-7 font-bold">
+            {t('tile-input.ura-dora-indicators')}
+          </div>
+          <DoraRow
+            kind="dora"
+            tiles={dora}
+            inputString={inputString}
+            className="col-span-5"
+          />
+          <DoraRow
+            kind="ura-dora"
+            tiles={uraDora}
+            inputString={inputString}
+            className="col-span-5 col-start-7"
+          />
+        </div>
         {isSanma(currentRule) && (
           // 仕様: docs/spec/sanma.md#抜きドラ
-          <ConfigItem label={t('tile-input.nuki')}>
-            <div className="flex flex-1 items-center gap-px">
-              {[...Array(4)].map((_, i) =>
-                i < nuki ? (
+          <div className="grid grid-cols-14 items-center gap-px">
+            <div className="col-span-5 font-bold">{t('tile-input.nuki')}</div>
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className={`col-span-1 ${i === 0 ? 'col-start-7' : ''}`}
+              >
+                {i < nuki ? (
                   <TileButton
-                    key={i}
                     tile={northTile}
                     onClick={() =>
                       dispatch({ type: 'set-nuki', payload: nuki - 1 })
                     }
                   />
                 ) : (
-                  <div key={i} className="w-full" />
-                )
-              )}
-              <div className="w-full" />
-              <div className="w-full" />
-              <div className="w-full" />
-              <div className="w-full" />
-              <div className="w-full" />
-            </div>
-            <div className="w-24">
-              <SimpleStepper
-                canDecrement={nuki > 0}
-                canIncrement={nuki < 4}
-                onChange={d =>
-                  dispatch({ type: 'set-nuki', payload: nuki + d })
-                }
-              />
-            </div>
-          </ConfigItem>
+                  <TileButton
+                    dim
+                    onClick={() =>
+                      dispatch({ type: 'set-nuki', payload: nuki + 1 })
+                    }
+                  />
+                )}
+              </div>
+            ))}
+          </div>
         )}
         <ConfigItem label={t('tile-input.hand')}>
           <div className="flex flex-1 gap-px">
@@ -175,6 +156,7 @@ export const TileInputArea: FC = () => {
                   hand.length === 0 &&
                   melds.length === 0 &&
                   dora.length === 0 &&
+                  uraDora.length === 0 &&
                   nuki === 0
                 }
               >
@@ -363,6 +345,7 @@ export const TileInputArea: FC = () => {
                         i === inputFocus.i ? [] : instantiateMeld(m, red)
                       ),
                       ...dora,
+                      ...uraDora,
                       ...Array.from({ length: nuki }, () => northTile)
                     ],
                     instantiateMeld(toSwap, red)
@@ -444,3 +427,43 @@ const emptyMeldOf = (meld: Meld): Meld =>
     : meld.type === 'chii'
       ? { type: 'chii', tile: null, includeRed: false }
       : { type: 'kan', tile: null, closed: meld.closed };
+
+/** ドラ表示牌・裏ドラ表示牌の 5 枠。入力済みの牌をタップすると消え、空き枠をタップするとフォーカスする。 */
+const DoraRow: FC<{
+  kind: 'dora' | 'ura-dora';
+  tiles: Tile[];
+  inputString: string;
+  className: string;
+}> = ({ kind, tiles, inputString, className }) => {
+  const [{ inputFocus }, dispatch] = useStore();
+  const focused = inputFocus.type === kind;
+  return (
+    <div className={`grid grid-cols-5 gap-px ${className}`}>
+      {[...Array(doraLimit)].map((_, i) =>
+        i >= tiles.length ? (
+          <TileButton
+            key={i}
+            dim
+            focusIndicator={focused && i === tiles.length}
+            overlayText={focused ? inputString[i - tiles.length] : void 0}
+            onClick={() =>
+              dispatch({ type: 'set-input-focus', payload: { type: kind } })
+            }
+          />
+        ) : (
+          <TileButton
+            key={i}
+            tile={tiles[i]}
+            onClick={() =>
+              dispatch({
+                type:
+                  kind === 'dora' ? 'remove-dora-tile' : 'remove-ura-dora-tile',
+                payload: i
+              })
+            }
+          />
+        )
+      )}
+    </div>
+  );
+};

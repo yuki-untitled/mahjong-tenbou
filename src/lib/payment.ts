@@ -6,6 +6,7 @@ import type { Rule } from './rule';
 import { calculateBasePoint, ceil10 } from './score';
 import { type Settlement, findPayer } from './settlement';
 import { sumBy } from './util';
+import { isDoraYaku } from './yaku';
 
 export * from './settlement';
 
@@ -14,10 +15,7 @@ type ScoreRule = Pick<
   'multipleYakuman' | 'roundedMangan' | 'accumlatedYakuman'
 >;
 
-const isDoraOnly = (hora: Hora) =>
-  hora.yaku.every(
-    y => y.name === 'dora' || y.name === 'red-dora' || y.name === 'nuki-dora'
-  );
+const isDoraOnly = (hora: Hora) => hora.yaku.every(y => isDoraYaku(y.name));
 
 /** 役がドラ・赤ドラだけ（役無し）のとき true。 */
 export const hasNoYaku = isDoraOnly;

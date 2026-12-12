@@ -20,6 +20,7 @@ interface Scenario {
   hand: string;
   melds?: Meld[];
   dora?: string;
+  uraDora?: string;
   nuki?: number;
   options?: Partial<HandOptions>;
   table?: Partial<Table>;
@@ -30,7 +31,7 @@ interface Scenario {
 const yakuOf = (s: Scenario) => {
   const result = generateResult(
     { ...defaultTable(), ...s.table },
-    input(s.hand, s.melds, s.dora, s.nuki),
+    input(s.hand, s.melds, s.dora, s.nuki, s.uraDora),
     { ...defaultOptions(), ...s.options },
     { ...defaultRule(), ...s.rule }
   );
@@ -105,6 +106,10 @@ const positive: Record<
   ryampeko: { s: { hand: '112233m778899p4z' } },
   chinitsu: { s: { hand: '234567m23456m99m' } },
   dora: { s: { hand: base, dora: '1m' } },
+  // 裏ドラは、立直しているときだけ数える（仕様: docs/spec/ura-dora.md）
+  'ura-dora': {
+    s: { hand: base, uraDora: '1m', options: { riichi: 'riichi' } }
+  },
   'red-dora': { s: { hand: '234m067p345s6799s' } },
   'nuki-dora': {
     s: { hand: base, nuki: 1, rule: { players: 3 } }
@@ -221,6 +226,11 @@ const negative: Record<string, Scenario[]> = {
   ryampeko: [{ hand: '112233m456p789s4z' }],
   chinitsu: [{ hand: '123456789m11z22z' }],
   dora: [{ hand: base }],
+  'ura-dora': [
+    { hand: base },
+    // 立直していなければ、裏ドラ表示牌があっても数えない
+    { hand: base, uraDora: '1m' }
+  ],
   // 待ちが 5 でなければ、赤牌が和了牌になることはない
   'red-dora': [{ hand: '123m456p789s23p44z' }],
   'nuki-dora': [{ hand: base, rule: { players: 3 } }],

@@ -38,7 +38,7 @@ export const generateChitoitsuHora = (
   options: HandOptions,
   rule: Rule
 ): Hora[] => {
-  const { hand, dora, nuki } = input;
+  const { hand, dora, uraDora, nuki } = input;
   const counts = tilesToCounts(hand);
   // 抜きドラの北も、牌の種類で決まる役（断么九・混一色・清一色・混老頭）とドラの数に含める。
   // 仕様: docs/spec/sanma.md#抜きドラ
@@ -214,6 +214,23 @@ export const generateChitoitsuHora = (
     if (d > 0) {
       yaku.push({
         yaku: { type: 'yaku', name: 'dora', han: d },
+        ron: true,
+        tsumo: true
+      });
+    }
+    // 裏ドラは、立直しているときだけ数える（七対子は門前）。
+    // 仕様: docs/spec/ura-dora.md#数え方
+    const u =
+      options.riichi === 'none'
+        ? 0
+        : sumBy(
+            uraDora,
+            t =>
+              allTypeCounts[nextIndex(tileToCountsIndex(t), rule.players)] ?? 0
+          );
+    if (u > 0) {
+      yaku.push({
+        yaku: { type: 'yaku', name: 'ura-dora', han: u },
         ron: true,
         tsumo: true
       });

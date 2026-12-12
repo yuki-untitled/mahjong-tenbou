@@ -1,6 +1,7 @@
 import type { Reducer } from 'react';
 import {
   type Meld,
+  doraLimit,
   inputConflictsWithRule,
   instantiateMeld,
   normalizeHandOptions,
@@ -100,7 +101,7 @@ const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
       hand.push(...hand.splice(Math.floor(Math.random() * hand.length), 1));
       return {
         ...state,
-        input: { hand, melds: [], dora: [], nuki: 0 },
+        input: { hand, melds: [], dora: [], uraDora: [], nuki: 0 },
         inputFocus: { type: 'hand' }
       };
     }
@@ -132,6 +133,17 @@ const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
           )
         },
         inputFocus: { type: 'dora' }
+      };
+    case 'remove-ura-dora-tile':
+      return {
+        ...state,
+        input: {
+          ...state.input,
+          uraDora: state.input.uraDora.flatMap((tile, i) =>
+            i === payload ? [] : [tile]
+          )
+        },
+        inputFocus: { type: 'ura-dora' }
       };
     case 'add-meld':
       // 3 人麻雀ではチーできない。
@@ -199,8 +211,15 @@ const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
               i === meldIndex ? [] : instantiateMeld(m, state.currentRule.red)
             ),
             ...state.input.dora,
+            ...state.input.uraDora,
             ...usedTiles(
-              { hand: [], melds: [], dora: [], nuki: state.input.nuki },
+              {
+                hand: [],
+                melds: [],
+                dora: [],
+                uraDora: [],
+                nuki: state.input.nuki
+              },
               state.currentRule.red
             )
           ],
@@ -217,7 +236,7 @@ const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
     case 'clear-input':
       return {
         ...state,
-        input: { hand: [], melds: [], dora: [], nuki: 0 },
+        input: { hand: [], melds: [], dora: [], uraDora: [], nuki: 0 },
         inputFocus: { type: 'hand' }
       };
     case 'click-tile-keyboard': {
@@ -273,7 +292,7 @@ const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
         }
         case 'dora':
           if (
-            state.input.dora.length < 10 &&
+            state.input.dora.length < doraLimit &&
             isAvailableTiles(state.currentRule, allInputTiles, [payload])
           ) {
             return {
@@ -281,6 +300,20 @@ const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
               input: {
                 ...state.input,
                 dora: [...state.input.dora, payload]
+              }
+            };
+          }
+          return state;
+        case 'ura-dora':
+          if (
+            state.input.uraDora.length < doraLimit &&
+            isAvailableTiles(state.currentRule, allInputTiles, [payload])
+          ) {
+            return {
+              ...state,
+              input: {
+                ...state.input,
+                uraDora: [...state.input.uraDora, payload]
               }
             };
           }

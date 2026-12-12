@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
 import Stick100 from '../images/point-stick/100.svg?react';
 import Stick1000 from '../images/point-stick/1000.svg?react';
-import { instantiateMeld, isDoubleRiichi } from '../lib/input';
+import { doraLimit, instantiateMeld, isDoubleRiichi } from '../lib/input';
 import { findRuleName } from '../lib/rule';
 import type { Tile as TileType } from '../lib/tile';
 import { Tile } from './tile';
@@ -26,7 +26,7 @@ export const InputGlance: FC<InputGlanceProps> = ({
       currentRule,
       savedRules,
       table,
-      input: { dora, hand, melds, nuki },
+      input: { dora, uraDora, hand, melds, nuki },
       handOptions
     }
   ] = useStore();
@@ -95,15 +95,21 @@ export const InputGlance: FC<InputGlanceProps> = ({
           </div>
         </div>
       )}
-      {tablePosition - headerHeight < 0 && dora.length > 0 && (
-        <div className="flex max-w-sm flex-1 gap-px">
-          {[...Array(14)].map((_, i) => (
-            <div key={i} className="w-full">
-              {i < dora.length && <Tile key={i} tile={dora[i] as TileType} />}
-            </div>
-          ))}
-        </div>
-      )}
+      {tablePosition - headerHeight < 0 &&
+        (dora.length > 0 || uraDora.length > 0) && (
+          // ドラ表示牌（先頭 5 枠）、1 枠あけて、裏ドラ表示牌。
+          // 仕様: docs/spec/ura-dora.md#入力
+          <div className="flex max-w-sm flex-1 gap-px">
+            {[...Array(14)].map((_, i) => (
+              <div key={i} className="w-full">
+                {i < dora.length && <Tile key={i} tile={dora[i] as TileType} />}
+                {i >= doraLimit + 1 && i - doraLimit - 1 < uraDora.length && (
+                  <Tile key={i} tile={uraDora[i - doraLimit - 1] as TileType} />
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       {tablePosition - headerHeight + scrollMargin < 0 &&
         (hand.length > 0 || melds.some(m => m.tile !== null)) && (
           <div className="flex max-w-sm flex-1 gap-px">

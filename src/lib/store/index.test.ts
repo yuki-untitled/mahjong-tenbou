@@ -116,14 +116,14 @@ describe('牌の消去', () => {
     expect(s.inputFocus).toEqual({ type: 'dora' });
   });
 
-  test('ドラ表示牌は 10 枚まで', () => {
+  test('ドラ表示牌は 5 枚まで', () => {
     const s = run(
       stateWith({ inputFocus: { type: 'dora' } }),
       ...tiles('123456789m1p').map(
         t => ({ type: 'click-tile-keyboard', payload: t }) as Action
       )
     );
-    expect(s.input.dora).toHaveLength(10);
+    expect(s.input.dora).toHaveLength(5);
   });
 
   test('入力を全て消去する', () => {
@@ -131,7 +131,13 @@ describe('牌の消去', () => {
       type: 'clear-input',
       payload: null
     });
-    expect(s.input).toEqual({ hand: [], melds: [], dora: [], nuki: 0 });
+    expect(s.input).toEqual({
+      hand: [],
+      melds: [],
+      dora: [],
+      uraDora: [],
+      nuki: 0
+    });
     expect(s.inputFocus).toEqual({ type: 'hand' });
   });
 });
@@ -176,6 +182,7 @@ describe('副露', () => {
         input: {
           hand: [],
           dora: [],
+          uraDora: [],
           nuki: 0,
           melds: [{ type: 'pon', tile: null }]
         },
@@ -191,6 +198,7 @@ describe('副露', () => {
       input: {
         hand: [],
         dora: [],
+        uraDora: [],
         nuki: 0,
         melds: [{ type: 'chii', tile: null, includeRed: false }]
       },
@@ -208,6 +216,7 @@ describe('副露', () => {
         input: {
           hand: tiles('11m'),
           dora: [],
+          uraDora: [],
           nuki: 0,
           melds: [{ type: 'pon', tile: null }]
         },
@@ -336,5 +345,76 @@ describe('保存', () => {
     run(initialState, click('1m'));
     expect(written).toHaveLength(1);
     expect(JSON.parse(written[0] as string).revision).toBe(1);
+  });
+});
+
+// 仕様: docs/spec/ura-dora.md#入力
+describe('ドラ表示牌・裏ドラ表示牌の入力', () => {
+  const focus = (type: 'dora' | 'ura-dora'): AppState =>
+    stateWith({ inputFocus: { type } });
+
+  test('ドラ表示牌は 5 枚まで、裏ドラ表示牌は別に 5 枚まで入力できる', () => {
+    const dora = run(
+      focus('dora'),
+      ...['1m', '2m', '3m', '4m', '5m', '6m'].map(click)
+    );
+    expect(tilesToMpsz(dora.input.dora)).toBe('12345m');
+    expect(dora.input.uraDora).toEqual([]);
+
+    const ura = run(
+      focus('ura-dora'),
+      ...['1p', '2p', '3p', '4p', '5p', '6p'].map(click)
+    );
+    expect(tilesToMpsz(ura.input.uraDora)).toBe('12345p');
+    expect(ura.input.dora).toEqual([]);
+  });
+
+  test('ドラ表示牌と裏ドラ表示牌を合わせて、同じ牌は 4 枚までしか入力できない', () => {
+    const s = run(
+      focus('dora'),
+      click('1z'),
+      click('1z'),
+      { type: 'set-input-focus', payload: { type: 'ura-dora' } },
+      click('1z'),
+      click('1z'),
+      click('1z')
+    );
+    expect(tilesToMpsz(s.input.dora)).toBe('11z');
+    expect(tilesToMpsz(s.input.uraDora)).toBe('11z');
+  });
+
+  test('裏ドラ表示牌を取り除くと、フォーカスは裏ドラ表示牌に残る', () => {
+    const s = run(
+      stateWith({
+        input: input('', [], '', 0, '12p'),
+        inputFocus: { type: 'ura-dora' }
+      }),
+      { type: 'remove-ura-dora-tile', payload: 0 }
+    );
+    expect(tilesToMpsz(s.input.uraDora)).toBe('2p');
+    expect(s.inputFocus).toEqual({ type: 'ura-dora' });
+  });
+
+  test('入力の消去は、裏ドラ表示牌も消す', () => {
+    const s = run(stateWith({ input: input('123m', [], '1p', 0, '2p') }), {
+      type: 'clear-input',
+      payload: null
+    });
+    expect(s.input).toEqual({
+      hand: [],
+      melds: [],
+      dora: [],
+      uraDora: [],
+      nuki: 0
+    });
+  });
+
+  test('ランダム配牌は、裏ドラ表示牌も消す', () => {
+    const s = run(stateWith({ input: input('', [], '1p', 0, '2p') }), {
+      type: 'set-input-random',
+      payload: 5
+    });
+    expect(s.input.dora).toEqual([]);
+    expect(s.input.uraDora).toEqual([]);
   });
 });

@@ -6,6 +6,7 @@ import {
   type Input,
   type InputFocus,
   type Meld,
+  doraLimit,
   inputConflictsWithRule,
   normalizeHandOptions,
   riichiKinds,
@@ -76,11 +77,23 @@ const sanitizeMeld = (raw: unknown): Meld | null => {
 };
 
 const sanitizeInput = (raw: unknown, rule: AppState['currentRule']): Input => {
-  const empty: Input = { hand: [], melds: [], dora: [], nuki: 0 };
+  const empty: Input = { hand: [], melds: [], dora: [], uraDora: [], nuki: 0 };
   if (!isRecord(raw)) return empty;
   const hand = sanitizeTiles(raw.hand);
-  const dora = sanitizeTiles(raw.dora);
-  if (hand === null || dora === null || !Array.isArray(raw.melds)) return empty;
+  const allDora = sanitizeTiles(raw.dora);
+  // 裏ドラ表示牌がない保存データは、0 枚として読む。
+  const savedUra = raw.uraDora === undefined ? [] : sanitizeTiles(raw.uraDora);
+  if (
+    hand === null ||
+    allDora === null ||
+    savedUra === null ||
+    !Array.isArray(raw.melds)
+  )
+    return empty;
+  // 以前の形式（ドラ表示牌が 1 つの一覧、最大 10 枚）は、先頭 5 枚をドラ表示牌、残りを裏ドラ表示牌にする。
+  // 仕様: docs/spec/ura-dora.md#保存データ
+  const dora = allDora.slice(0, doraLimit);
+  const uraDora = [...allDora.slice(doraLimit), ...savedUra];
   const melds = raw.melds.map(sanitizeMeld);
   if (!melds.every(m => m !== null)) return empty;
   const nuki =
@@ -91,14 +104,18 @@ const sanitizeInput = (raw: unknown, rule: AppState['currentRule']): Input => {
     raw.nuki <= 4
       ? raw.nuki
       : 0;
-  const input: Input = { hand, dora, melds: melds as Meld[], nuki };
+  const input: Input = { hand, dora, uraDora, melds: melds as Meld[], nuki };
 
   const meldTiles = input.melds.flatMap(m => (m.tile === null ? [] : [m.tile]));
   if (
     input.melds.length > 4 ||
-    input.dora.length > 10 ||
+    input.uraDora.length > doraLimit ||
     input.hand.length + input.melds.length * 3 > 14 ||
-    !isAvailableTiles(rule, [], [...input.hand, ...input.dora, ...meldTiles]) ||
+    !isAvailableTiles(
+      rule,
+      [],
+      [...input.hand, ...input.dora, ...input.uraDora, ...meldTiles]
+    ) ||
     inputConflictsWithRule(input, rule) ||
     !isAvailableTiles(rule, [], usedTiles(input, rule.red))
   )
@@ -109,6 +126,7 @@ const sanitizeInput = (raw: unknown, rule: AppState['currentRule']): Input => {
 const sanitizeFocus = (raw: unknown, meldCount: number): InputFocus => {
   if (isRecord(raw)) {
     if (raw.type === 'dora') return { type: 'dora' };
+    if (raw.type === 'ura-dora') return { type: 'ura-dora' };
     if (
       raw.type === 'meld' &&
       typeof raw.i === 'number' &&

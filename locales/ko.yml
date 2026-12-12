@@ -20,6 +20,7 @@ translation:
     players: 인원
   tile-input:
     dora-indicators: 도라 표시패
+    ura-dora-indicators: 뒷도라 표시패
     nuki: 뽑은 도라
     hand: 손패
     clear-inputs: 초기화
@@ -177,6 +178,7 @@ translation:
     ryampeko: 랑페코
     chinitsu: 청일색
     dora: 도라
+    ura-dora: 뒷도라
     red-dora: 적도라
     nuki-dora: 뽑은 도라
     kokushi: 국사무쌍

@@ -32,9 +32,18 @@ export const yakuNames = [
   'ryampeko',
   'chinitsu',
   'dora',
+  'ura-dora',
   'red-dora',
   'nuki-dora'
 ] as const;
+
+/** ドラ・裏ドラ・赤ドラ・抜きドラ。これらだけのときは、役無しとして扱う。 */
+// 仕様: docs/spec/ura-dora.md#数え方
+export const isDoraYaku = (name: string): boolean =>
+  name === 'dora' ||
+  name === 'ura-dora' ||
+  name === 'red-dora' ||
+  name === 'nuki-dora';
 
 export interface NormalYaku {
   type: 'yaku';

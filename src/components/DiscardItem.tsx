@@ -7,6 +7,7 @@ import type { Discard } from '../lib/result';
 import { calculateBasePoint, ceil100 } from '../lib/score';
 import { compareTiles, tilesToCounts } from '../lib/tile';
 import { countBy, sumBy, uniqueSorted } from '../lib/util';
+import { isDoraYaku } from '../lib/yaku';
 import { TileButton } from './ui/TileButton';
 
 const HoraSummary: FC<{ hora: Hora[] }> = ({ hora }) => {
@@ -20,10 +21,7 @@ const HoraSummary: FC<{ hora: Hora[] }> = ({ hora }) => {
 
   const { noYaku, min, max } = hora.reduce(
     (acc, cur) => {
-      if (
-        cur.yaku.length === 0 ||
-        cur.yaku.every(y => y.name === 'dora' || y.name === 'red-dora')
-      ) {
+      if (cur.yaku.length === 0 || cur.yaku.every(y => isDoraYaku(y.name))) {
         return { ...acc, noYaku: true };
       }
       const base =
@@ -33,7 +31,7 @@ const HoraSummary: FC<{ hora: Hora[] }> = ({ hora }) => {
               if (multipleYakuman) return acc + p;
               return Math.max(acc, p);
             }, 0) * 8000
-          : cur.yaku.every(y => y.name === 'dora' || y.name === 'red-dora')
+          : cur.yaku.every(y => isDoraYaku(y.name))
             ? 0
             : calculateBasePoint(
                 cur.type === 'mentsu' ? sumOfFu(cur.fu) : 25,

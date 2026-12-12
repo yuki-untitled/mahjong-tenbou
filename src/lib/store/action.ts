@@ -22,6 +22,7 @@ export type Action =
   | A<'set-input-focus', AppState['inputFocus']>
   | A<'remove-hand-tile', number>
   | A<'remove-dora-tile', number>
+  | A<'remove-ura-dora-tile', number>
   | A<'add-meld', Meld>
   | A<'update-meld', { i: number; meld: Meld }>
   | A<'remove-meld', number>

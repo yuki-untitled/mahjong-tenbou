@@ -64,11 +64,13 @@ export const input = (
   hand: string,
   melds: Meld[] = [],
   dora = '',
-  nuki = 0
+  nuki = 0,
+  uraDora = ''
 ): Input => ({
   hand: tiles(hand),
   melds,
   dora: tiles(dora),
+  uraDora: tiles(uraDora),
   nuki
 });
 

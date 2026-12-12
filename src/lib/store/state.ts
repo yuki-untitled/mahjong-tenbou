@@ -74,6 +74,7 @@ export const initialState: AppState = {
   },
   input: {
     dora: [],
+    uraDora: [],
     hand: [],
     melds: [],
     nuki: 0
