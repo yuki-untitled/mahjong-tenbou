@@ -10,6 +10,11 @@
 - それぞれのリンク先は、`https://livewing.net/` と `https://irulog.me/` である。
 - 表示は、言語によらず同じにする（翻訳しない）。
 
+## リンク
+
+- ヘルプ（使い方）・GitHub・MIT License のリンクは、このリポジトリ（`yuki-untitled/mahjong-calc`）の `docs/how-to-use.md`・トップ・`LICENSE` を指す。
+- もとのプロジェクトへのリンクは、「© livewing.net」のリンクと README の「このリポジトリについて」に残す。
+
 ## 変えないもの
 
 - `LICENSE` の著作権表示（Copyright 2021 livewing.net）。

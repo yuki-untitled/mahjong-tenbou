@@ -38,7 +38,7 @@ export const About: FC = () => {
         </div>
       </div>
       <div className="flex">
-        <Link href="https://github.com/livewing/mahjong-calc">
+        <Link href="https://github.com/yuki-untitled/mahjong-calc">
           <div className="flex items-center gap-2">
             <FaGithub size="1.8rem" />
             GitHub
@@ -50,7 +50,7 @@ export const About: FC = () => {
         <Link href="https://irulog.me/">irulog.me</Link>
       </p>
       <p>
-        <Link href="https://github.com/livewing/mahjong-calc/blob/main/LICENSE">
+        <Link href="https://github.com/yuki-untitled/mahjong-calc/blob/main/LICENSE">
           The MIT License
         </Link>
       </p>
