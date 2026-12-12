@@ -3,6 +3,35 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* 昼の深海・夜の深海の配色。白・黒・青灰（neutral）・発光（blue）を置き換える。
+   仕様: docs/spec/theme.md#配色 */
+@theme {
+  --color-white: #f3fafc;
+  --color-black: #020b18;
+
+  --color-neutral-50: #eef6f9;
+  --color-neutral-100: #dcebf1;
+  --color-neutral-200: #c6dce6;
+  --color-neutral-300: #a6c1cf;
+  --color-neutral-400: #7a9aab;
+  --color-neutral-500: #587789;
+  --color-neutral-600: #42606f;
+  --color-neutral-700: #1d4152;
+  --color-neutral-800: #12303f;
+  --color-neutral-900: #0a2230;
+  --color-neutral-950: #05141f;
+
+  --color-blue-100: #d3f3f7;
+  --color-blue-200: #a8e8ef;
+  --color-blue-300: #6fdbe6;
+  --color-blue-400: #34d0de;
+  --color-blue-500: #12acc0;
+  --color-blue-600: #0b7a90;
+  --color-blue-700: #095f72;
+  --color-blue-800: #084a5a;
+  --color-blue-900: #06333f;
+}
+
 @layer base {
   button:not(:disabled),
   [role="button"]:not(:disabled) {

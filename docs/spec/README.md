@@ -12,6 +12,7 @@ mahjong-calc の仕様書です。利用者向けの使い方は [../how-to-use.
 | [open-riichi.md](open-riichi.md) | オープン立直（ローカルルール） | 実装済み |
 | [game-room.md](game-room.md) | 対局ルーム（複数端末で点数を管理） | 実装済み |
 | [room-server.md](room-server.md) | 対局ルームのサーバー（自前運用） | 実装済み |
+| [theme.md](theme.md) | テーマ（昼の深海・夜の深海） | 実装済み |
 
 ## 書き方
 
