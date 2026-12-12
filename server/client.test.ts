@@ -1,0 +1,259 @@
+// 仕様: docs/spec/room-server.md#通信, docs/spec/game-room.md#参加
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { type ClientState, RoomClient } from '../src/lib/room/client';
+import { defaultRoomConfig } from '../src/lib/room/engine';
+import { createRule } from '../src/lib/rule';
+import { type RunningServer, createRoomServer } from './app';
+
+let dir: string;
+let running: RunningServer;
+let port: number;
+const clients: RoomClient[] = [];
+
+const memoryStorage = () => {
+  const m = new Map<string, string>();
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
+    map: m
+  };
+};
+
+const newClient = (storage = memoryStorage()) => {
+  const c = new RoomClient({
+    url: () => `ws://127.0.0.1:${port}/ws`,
+    storage,
+    reconnectMs: 30,
+    requestTimeoutMs: 2000
+  });
+  clients.push(c);
+  return { c, storage };
+};
+
+const waitFor = async (
+  c: RoomClient,
+  pred: (s: ClientState) => boolean
+): Promise<ClientState> => {
+  const deadline = Date.now() + 3000;
+  while (!pred(c.getState())) {
+    if (Date.now() > deadline)
+      throw new Error(`timeout: ${JSON.stringify(c.getState().status)}`);
+    await new Promise(r => setTimeout(r, 10));
+  }
+  return c.getState();
+};
+
+beforeEach(async () => {
+  dir = mkdtempSync(join(tmpdir(), 'room-client-test-'));
+  mkdirSync(join(dir, 'dist'));
+  writeFileSync(join(dir, 'dist', 'index.html'), 'x');
+  running = createRoomServer({
+    distDir: join(dir, 'dist'),
+    dataDir: join(dir, 'data')
+  });
+  port = await running.listen(0, '127.0.0.1');
+});
+
+afterEach(async () => {
+  for (const c of clients.splice(0)) c.leave();
+  await running.close();
+  rmSync(dir, { recursive: true, force: true });
+});
+
+const config = () => defaultRoomConfig(createRule({ players: 3 }));
+
+describe('RoomClient', () => {
+  test('ルームを作ると、ルームに入った状態になり、セッションが保存される', async () => {
+    const { c, storage } = newClient();
+    expect(c.getState().status).toBe('idle');
+    const r = await c.create({
+      config: config(),
+      pass: '1234',
+      name: '東',
+      seat: 0
+    });
+    expect(r.ok).toBe(true);
+    const s = c.getState();
+    expect(s.status).toBe('online');
+    expect(s.session?.seat).toBe(0);
+    expect(s.room?.members[0]?.name).toBe('東');
+    expect(storage.map.get('room-session')).toContain(s.session?.code);
+  });
+
+  test('2 台の端末が参加し、一方の操作が他方に反映される', async () => {
+    const a = newClient().c;
+    const created = await a.create({
+      config: config(),
+      pass: '1234',
+      name: 'A',
+      seat: 0
+    });
+    if (!created.ok) throw new Error();
+    const { code } = created.value;
+    const b = newClient().c;
+    const pv = await b.preview(code, '1234');
+    expect(pv).toMatchObject({
+      ok: true,
+      value: { players: 3, started: false }
+    });
+    expect((await b.join({ code, pass: '1234', name: 'B', seat: 1 })).ok).toBe(
+      true
+    );
+    const c = newClient().c;
+    expect((await c.join({ code, pass: '1234', name: 'C', seat: 2 })).ok).toBe(
+      true
+    );
+    await waitFor(a, s => s.room?.members.every(m => m !== null) === true);
+
+    expect((await a.send({ type: 'start' })).ok).toBe(true);
+    const r = await b.send({ type: 'riichi', seat: 1 });
+    expect(r.ok).toBe(true);
+    const seen = await waitFor(a, s => s.room?.game.deposit === 1);
+    expect(seen.room?.game.scores).toEqual([35000, 34000, 35000]);
+  });
+
+  test('無効な操作は、エラーが返り、状態は変わらない', async () => {
+    const a = newClient().c;
+    await a.create({ config: config(), pass: '1234', name: 'A', seat: 0 });
+    const r = await a.send({ type: 'start' });
+    expect(r).toEqual({ ok: false, error: 'seats-not-full' });
+    expect(a.getState().room?.game.phase).toBe('waiting');
+  });
+
+  test('合言葉が違うと、エラーが返る', async () => {
+    const a = newClient().c;
+    const created = await a.create({
+      config: config(),
+      pass: '1234',
+      name: 'A',
+      seat: 0
+    });
+    if (!created.ok) throw new Error();
+    const b = newClient().c;
+    const r = await b.join({
+      code: created.value.code,
+      pass: '0000',
+      name: 'B',
+      seat: 1
+    });
+    expect(r).toEqual({ ok: false, error: 'join-failed' });
+    expect(b.getState().status).toBe('idle');
+  });
+
+  test('通信が切れたら自動で再接続し、最新の状態を受け取る', async () => {
+    const a = newClient().c;
+    const created = await a.create({
+      config: config(),
+      pass: '1234',
+      name: 'A',
+      seat: 0
+    });
+    if (!created.ok) throw new Error();
+    const b = newClient().c;
+    await b.join({
+      code: created.value.code,
+      pass: '1234',
+      name: 'B',
+      seat: 1
+    });
+    await waitFor(a, s => s.room?.members[1] !== null);
+    // a の通信を切る
+    // biome-ignore lint/suspicious/noExplicitAny: テストで内部の接続を切る
+    (a as any).socket.close();
+    await waitFor(a, s => s.status === 'offline' || s.status === 'connecting');
+    // 切れている間は、操作を受け付けない
+    if (a.getState().status === 'offline') {
+      expect(await a.send({ type: 'riichi', seat: 0 })).toEqual({
+        ok: false,
+        error: 'offline'
+      });
+    }
+    // 切れている間に、他の端末が操作する
+    const cc = newClient().c;
+    await cc.join({
+      code: created.value.code,
+      pass: '1234',
+      name: 'C',
+      seat: 2
+    });
+    await waitFor(a, s => s.status === 'online' && s.room?.members[2] !== null);
+    expect(a.getState().room?.members.map(m => m?.name)).toEqual([
+      'A',
+      'B',
+      'C'
+    ]);
+  });
+
+  test('保存されたセッションから、ルームに戻れる', async () => {
+    const first = newClient();
+    const created = await first.c.create({
+      config: config(),
+      pass: '1234',
+      name: 'A',
+      seat: 0
+    });
+    if (!created.ok) throw new Error();
+    // 画面を開き直した（同じストレージで新しいクライアント）
+    const second = newClient(first.storage).c;
+    expect(second.getState().session?.code).toBe(created.value.code);
+    expect(second.getState().room).toBeNull();
+    second.resume();
+    await waitFor(second, s => s.status === 'online' && s.room !== null);
+    expect(second.getState().session?.seat).toBe(0);
+  });
+
+  test('ルームが削除されていたら、セッションを破棄する', async () => {
+    const first = newClient();
+    const created = await first.c.create({
+      config: config(),
+      pass: '1234',
+      name: 'A',
+      seat: 0
+    });
+    if (!created.ok) throw new Error();
+    first.c.leave();
+    // 無効な鍵が保存されている状態を作る
+    first.storage.setItem(
+      'room-session',
+      JSON.stringify({ code: created.value.code, token: 'stale', seat: 0 })
+    );
+    const second = newClient(first.storage).c;
+    second.resume();
+    await waitFor(second, s => s.session === null);
+    expect(second.getState().lost).toBe('gone');
+    expect(first.storage.getItem('room-session')).toBeNull();
+  });
+
+  test('別の端末が席を引き継ぐと、この端末は席を失う', async () => {
+    const a = newClient().c;
+    const created = await a.create({
+      config: config(),
+      pass: '1234',
+      name: 'A',
+      seat: 0
+    });
+    if (!created.ok) throw new Error();
+    const other = newClient().c;
+    await other.join({
+      code: created.value.code,
+      pass: '1234',
+      seat: 0,
+      takeover: true
+    });
+    await waitFor(a, s => s.lost === 'replaced');
+    expect(a.getState().session).toBeNull();
+    expect(other.getState().session?.seat).toBe(0);
+  });
+
+  test('ルームから出ると、セッションを忘れる', async () => {
+    const { c, storage } = newClient();
+    await c.create({ config: config(), pass: '1234', name: 'A', seat: 0 });
+    c.leave();
+    expect(c.getState().status).toBe('idle');
+    expect(storage.getItem('room-session')).toBeNull();
+  });
+});

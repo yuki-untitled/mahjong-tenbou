@@ -1,0 +1,395 @@
+locale:
+  name: 简体中文
+translation:
+  header:
+    title: 麻雀得点計算機
+    update: 更新
+    help: 帮助
+    scoring-table: 得分速查表
+    settings: 设置
+    room: 对局
+  table-settings:
+    round-wind: 场风
+    seat-wind: 自风
+    east: 東
+    south: 南
+    west: 西
+    north: 北
+    deposit: 立直棒
+    continue: 场棒
+    players: 人数
+  tile-input:
+    dora-indicators: 宝牌指示牌
+    nuki: 拔北宝牌
+    hand: 手牌
+    clear-inputs: 清除输入
+    random: "随机 {{count}} 牌"
+    random-chinitsu: 随机 清一色
+    copy-hand-as-mpsz: 以 MPSZ 格式复制手牌
+    keyboard-shortcuts: 键盘快捷键...
+    pon: 碰
+    chii: 吃
+    minkan: 明杠
+    ankan: 暗杠
+    toggle-red: 切换赤牌
+  keyboard-shortcuts:
+    title: 键盘快捷键
+    switch-focus: 切换焦点
+    delete-tile: 抹去牌
+    pon: 碰
+    chii: 吃
+    minkan: 明杠
+    ankan: 暗杠
+    toggle-red: 切换赤牌
+    close: 关
+  hand-options:
+    none: 无
+    riichi: 立直
+    double-riichi: W立直
+    open-riichi: 公开立直
+    double-open-riichi: W公开立直
+    ippatsu: 一发
+    rinshan: 岭上开花
+    chankan: 抢杠
+    haitei-hotei: 海底 / 河底
+    tenho: 天和
+    chiho: 地和
+  input-glance:
+    round-east: 東場
+    round-south: 南場
+    round-west: 西場
+    round-north: 北場
+    seat-east: 東家
+    seat-south: 南家
+    seat-west: 西家
+    seat-north: 北家
+  result:
+    input-message: 请输入手牌。
+    hora: 和了。输入所有的牌并计算分数。
+    no-hora-tiles: 缺少和了牌
+    tsumo: 自摸
+    ron: 荣和
+    no-yaku: 无役
+    points: 点
+    mangan: 满贯
+    haneman: 跳满
+    baiman: 倍满
+    sambaiman: 三倍满
+    yakuman: 役满
+    double-yakuman: 双倍役满
+    triple-yakuman: 三倍役满
+    quadruple-yakuman: 四倍役满
+    quintuple-yakuman: 五倍役满
+    sextuple-yakuman: 六倍役满
+    septuple-yakuman: 七倍役满
+    octuple-yakuman: 八倍役满
+    nonuple-yakuman: 九倍役满
+    decuple-yakuman: 十倍役满
+    more-yakuman: 多重役满
+    ron-detail: "{{a}} - {{b}}"
+    tsumo-east-detail: "{{count}} All"
+    tsumo-east-continue-detail: "{{a}} - {{b}} All"
+    tsumo-other-detail: "{{a}} · {{b}}"
+    tsumo-other-continue-detail: "{{a}} · {{b}} - {{c}} · {{d}}"
+    han: "{{count}} 番"
+    fu-han: "{{a}} 符 {{b}} 番"
+    score: 分数
+    base-point: 基本点
+    fu-var: 符
+    han-var: 番
+    dealer-pays: 庄家（亲）支付
+    non-dealer-pay: 闲家（子）支付
+    change-in-score: 分数变化
+    plus-han: "+{{count}} 番"
+    plus-han-2: "+{{a}} · +{{b}} 番"
+    plus-han-range: "+{{a}} - +{{b}} 番"
+    plus-gte-han: "+{{count}} 番以上"
+    point-diff: 点差
+    point: "{{count}} 点"
+    dealer-diff: "庄家（亲）点差: {{count}} 点"
+    non-dealer-diff: "闲家（子）点差: {{count}} 点"
+    shanten: "{{count}} 向听"
+    type: "{{count}} 种"
+    tile: "{{count}} 牌"
+    tempai: 听牌
+    discard: 打
+    waiting: 听
+    acceptance: 接受
+    point-range: "{{a}} - {{b}} 点"
+  fu:
+    title: 符
+    fu: "{{count}} 符"
+    futei: 底符
+    head: 雀头
+    double-wind-head: 连风牌雀头
+    round-wind-head: 场风牌雀头
+    seat-wind-head: 自风牌雀头
+    dragon-head: 三元牌雀头
+    shuntsu: 顺子
+    chunchan-minko: 中张牌明刻
+    chunchan-anko: 中张牌暗刻
+    chunchan-minkan: 中张牌明杠
+    chunchan-ankan: 中张牌暗杠
+    yaochu-minko: 幺九牌明刻
+    yaochu-anko: 幺九牌暗刻
+    yaochu-minkan: 幺九牌明杠
+    yaochu-ankan: 幺九牌暗杠
+    ryammen: 听两面
+    kanchan: 听嵌张
+    penchan: 听边张
+    shampon: 听双碰
+    tanki: 听单骑
+    menzen-ron: 门前清荣和
+    kui-pinfu: 有副露的平和形荣和
+    tsumo: 自摸
+    pinfu-tsumo: 平和自摸
+    chitoitsu: 七对子
+  yaku:
+    yaku: 役
+    riichi: 立直
+    ippatsu: 一发
+    tsumo: 门前清自摸和
+    tanyao: 断么九
+    pinfu: 平和
+    iipeko: 一杯口
+    field-wind: 场风牌
+    seat-wind: 自风牌
+    white: 白
+    green: 發
+    red: 中
+    rinshan: 岭上开花
+    chankan: 抢杠
+    haitei: 海底摸月
+    hotei: 河底捞鱼
+    sanshoku-dojun: 三色同顺
+    sanshoku-doko: 三色同刻
+    ittsu: 一气通贯
+    chanta: 混全带幺九
+    chitoitsu: 七对子
+    toitoi: 对对和
+    sananko: 三暗刻
+    honroto: 混老头
+    sankantsu: 三杠子
+    shosangen: 小三元
+    double-riichi: W立直
+    honitsu: 混一色
+    junchan: 纯全带幺九
+    ryampeko: 二杯口
+    chinitsu: 清一色
+    dora: 宝牌
+    red-dora: 赤牌
+    nuki-dora: 拔北宝牌
+    kokushi: 国士无双
+    kokushi-13: 国士无双十三面
+    suanko: 四暗刻
+    suanko-tanki: 四暗刻单骑
+    daisangen: 大三元
+    tsuiso: 字一色
+    shosushi: 小四喜
+    daisushi: 大四喜
+    ryuiso: 绿一色
+    chinroto: 清老头
+    sukantsu: 四杠子
+    churen: 九莲宝灯
+    pure-churen: 纯正九莲宝灯
+    tenho: 天和
+    chiho: 地和
+    open-riichi: 公开立直
+    double-open-riichi: W公开立直
+    open-riichi-ron: 公开立直
+    bazoro: 場ゾロ
+  scoring-table:
+    dealer: 庄家（亲）
+    non-dealer: 闲家（子）
+    score: 得分
+    diff: 分差
+    fu: "{{count}} 符"
+    han: "{{count}} 番"
+    han-2: "{{a}} · {{b}} 番"
+    han-range: "{{a}} - {{b}} 番"
+    gte-han: "{{count}} 番以上"
+    gte-han-yakuman: "{{count}} 番以上 · 役满"
+    yakuman: 役满
+    pinfu-tsumo: 平和自摸
+    chitoitsu: 七对子
+    ron-with-bonus: "{{a}} - {{b}}"
+    tsumo-with-bonus-dealer: "{{a}} - {{b}} All"
+    tsumo-with-bonus-non-dealer: "{{a}} · {{b}} - {{c}} · {{d}}"
+    tsumo-dealer: "{{count}} All"
+    tsumo-non-dealer: "{{a}} · {{b}}"
+    tsumo-non-dealer-diff: "{{a}} / {{b}}"
+  settings:
+    rule: 规则
+    empty: 空的
+    save-as: 另存为
+    overwrite-save: 覆盖保存
+    name: 名
+    untitled-rule: 无标题规则
+    on: 开启
+    off: 关闭
+    red-m: 赤五萬
+    red-p: 赤五筒
+    red-s: 赤五索
+    honba-bonus: 1 本場
+    point: "{{count}} 点"
+    rounded-mangan: 切上满贯
+    round-up-basic-point: "基本点 {{count}} 点"
+    double-wind-fu: 连风牌雀头
+    fu: "{{count}} 符"
+    accumlated-yakuman: 累计役满
+    gte-han: "{{count}} 番以上"
+    multiple-yakuman: 复合役满
+    open-riichi: 公开立直 (地方规则)
+    players: 人数
+    players-count: "{{count}} 人"
+    tsumo-settlement: 自摸结算 (三人麻将)
+    tsumo-loss: 自摸损
+    north-split: 北家折半
+    kokushi-13: 国士无双十三面
+    suanko-tanki: 四暗刻单骑
+    daisushi: 大四喜
+    pure-churen: 纯正九莲宝灯
+    yakuman: 役满
+    double-yakuman: 双倍役满
+    appearance: 外观
+    language: 语言
+    theme: 主题
+    auto: 自动
+    light: 明亮
+    dark: 黑暗
+    tile-color: 麻将牌颜色
+    auto-inverted: 自动 (反向)
+    score: 分数
+    show-bazoro: 顯示場ゾロ
+    about: 关于
+  footer:
+    license: 这个 APP 使用了 <1>The MIT License</1>。由这个 APP 引起的纠纷和造成的一切后果，其责任与本作者无关。
+    credit: 麻将牌的图像属于 <1>FluffyStuff/riichi-mahjong-tiles</1> (<2>CC BY</2>) 。
+  room:
+    close: 关闭
+    create-room: 创建房间
+    join-room: 加入房间
+    rule-fixed: "规则: {{rule}} (创建后无法更改)"
+    your-name: 你的名字
+    your-seat: 你的座位
+    length: 局数
+    tonpu: 东风战
+    tonnan: 东南战
+    start-points: 起始点数
+    return-points: 返还点数
+    uma: 马点
+    uma-rank: "第 {{count}} 名的马点"
+    noten-penalty: 未听罚符 (合计)
+    bust-ends: 点数低于 0 时结束
+    passphrase: 口令 (4 位数字)
+    regenerate: 重新生成
+    invalid-config: 设置有误。点数须为 100 的倍数，马点之和须为 0。
+    room-code: 房间代码
+    check-room: 确认房间
+    choose-seat: 请选择座位
+    empty-seat: 空位
+    sit: 入座
+    take-over: 接管
+    take-over-title: 要接管这个座位吗？
+    take-over-message: "将把 {{name}} 的座位接管到本设备。原设备将无法再操作。"
+    back: 返回
+    seat-number: "座位 {{count}}"
+    you: 你
+    creator: (创建者)
+    invite: 邀请
+    invite-text: |-
+      请加入我的麻将对局房间。
+      加入链接: {{link}}
+      房间代码: {{code}}
+      口令: {{pass}}
+    copy: 复制
+    copied: 已复制
+    share: 分享
+    start-game: 开始对局
+    waiting-for-seats: 正在等待所有座位坐满
+    waiting-for-start: 请等待创建者开始对局
+    leave: 离开房间
+    leave-message: 将清除本设备的座位信息并离开房间。返回需要房间代码和口令。
+    connecting: 正在连接…
+    offline: 连接已断开。重新连接后将更新为最新状态。
+    lost-gone: 房间已被删除，或本设备的座位已失效。
+    lost-replaced: 其他设备接管了这个座位。
+    dealer: 庄
+    riichi: 立直
+    declare-riichi: 宣告立直
+    already-riichi: 本局已经立直
+    insufficient-points: 点数不足 1000 点，无法立直
+    hora: 和牌
+    ryukyoku: 流局
+    undo: 撤销一步
+    undo-message: 撤销上一条记录。点数、局、本场和供托将恢复到该记录之前的状态。
+    log: 记录
+    log-empty: 暂无记录
+    log-riichi: "{{name}} 立直"
+    log-ron: "{{winners}} 荣和 ({{discarder}} 放铳)"
+    log-tsumo: "{{winners}} 自摸"
+    log-exhaustive: "荒牌流局 (听牌: {{tenpai}})"
+    log-end: 终局
+    nobody: 无
+    end-game: 终局
+    end-message: 将在此时结束对局并确定名次。
+    ended: 已终局
+    end-reason-finished: 已打完规定局数
+    end-reason-bust: 有人点数低于 0
+    end-reason-manual: 手动终局
+    final-result: 最终结果
+    rank: 名次
+    player: 玩家
+    score: 点数
+    points: 得分
+    difference: 点差
+    deposit-count: "供托 {{count}} 根"
+    deposit-to-first: "场上剩余的 {{count}} 根供托已计入第 1 名的点数。"
+    round-title: "{{wind}} {{count}} 局"
+    honba-count: "{{count}} 本场"
+    ron: 荣和
+    tsumo: 自摸
+    winner: 和牌者
+    discarder: 放铳者
+    double-ron-hint: 双响请选择多名和牌者。
+    score-of: "{{name}} 的点数"
+    fu-han: 番·符
+    limit: 满贯以上
+    han: "{{count}} 番"
+    base-point: "基本点 {{count}}"
+    from-calculator: "已沿用点数计算的结果 (基本点 {{base}})。"
+    result-preview: 点数变动
+    record: 记录
+    exhaustive: 荒牌流局
+    abortive: 途中流局
+    tenpai-players: 听牌的人
+    abortive-nine-terminals: 九种九牌
+    abortive-four-winds: 四风连打
+    abortive-four-riichi: 四家立直
+    abortive-four-kans: 四杠散了
+    abortive-triple-ron: 三家和
+    record-to-room: 记录到对局
+    record-players-mismatch: 房间人数与本次计算的人数不同，无法记录。
+    errors:
+      invalid: 输入有误。
+      not-started: 对局尚未开始。
+      already-started: 对局已经开始。
+      ended: 已终局，无法输入。
+      not-creator: 只有创建者可以开始对局。
+      seats-not-full: 座位尚未坐满。
+      insufficient-points: 点数不足 1000 点，无法立直。
+      already-riichi: 本局已经立直。
+      log-full: 已达到记录上限。
+      nothing-to-undo: 没有可撤销的记录。
+      bad-request: 未能正确传达给服务器，请重试。
+      join-failed: 房间代码或口令有误。
+      locked: 失败次数过多，暂时无法加入。请等待约 10 分钟后重试。
+      rate-limited: 短时间内操作过多，请稍后重试。
+      server-full: 房间数量已达上限。
+      seat-taken: 该座位已被占用。
+      invalid-name: 请输入 1 到 12 个字符的名字。
+      invalid-config: 房间设置有误。
+      not-joined: 尚未加入房间。
+      replaced: 其他设备接管了这个座位。
+      offline: 连接已断开。
+      timeout: 服务器没有响应。

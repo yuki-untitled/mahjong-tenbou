@@ -1,0 +1,3687 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`generateResult > 1 向聴 1`] = `
+{
+  "shanten": 1,
+  "tiles": [
+    "3px4",
+    "3sx4",
+    "6sx4",
+  ],
+}
+`;
+
+exports[`generateResult > 1 枚 1`] = `
+{
+  "tempai": [
+    "1mx3",
+  ],
+}
+`;
+
+exports[`generateResult > 2 向聴 1`] = `
+{
+  "shanten": 2,
+  "tiles": [
+    "3mx3",
+    "4mx4",
+    "5mx2",
+    "0mx1",
+    "6mx4",
+    "7mx4",
+    "1px4",
+    "2px4",
+    "3px3",
+    "4px3",
+    "5px2",
+    "0px1",
+    "6px3",
+    "7px4",
+    "8px4",
+    "2sx4",
+    "3sx4",
+    "4sx3",
+    "5sx3",
+    "0sx1",
+    "6sx4",
+    "1zx3",
+  ],
+}
+`;
+
+exports[`generateResult > 2 枚 1`] = `"just-hora"`;
+
+exports[`generateResult > 4 向聴 1`] = `
+{
+  "shanten": 6,
+  "tiles": [
+    "1mx3",
+    "4mx3",
+    "6mx3",
+    "9mx3",
+    "1px3",
+    "4px3",
+    "7px3",
+    "2sx3",
+    "5sx2",
+    "0sx1",
+    "8sx3",
+    "1zx3",
+    "2zx3",
+    "3zx3",
+  ],
+}
+`;
+
+exports[`generateResult > 4 枚 1`] = `
+{
+  "tempai": [
+    "1mx3",
+    "4mx3",
+  ],
+}
+`;
+
+exports[`generateResult > 5 枚・2 枚（副露あり） 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 34,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [],
+  },
+]
+`;
+
+exports[`generateResult > 7 枚 1`] = `
+{
+  "tempai": [
+    "1mx3",
+    "4mx3",
+    "7mx3",
+  ],
+}
+`;
+
+exports[`generateResult > 10 枚 1`] = `
+{
+  "tempai": [
+    "5px2",
+    "0px1",
+  ],
+}
+`;
+
+exports[`generateResult > 14 枚・七対子 1 向聴 1`] = `
+{
+  "discards": [
+    {
+      "discard": "3z",
+      "next": [
+        {
+          "by": "ron",
+          "fu": 25,
+          "tile": "7z",
+          "type": "chitoitsu",
+          "yaku": [
+            "chitoitsu:2",
+          ],
+        },
+        {
+          "by": "tsumo",
+          "fu": 25,
+          "tile": "7z",
+          "type": "chitoitsu",
+          "yaku": [
+            "tsumo:1",
+            "chitoitsu:2",
+          ],
+        },
+      ],
+    },
+    {
+      "discard": "7z",
+      "next": [
+        {
+          "by": "ron",
+          "fu": 25,
+          "tile": "3z",
+          "type": "chitoitsu",
+          "yaku": [
+            "chitoitsu:2",
+          ],
+        },
+        {
+          "by": "tsumo",
+          "fu": 25,
+          "tile": "3z",
+          "type": "chitoitsu",
+          "yaku": [
+            "tsumo:1",
+            "chitoitsu:2",
+          ],
+        },
+      ],
+    },
+  ],
+}
+`;
+
+exports[`generateResult > 14 枚・和了 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 34,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 26,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 14 枚・非和了 1`] = `
+{
+  "discards": [
+    {
+      "discard": "1p",
+      "next": {
+        "shanten": 2,
+        "tiles": [
+          "5px3",
+          "0px1",
+          "6px4",
+          "7px3",
+          "8px4",
+          "9px4",
+          "3sx3",
+          "4sx4",
+          "5sx2",
+          "0sx1",
+          "6sx4",
+          "7sx4",
+          "4zx3",
+          "5zx3",
+        ],
+      },
+    },
+    {
+      "discard": "5s",
+      "next": {
+        "shanten": 2,
+        "tiles": [
+          "1px3",
+          "2px4",
+          "3px4",
+          "5px3",
+          "0px1",
+          "6px4",
+          "7px3",
+          "8px4",
+          "9px4",
+          "4zx3",
+          "5zx3",
+        ],
+      },
+    },
+    {
+      "discard": "4z",
+      "next": {
+        "shanten": 2,
+        "tiles": [
+          "1px3",
+          "2px4",
+          "3px4",
+          "5px3",
+          "0px1",
+          "6px4",
+          "7px3",
+          "8px4",
+          "9px4",
+          "3sx3",
+          "4sx4",
+          "5sx2",
+          "0sx1",
+          "6sx4",
+          "7sx4",
+          "5zx3",
+        ],
+      },
+    },
+    {
+      "discard": "5z",
+      "next": {
+        "shanten": 2,
+        "tiles": [
+          "1px3",
+          "2px4",
+          "3px4",
+          "5px3",
+          "0px1",
+          "6px4",
+          "7px3",
+          "8px4",
+          "9px4",
+          "3sx3",
+          "4sx4",
+          "5sx2",
+          "0sx1",
+          "6sx4",
+          "7sx4",
+          "4zx3",
+        ],
+      },
+    },
+    {
+      "discard": "7p",
+      "next": {
+        "shanten": 2,
+        "tiles": [
+          "1px3",
+          "2px4",
+          "3px4",
+          "3sx3",
+          "4sx4",
+          "5sx2",
+          "0sx1",
+          "6sx4",
+          "7sx4",
+          "4zx3",
+          "5zx3",
+        ],
+      },
+    },
+  ],
+}
+`;
+
+exports[`generateResult > ダブル立直 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "tsumo:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > ダブル立直・一発・海底 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "ippatsu:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "ippatsu:1",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "ippatsu:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "ippatsu:1",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "ippatsu:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "ippatsu:1",
+      "tsumo:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "ippatsu:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "double-riichi:2",
+      "ippatsu:1",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > ドラ・赤ドラ 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "red-dora:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "red-dora:2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > ドラ表示牌が風牌・三元牌 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "6s",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "6s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "white:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "9s",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "9s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "white:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > ポン・チー 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 26,
+    "tile": "5p",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 28,
+    "tile": "5p",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 26,
+    "tile": "0p",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 28,
+    "tile": "0p",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 24,
+    "tile": "8p",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 26,
+    "tile": "8p",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 一気通貫 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "1p",
+    "type": "mentsu",
+    "yaku": [
+      "ittsu:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 24,
+    "tile": "1p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "ittsu:2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "4p",
+    "type": "mentsu",
+    "yaku": [
+      "ittsu:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 24,
+    "tile": "4p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "ittsu:2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 一盃口 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "4z",
+    "type": "mentsu",
+    "yaku": [
+      "iipeko:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 24,
+    "tile": "4z",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "iipeko:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 七対子 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "4z",
+    "type": "chitoitsu",
+    "yaku": [
+      "chitoitsu:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "4z",
+    "type": "chitoitsu",
+    "yaku": [
+      "tsumo:1",
+      "chitoitsu:2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 七対子・天和 1`] = `
+[
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "4z",
+    "type": "chitoitsu",
+    "yaku": [
+      "tenho:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 七対子・混老頭 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "1z",
+    "type": "chitoitsu",
+    "yaku": [
+      "chitoitsu:2",
+      "honroto:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "1z",
+    "type": "chitoitsu",
+    "yaku": [
+      "tsumo:1",
+      "chitoitsu:2",
+      "honroto:2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 三槓子 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 76,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "sankantsu:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 78,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "sankantsu:2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 76,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "sankantsu:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 78,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "sankantsu:2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 三色同刻 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 44,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "sanshoku-doko:2",
+      "sananko:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 36,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "sanshoku-doko:2",
+      "sananko:2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 44,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "sanshoku-doko:2",
+      "sananko:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 36,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "sanshoku-doko:2",
+      "sananko:2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 三色同順 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 24,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "sanshoku-dojun:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 24,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "sanshoku-dojun:2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "sanshoku-dojun:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 24,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "sanshoku-dojun:2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 九蓮宝燈 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 42,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 38,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 40,
+    "tile": "2m",
+    "type": "mentsu",
+    "yaku": [
+      "chinitsu:6",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 34,
+    "tile": "2m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "chinitsu:6",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "iipeko:1",
+      "ittsu:2",
+      "chinitsu:6",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 24,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "iipeko:1",
+      "ittsu:2",
+      "chinitsu:6",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 二盃口 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "4z",
+    "type": "mentsu",
+    "yaku": [
+      "chanta:2",
+      "ryampeko:3",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 24,
+    "tile": "4z",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "chanta:2",
+      "ryampeko:3",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 単騎 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 40,
+    "tile": "2z",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "2z",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 双碰 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 42,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 38,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 40,
+    "tile": "2p",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 34,
+    "tile": "2p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 四暗刻 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 52,
+    "tile": "4z",
+    "type": "mentsu",
+    "yaku": [
+      "toitoi:2",
+      "sananko:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 48,
+    "tile": "4z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 50,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+      "toitoi:2",
+      "sananko:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 46,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 四暗刻単騎 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 58,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 50,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 四暗刻単騎ダブル役満 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 58,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 50,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 四槓子 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 86,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "sukantsu:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 88,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "sukantsu:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 国士十三面ダブル役満 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "1m",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "1m",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "9m",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "9m",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "1p",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "1p",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "9p",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "9p",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "1s",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "1s",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "9s",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "9s",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "1z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "1z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "2z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "2z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "3z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "3z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "4z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "4z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "5z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "5z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "6z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "6z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "7z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "7z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 国士無双 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "7z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "7z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 国士無双十三面 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "1m",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "1m",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "9m",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "9m",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "1p",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "1p",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "9p",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "9p",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "1s",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "1s",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "9s",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "9s",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "1z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "1z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "2z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "2z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "3z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "3z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "4z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "4z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "5z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "5z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "6z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "6z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "7z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "7z",
+    "type": "kokushi",
+    "yaku": [
+      "kokushi-13:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 地和（子） 1`] = `
+[
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "chiho:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "chiho:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "chiho:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "chiho:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 場風・自風（南家・東場） 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 48,
+    "tile": "7s",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "7s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 場風・自風（東家・東場） 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "6s",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "6s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "9s",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "9s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 大三元 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 56,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "daisangen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 48,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "daisangen:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 大四喜 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 66,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y1",
+      "tsuiso:y1",
+      "daisushi:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 58,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y1",
+      "tsuiso:y1",
+      "daisushi:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 大四喜ダブル役満 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 66,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y1",
+      "tsuiso:y1",
+      "daisushi:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 58,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y1",
+      "tsuiso:y1",
+      "daisushi:y2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 天和（親） 1`] = `
+[
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "tenho:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "tenho:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "tenho:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "tenho:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 字一色 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 25,
+    "tile": "7z",
+    "type": "chitoitsu",
+    "yaku": [
+      "tsuiso:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 25,
+    "tile": "7z",
+    "type": "chitoitsu",
+    "yaku": [
+      "tsuiso:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 対々和・三暗刻 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 52,
+    "tile": "4z",
+    "type": "mentsu",
+    "yaku": [
+      "toitoi:2",
+      "sananko:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 48,
+    "tile": "4z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 50,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+      "toitoi:2",
+      "sananko:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 46,
+    "tile": "5z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 小三元 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 44,
+    "tile": "6z",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+      "green:1",
+      "shosangen:2",
+      "honitsu:3",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "6z",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "white:1",
+      "green:1",
+      "shosangen:2",
+      "honitsu:3",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 44,
+    "tile": "7z",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+      "red:1",
+      "shosangen:2",
+      "honitsu:3",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "7z",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "white:1",
+      "red:1",
+      "shosangen:2",
+      "honitsu:3",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 小四喜 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 56,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "shosushi:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 48,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "shosushi:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 嵌張 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 40,
+    "tile": "2m",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "2m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 嶺上開花（槓あり） 1`] = `
+[
+  {
+    "by": "tsumo",
+    "fu": 38,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+      "rinshan:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 38,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+      "rinshan:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 38,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+      "rinshan:1",
+      "red-dora:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 嶺上開花（槓なし） 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 平和 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "1p",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "1p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "4p",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "4p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "7p",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "7p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 役牌 白 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "6s",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "6s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "white:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "9s",
+    "type": "mentsu",
+    "yaku": [
+      "white:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "9s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "white:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 手牌なし 1`] = `null`;
+
+exports[`generateResult > 搶槓 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "chankan:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "chankan:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "chankan:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "chankan:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 断么九 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2p",
+    "type": "mentsu",
+    "yaku": [
+      "tanyao:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "tanyao:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5p",
+    "type": "mentsu",
+    "yaku": [
+      "tanyao:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "tanyao:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "0p",
+    "type": "mentsu",
+    "yaku": [
+      "tanyao:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "tanyao:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 暗槓・明槓 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 70,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 72,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 70,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 72,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 海底・河底 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "hotei:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "haitei:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "hotei:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "haitei:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "hotei:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "haitei:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "hotei:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "haitei:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 混一色 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 34,
+    "tile": "1z",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+      "ittsu:2",
+      "honitsu:3",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "1z",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "field-wind:1",
+      "seat-wind:1",
+      "ittsu:2",
+      "honitsu:3",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 36,
+    "tile": "2z",
+    "type": "mentsu",
+    "yaku": [
+      "ittsu:2",
+      "honitsu:3",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "2z",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "ittsu:2",
+      "honitsu:3",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 混全帯么九 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 36,
+    "tile": "1s",
+    "type": "mentsu",
+    "yaku": [
+      "chanta:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "1s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "chanta:2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 34,
+    "tile": "7z",
+    "type": "mentsu",
+    "yaku": [
+      "red:1",
+      "chanta:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "7z",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "red:1",
+      "chanta:2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 混老頭 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 58,
+    "tile": "1z",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+      "toitoi:2",
+      "sananko:2",
+      "honroto:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 54,
+    "tile": "1z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 60,
+    "tile": "2z",
+    "type": "mentsu",
+    "yaku": [
+      "toitoi:2",
+      "sananko:2",
+      "honroto:2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 56,
+    "tile": "2z",
+    "type": "mentsu",
+    "yaku": [
+      "suanko:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 清一色 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "chinitsu:6",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "chinitsu:6",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "iipeko:1",
+      "chinitsu:6",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "iipeko:1",
+      "chinitsu:6",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+      "ryampeko:3",
+      "chinitsu:6",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+      "ryampeko:3",
+      "chinitsu:6",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 清老頭 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 64,
+    "tile": "1s",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y1",
+      "chinroto:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 56,
+    "tile": "1s",
+    "type": "mentsu",
+    "yaku": [
+      "suanko-tanki:y1",
+      "chinroto:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 立直 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "tsumo:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 立直・一発 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "ippatsu:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "ippatsu:1",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "ippatsu:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "ippatsu:1",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "ippatsu:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "0s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "ippatsu:1",
+      "tsumo:1",
+      "pinfu:1",
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "ippatsu:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "riichi:1",
+      "ippatsu:1",
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 純全帯么九 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 32,
+    "tile": "1s",
+    "type": "mentsu",
+    "yaku": [
+      "junchan:3",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 24,
+    "tile": "1s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "junchan:3",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 純正九蓮宝燈 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 48,
+    "tile": "2m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "2m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 40,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 48,
+    "tile": "5m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "5m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 48,
+    "tile": "0m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "0m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "6m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "6m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 40,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 48,
+    "tile": "8m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "8m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 34,
+    "tile": "9m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "9m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 純正九蓮宝燈ダブル役満 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 48,
+    "tile": "2m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "2m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 40,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 48,
+    "tile": "5m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "5m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 48,
+    "tile": "0m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "0m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 38,
+    "tile": "6m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "6m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 40,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "7m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 48,
+    "tile": "8m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 40,
+    "tile": "8m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 34,
+    "tile": "9m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 30,
+    "tile": "9m",
+    "type": "mentsu",
+    "yaku": [
+      "pure-churen:y2",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 緑一色 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 42,
+    "tile": "6z",
+    "type": "mentsu",
+    "yaku": [
+      "ryuiso:y1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 34,
+    "tile": "6z",
+    "type": "mentsu",
+    "yaku": [
+      "ryuiso:y1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 赤なしルール 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "2s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "5s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "pinfu:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 20,
+    "tile": "8s",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "pinfu:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 赤を含むチー 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 22,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "red-dora:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 22,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [
+      "red-dora:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 辺張 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 40,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+  {
+    "by": "tsumo",
+    "fu": 32,
+    "tile": "3m",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+      "field-wind:1",
+      "seat-wind:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 連風牌雀頭 4 符 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 34,
+    "tile": "1p",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 26,
+    "tile": "1p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 34,
+    "tile": "4p",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 26,
+    "tile": "4p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+    ],
+  },
+  {
+    "by": "ron",
+    "fu": 34,
+    "tile": "7p",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 26,
+    "tile": "7p",
+    "type": "mentsu",
+    "yaku": [
+      "tsumo:1",
+    ],
+  },
+]
+`;
+
+exports[`generateResult > 食い平和形 1`] = `
+[
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 22,
+    "tile": "1m",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "ron",
+    "fu": 30,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [],
+  },
+  {
+    "by": "tsumo",
+    "fu": 22,
+    "tile": "4m",
+    "type": "mentsu",
+    "yaku": [],
+  },
+]
+`;

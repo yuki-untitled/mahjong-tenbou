@@ -1,0 +1,217 @@
+// 仕様: docs/spec/refactoring.md#4-保存状態
+import { describe, expect, test } from 'vitest';
+import { createRule } from '../rule';
+import { input, tiles } from '../testing';
+import {
+  CURRENT_REVISION,
+  STORE_KEY,
+  loadState,
+  sanitizeState,
+  saveState
+} from './persist';
+import { initialState } from './state';
+
+const storageOf = (value: string | null) => ({ getItem: () => value });
+const load = (stored: unknown) => loadState(storageOf(JSON.stringify(stored)));
+
+// 一元化前に、そのまま書き込まれていた形式（版数 1）のデータ
+const v1 = {
+  revision: 1,
+  store: {
+    currentScreen: 'settings',
+    currentScoringTableTab: 'diff',
+    currentSettingsTab: 'appearance',
+    appConfig: { theme: 'dark', tileColor: 'auto-inverted', showBazoro: true },
+    savedRules: {
+      自作: createRule({ honbaBonus: 500, red: { m: 0, p: 2, s: 0 } })
+    },
+    currentRule: createRule({ doubleWindFu: 4, red: { m: 0, p: 0, s: 0 } }),
+    table: { round: 'south', seat: 'west', continue: 3, deposit: 2 },
+    input: {
+      hand: tiles('123m456p789s11z'),
+      melds: [
+        { type: 'pon', tile: { type: 'z', n: 5 } },
+        { type: 'chii', tile: { type: 'm', n: 3 }, includeRed: false },
+        { type: 'kan', tile: null, closed: true }
+      ],
+      dora: tiles('5p')
+    },
+    inputFocus: { type: 'meld', i: 1 },
+    handOptions: {
+      riichi: 'riichi',
+      ippatsu: true,
+      rinshan: false,
+      chankan: false,
+      haitei: true,
+      tenho: false
+    }
+  }
+};
+
+describe('loadState', () => {
+  test('保存データが無ければ初期状態', () => {
+    expect(loadState(storageOf(null))).toEqual(initialState);
+  });
+
+  test('現行版（版数 1）で保存されたデータを、そのまま読み込める', () => {
+    // 手牌 1 + 副露 3 つで 14 枚を超えないよう、入力は妥当なものにしてある
+    const loaded = load({
+      ...v1,
+      store: { ...v1.store, input: { ...v1.store.input, hand: tiles('1m') } }
+    });
+    // 後から足した項目（抜きドラ・人数・ツモ精算）は、標準の値で補われる
+    expect(loaded).toEqual({
+      ...v1.store,
+      currentRule: {
+        ...v1.store.currentRule,
+        players: 4,
+        tsumoSettlement: 'tsumo-loss'
+      },
+      input: { ...v1.store.input, hand: tiles('1m'), nuki: 0 }
+    });
+  });
+
+  test('書き込んだデータを、そのまま読み込める', () => {
+    const written: Record<string, string> = {};
+    const state = {
+      ...initialState,
+      table: { ...initialState.table, continue: 2 },
+      input: input('123m456p'),
+      currentRule: createRule({ roundedMangan: false })
+    };
+    saveState(
+      {
+        setItem: (k, v) => {
+          written[k] = v;
+        }
+      },
+      state
+    );
+    expect(JSON.parse(written[STORE_KEY] as string).revision).toBe(
+      CURRENT_REVISION
+    );
+    expect(loadState(storageOf(written[STORE_KEY] as string))).toEqual(state);
+  });
+
+  test('壊れた JSON は初期状態', () => {
+    expect(loadState(storageOf('{broken'))).toEqual(initialState);
+    expect(loadState(storageOf('null'))).toEqual(initialState);
+    expect(loadState(storageOf('"x"'))).toEqual(initialState);
+  });
+
+  test('版数が無いデータは初期状態', () => {
+    expect(load({ store: v1.store })).toEqual(initialState);
+  });
+
+  test('読み出しで例外が出ても、初期状態で起動する', () => {
+    expect(
+      loadState({
+        getItem: () => {
+          throw new Error('denied');
+        }
+      })
+    ).toEqual(initialState);
+  });
+
+  test('項目が欠けていれば、欠けた項目だけ初期値で補う', () => {
+    const { appConfig, ...rest } = v1.store;
+    const loaded = load({ revision: 1, store: rest });
+    expect(loaded.appConfig).toEqual(initialState.appConfig);
+    expect(loaded.currentRule).toEqual(v1.store.currentRule);
+    expect(loaded.table).toEqual(v1.store.table);
+  });
+
+  test('ルールに項目が足されても、既存の保存データを読める', () => {
+    const { pureChurenDoubleYakuman, ...old } = v1.store.currentRule;
+    const loaded = load({
+      revision: 1,
+      store: { ...v1.store, currentRule: old, savedRules: { 古い: old } }
+    });
+    expect(loaded.currentRule.pureChurenDoubleYakuman).toBe(
+      createRule().pureChurenDoubleYakuman
+    );
+    expect(loaded.savedRules.古い?.pureChurenDoubleYakuman).toBe(false);
+  });
+});
+
+describe('sanitizeState', () => {
+  test('定義にない画面・タブは、メイン画面・既定のタブ', () => {
+    const s = sanitizeState({
+      currentScreen: 'unknown',
+      currentScoringTableTab: 1,
+      currentSettingsTab: 'x'
+    });
+    expect(s.currentScreen).toBe('main');
+    expect(s.currentScoringTableTab).toBe('score');
+    expect(s.currentSettingsTab).toBe('rule');
+  });
+
+  test('現在の画面・タブは、現状どおり復元する', () => {
+    const s = sanitizeState(v1.store);
+    expect(s.currentScreen).toBe('settings');
+    expect(s.currentScoringTableTab).toBe('diff');
+    expect(s.currentSettingsTab).toBe('appearance');
+  });
+
+  test('型が違う値は初期値', () => {
+    const s = sanitizeState({
+      table: { round: 'up', seat: 3, continue: -1, deposit: 'a' },
+      handOptions: { riichi: 'open', ippatsu: 1 },
+      appConfig: { theme: 'blue', tileColor: null, showBazoro: 'yes' }
+    });
+    expect(s.table).toEqual(initialState.table);
+    expect(s.handOptions).toEqual(initialState.handOptions);
+    expect(s.appConfig).toEqual(initialState.appConfig);
+  });
+
+  test('不正な牌・枚数超過の入力は、入力を空にする', () => {
+    const empty = { hand: [], melds: [], dora: [], nuki: 0 };
+    expect(
+      sanitizeState({
+        input: { hand: [{ type: 'q', n: 1 }], melds: [], dora: [] }
+      }).input
+    ).toEqual(empty);
+    expect(
+      sanitizeState({
+        input: { hand: tiles('1111m1m'), melds: [], dora: [] }
+      }).input
+    ).toEqual(empty);
+    expect(
+      sanitizeState({
+        input: { hand: tiles('12345678m1234567p'), melds: [], dora: [] }
+      }).input
+    ).toEqual(empty);
+    expect(sanitizeState({ input: 'x' }).input).toEqual(empty);
+  });
+
+  test('ルールの赤牌の枚数を超える赤牌が入力されていれば、入力を空にする', () => {
+    const s = sanitizeState({
+      currentRule: createRule({ red: { m: 0, p: 0, s: 0 } }),
+      input: { hand: tiles('0m'), melds: [], dora: [] }
+    });
+    expect(s.input.hand).toEqual([]);
+  });
+
+  test('存在しない副露へのフォーカスは、手牌にする', () => {
+    expect(
+      sanitizeState({ inputFocus: { type: 'meld', i: 2 } }).inputFocus
+    ).toEqual({ type: 'hand' });
+    expect(sanitizeState({ inputFocus: { type: 'x' } }).inputFocus).toEqual({
+      type: 'hand'
+    });
+  });
+
+  test('保存済みルールの不正な値は直し、ルールでないものは捨てる', () => {
+    const s = sanitizeState({
+      savedRules: { ok: createRule(), bad: { honbaBonus: 7 }, trash: 3 }
+    });
+    expect(s.savedRules.ok).toEqual(createRule());
+    expect(s.savedRules.bad).toEqual(createRule());
+    expect(s.savedRules.trash).toBeUndefined();
+  });
+
+  test('オブジェクトでなければ初期状態', () => {
+    expect(sanitizeState(undefined)).toEqual(initialState);
+    expect(sanitizeState([])).toEqual(initialState);
+  });
+});

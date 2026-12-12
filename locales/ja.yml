@@ -1,0 +1,395 @@
+locale:
+  name: 日本語
+translation:
+  header:
+    title: 麻雀得点計算機
+    update: アップデート
+    help: ヘルプ
+    scoring-table: 得点早見表
+    settings: 設定
+    room: 対局
+  table-settings:
+    round-wind: 場風
+    seat-wind: 自風
+    east: 東
+    south: 南
+    west: 西
+    north: 北
+    deposit: 供託
+    continue: 積棒
+    players: 人数
+  tile-input:
+    dora-indicators: ドラ表示牌
+    nuki: 抜きドラ
+    hand: 手牌
+    clear-inputs: 入力を消去
+    random: "ランダム {{count}} 枚"
+    random-chinitsu: ランダム 清一色
+    copy-hand-as-mpsz: 手牌を MPSZ 形式でコピー
+    keyboard-shortcuts: キーボードショートカット...
+    pon: ポン
+    chii: チー
+    minkan: 明槓
+    ankan: 暗槓
+    toggle-red: 赤牌切替
+  keyboard-shortcuts:
+    title: キーボードショートカット
+    switch-focus: フォーカスの切り替え
+    delete-tile: 牌を消去
+    pon: ポン
+    chii: チー
+    minkan: 明槓
+    ankan: 暗槓
+    toggle-red: 赤牌切替
+    close: 閉じる
+  hand-options:
+    none: なし
+    riichi: 立直
+    double-riichi: ダブル立直
+    open-riichi: オープン立直
+    double-open-riichi: Wオープン立直
+    ippatsu: 一発
+    rinshan: 嶺上開花
+    chankan: 搶槓
+    haitei-hotei: 海底 / 河底
+    tenho: 天和
+    chiho: 地和
+  input-glance:
+    round-east: 東場
+    round-south: 南場
+    round-west: 西場
+    round-north: 北場
+    seat-east: 東家
+    seat-south: 南家
+    seat-west: 西家
+    seat-north: 北家
+  result:
+    input-message: 牌を入力してください。
+    hora: 和了です。牌をすべて入力して点数を計算します。
+    no-hora-tiles: 和了牌無し
+    tsumo: ツモ
+    ron: ロン
+    no-yaku: 役無し
+    points: 点
+    mangan: 満貫
+    haneman: 跳満
+    baiman: 倍満
+    sambaiman: 三倍満
+    yakuman: 役満
+    double-yakuman: ダブル役満
+    triple-yakuman: トリプル役満
+    quadruple-yakuman: クアドラプル役満
+    quintuple-yakuman: クインタプル役満
+    sextuple-yakuman: セクスタプル役満
+    septuple-yakuman: セプタプル役満
+    octuple-yakuman: オクタプル役満
+    nonuple-yakuman: ノナプル役満
+    decuple-yakuman: デカプル役満
+    more-yakuman: 重ね役満
+    ron-detail: "{{a}} は {{b}}"
+    tsumo-east-detail: "{{count}} オール"
+    tsumo-east-continue-detail: "{{a}} は {{b}} オール"
+    tsumo-other-detail: "{{a}} · {{b}}"
+    tsumo-other-continue-detail: "{{a}} · {{b}} は {{c}} · {{d}}"
+    han: "{{count}} 飜"
+    fu-han: "{{a}} 符 {{b}} 飜"
+    score: 点数
+    base-point: 基本点
+    fu-var: 符
+    han-var: 飜
+    dealer-pays: 親の支払い
+    non-dealer-pay: 子の支払い
+    change-in-score: 点数の変化
+    plus-han: "+{{count}} 飜"
+    plus-han-2: "+{{a}} · +{{b}} 飜"
+    plus-han-range: "+{{a}} ~ +{{b}} 飜"
+    plus-gte-han: "+{{count}} 飜以上"
+    point-diff: 点差
+    point: "{{count}} 点"
+    dealer-diff: "親との点差: {{count}} 点"
+    non-dealer-diff: "子との点差: {{count}} 点"
+    shanten: "{{count}} 向聴"
+    type: "{{count}} 種"
+    tile: "{{count}} 枚"
+    tempai: 聴牌
+    discard: 打
+    waiting: 待ち
+    acceptance: 受け入れ
+    point-range: "{{a}} ~ {{b}} 点"
+  fu:
+    title: 符
+    fu: "{{count}} 符"
+    futei: 副底
+    head: 雀頭
+    double-wind-head: 連風牌雀頭
+    round-wind-head: 場風牌雀頭
+    seat-wind-head: 自風牌雀頭
+    dragon-head: 三元牌雀頭
+    shuntsu: 順子
+    chunchan-minko: 中張牌明刻
+    chunchan-anko: 中張牌暗刻
+    chunchan-minkan: 中張牌明槓
+    chunchan-ankan: 中張牌暗槓
+    yaochu-minko: 么九牌明刻
+    yaochu-anko: 么九牌暗刻
+    yaochu-minkan: 么九牌明槓
+    yaochu-ankan: 么九牌暗槓
+    ryammen: 両面待ち
+    kanchan: 嵌張待ち
+    penchan: 辺張待ち
+    shampon: 双碰待ち
+    tanki: 単騎待ち
+    menzen-ron: 門前ロン
+    kui-pinfu: 食い平和ロン
+    tsumo: ツモ
+    pinfu-tsumo: 平和ツモ
+    chitoitsu: 七対子
+  yaku:
+    yaku: 役
+    riichi: 立直
+    ippatsu: 一発
+    tsumo: 門前清自摸和
+    tanyao: 断么九
+    pinfu: 平和
+    iipeko: 一盃口
+    field-wind: 場風牌
+    seat-wind: 自風牌
+    white: 白
+    green: 發
+    red: 中
+    rinshan: 嶺上開花
+    chankan: 搶槓
+    haitei: 海底摸月
+    hotei: 河底撈魚
+    sanshoku-dojun: 三色同順
+    sanshoku-doko: 三色同刻
+    ittsu: 一気通貫
+    chanta: 混全帯么九
+    chitoitsu: 七対子
+    toitoi: 対々和
+    sananko: 三暗刻
+    honroto: 混老頭
+    sankantsu: 三槓子
+    shosangen: 小三元
+    double-riichi: ダブル立直
+    honitsu: 混一色
+    junchan: 純全帯么九
+    ryampeko: 二盃口
+    chinitsu: 清一色
+    dora: ドラ
+    red-dora: 赤ドラ
+    nuki-dora: 抜きドラ
+    kokushi: 国士無双
+    kokushi-13: 国士無双十三面待ち
+    suanko: 四暗刻
+    suanko-tanki: 四暗刻単騎待ち
+    daisangen: 大三元
+    tsuiso: 字一色
+    shosushi: 小四喜
+    daisushi: 大四喜
+    ryuiso: 緑一色
+    chinroto: 清老頭
+    sukantsu: 四槓子
+    churen: 九蓮宝燈
+    pure-churen: 純正九蓮宝燈
+    tenho: 天和
+    chiho: 地和
+    open-riichi: オープン立直
+    double-open-riichi: Wオープン立直
+    open-riichi-ron: オープン立直
+    bazoro: 場ゾロ
+  scoring-table:
+    dealer: 親
+    non-dealer: 子
+    score: 得点
+    diff: 点差
+    fu: "{{count}} 符"
+    han: "{{count}} 飜"
+    han-2: "{{a}} · {{b}} 飜"
+    han-range: "{{a}} ~ {{b}} 飜"
+    gte-han: "{{count}} 飜以上"
+    gte-han-yakuman: "{{count}} 飜以上 · 役満"
+    yakuman: 役満
+    pinfu-tsumo: 平和ツモ
+    chitoitsu: 七対子
+    ron-with-bonus: "{{a}} は {{b}}"
+    tsumo-with-bonus-dealer: "{{a}} は {{b}} オール"
+    tsumo-with-bonus-non-dealer: "{{a}} · {{b}} は {{c}} · {{d}}"
+    tsumo-dealer: "{{count}} オール"
+    tsumo-non-dealer: "{{a}} · {{b}}"
+    tsumo-non-dealer-diff: "{{a}} / {{b}}"
+  settings:
+    rule: ルール
+    empty: 空
+    save-as: 名前を付けて保存
+    overwrite-save: 上書き保存
+    name: 名前
+    untitled-rule: 無題のルール
+    on: オン
+    off: オフ
+    red-m: 赤五萬
+    red-p: 赤五筒
+    red-s: 赤五索
+    honba-bonus: 1 本場
+    point: "{{count}} 点"
+    rounded-mangan: 切り上げ満貫
+    round-up-basic-point: "基本点 {{count}} 点"
+    double-wind-fu: 連風牌の雀頭
+    fu: "{{count}} 符"
+    accumlated-yakuman: 数え役満
+    gte-han: "{{count}} 飜以上"
+    multiple-yakuman: 役満の複合
+    open-riichi: オープン立直 (ローカルルール)
+    players: 人数
+    players-count: "{{count}} 人"
+    tsumo-settlement: ツモ精算 (3 人麻雀)
+    tsumo-loss: ツモ損
+    north-split: 北家折半
+    kokushi-13: 国士無双十三面待ち
+    suanko-tanki: 四暗刻単騎待ち
+    daisushi: 大四喜
+    pure-churen: 純正九蓮宝燈
+    yakuman: 役満
+    double-yakuman: ダブル役満
+    appearance: 表示
+    language: 言語
+    theme: テーマ
+    auto: 自動
+    light: ライト
+    dark: ダーク
+    tile-color: 牌の色
+    auto-inverted: 自動 (反転)
+    score: 点数
+    show-bazoro: 場ゾロを表示
+    about: 情報
+  footer:
+    license: この Web アプリケーションは <1>The MIT License</1> の下でライセンスされています。本アプリケーションの作者は、本アプリケーションに関しての責任を負わないものとします。
+    credit: 麻雀牌の画像は <1>FluffyStuff/riichi-mahjong-tiles</1> のものを使用しています (<2>CC BY</2>) 。
+  room:
+    close: 閉じる
+    create-room: ルームを作る
+    join-room: ルームに参加
+    rule-fixed: "ルール: {{rule}} (作成後は変更できません)"
+    your-name: あなたの名前
+    your-seat: あなたの席
+    length: 長さ
+    tonpu: 東風戦
+    tonnan: 東南戦
+    start-points: 開始点
+    return-points: 返し点
+    uma: ウマ
+    uma-rank: "{{count}} 位のウマ"
+    noten-penalty: ノーテン罰符 (場)
+    bust-ends: 持ち点が 0 点未満で終局
+    passphrase: 合言葉 (数字 4 桁)
+    regenerate: 再生成
+    invalid-config: 設定に誤りがあります。点数は 100 点単位、ウマの合計は 0 にしてください。
+    room-code: ルームコード
+    check-room: ルームを確認
+    choose-seat: 席を選んでください
+    empty-seat: 空席
+    sit: 着席
+    take-over: 引き継ぐ
+    take-over-title: 席を引き継ぎますか？
+    take-over-message: "{{name}} さんの席を、この端末に引き継ぎます。元の端末は操作できなくなります。"
+    back: 戻る
+    seat-number: "席 {{count}}"
+    you: あなた
+    creator: (作成者)
+    invite: 招待
+    invite-text: |-
+      麻雀の対局ルームに参加してください。
+      参加リンク: {{link}}
+      ルームコード: {{code}}
+      合言葉: {{pass}}
+    copy: コピー
+    copied: コピーしました
+    share: 共有
+    start-game: 対局開始
+    waiting-for-seats: 全席が埋まるまで待っています
+    waiting-for-start: 作成者が対局を開始するまでお待ちください
+    leave: ルームを出る
+    leave-message: この端末の席の情報を消して、ルームから出ます。同じ席に戻るには、ルームコードと合言葉が必要です。
+    connecting: 接続しています…
+    offline: 通信が切れています。再接続すると、最新の状態に更新されます。
+    lost-gone: ルームが削除されたか、この端末の席が無効になりました。
+    lost-replaced: 別の端末が、この席を引き継ぎました。
+    dealer: 親
+    riichi: 立直
+    declare-riichi: 立直する
+    already-riichi: この局で既に立直しています
+    insufficient-points: 点数が 1000 点未満のため立直できません
+    hora: 和了
+    ryukyoku: 流局
+    undo: 1 つ戻す
+    undo-message: 直前の記録を取り消します。点数・局・本場・供託が、その記録の前の状態に戻ります。
+    log: 記録
+    log-empty: まだ記録はありません
+    log-riichi: "{{name}} が立直"
+    log-ron: "{{winners}} がロン ({{discarder}} の放銃)"
+    log-tsumo: "{{winners}} がツモ"
+    log-exhaustive: "荒牌平局 (テンパイ: {{tenpai}})"
+    log-end: 終局
+    nobody: なし
+    end-game: 終局
+    end-message: この時点で対局を終了し、順位を確定します。
+    ended: 終局しました
+    end-reason-finished: 規定の局数を終えました
+    end-reason-bust: 持ち点が 0 点未満になりました
+    end-reason-manual: 手動で終局
+    final-result: 最終結果
+    rank: 順位
+    player: プレイヤー
+    score: 点数
+    points: ポイント
+    difference: 点差
+    deposit-count: "供託 {{count}} 本"
+    deposit-to-first: "場に残った供託 {{count}} 本は、1 位の点数に含まれています。"
+    round-title: "{{wind}} {{count}} 局"
+    honba-count: "{{count}} 本場"
+    ron: ロン
+    tsumo: ツモ
+    winner: 和了者
+    discarder: 放銃者
+    double-ron-hint: ダブロンは、和了者を複数選びます。
+    score-of: "{{name}} の点数"
+    fu-han: 飜・符
+    limit: 満貫以上
+    han: "{{count}} 飜"
+    base-point: "基本点 {{count}}"
+    from-calculator: "点数計算の結果 (基本点 {{base}}) を引き継いでいます。"
+    result-preview: 点数の移動
+    record: 記録する
+    exhaustive: 荒牌平局
+    abortive: 途中流局
+    tenpai-players: テンパイの人
+    abortive-nine-terminals: 九種九牌
+    abortive-four-winds: 四風連打
+    abortive-four-riichi: 四家立直
+    abortive-four-kans: 四槓散了
+    abortive-triple-ron: 三家和
+    record-to-room: 対局に記録
+    record-players-mismatch: ルームの人数と、この計算の人数が異なるため記録できません。
+    errors:
+      invalid: 入力が正しくありません。
+      not-started: 対局がまだ始まっていません。
+      already-started: 対局は既に始まっています。
+      ended: 終局しているため、入力できません。
+      not-creator: 作成者だけが対局を開始できます。
+      seats-not-full: 全席が埋まっていません。
+      insufficient-points: 点数が 1000 点未満のため立直できません。
+      already-riichi: この局で既に立直しています。
+      log-full: 記録の上限に達しました。
+      nothing-to-undo: 戻せる記録がありません。
+      bad-request: サーバーに正しく伝わりませんでした。もう一度お試しください。
+      join-failed: ルームコードまたは合言葉が違います。
+      locked: 合言葉の失敗が続いたため、しばらく参加できません。10 分ほど待ってからお試しください。
+      rate-limited: 短時間に操作が多すぎます。しばらく待ってからお試しください。
+      server-full: ルームの数が上限に達しています。
+      seat-taken: その席は既に使われています。
+      invalid-name: 名前は 1〜12 文字で入力してください。
+      invalid-config: ルームの設定が正しくありません。
+      not-joined: ルームに参加していません。
+      replaced: 別の端末が、この席を引き継ぎました。
+      offline: 通信が切れています。
+      timeout: サーバーから返事がありません。

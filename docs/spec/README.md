@@ -1,0 +1,20 @@
+# 仕様書
+
+mahjong-calc の仕様書です。利用者向けの使い方は [../how-to-use.md](../how-to-use.md) にあります。この `docs/spec/` は、挙動の Why（なぜ）と What（何を満たすか）を記録します。実装方法（How）は書きません。
+
+## 一覧
+
+| 仕様 | 内容 | 状態 |
+|---|---|---|
+| [score-calculation.md](score-calculation.md) | 点数計算（基本点・支払い・本場・供託・点差）の現状 | 現状を記述 |
+| [refactoring.md](refactoring.md) | 計算ロジック・保存形式・テスト・ロケールの整理 | 実装済み |
+| [sanma.md](sanma.md) | 三人麻雀（3 麻） | 実装済み（プリセットの値は要確認） |
+| [open-riichi.md](open-riichi.md) | オープン立直（ローカルルール） | 実装済み |
+| [game-room.md](game-room.md) | 対局ルーム（複数端末で点数を管理） | 実装済み |
+| [room-server.md](room-server.md) | 対局ルームのサーバー（自前運用） | 実装済み |
+
+## 書き方
+
+- 受け入れ条件は「入力 → 期待する出力」の形で書き、テストにそのまま転記できる粒度にします。
+- コードには、対応する仕様へのリンクをコメントで残します（例: `// 仕様: docs/spec/sanma.md#ツモ精算`）。
+- 実装を変えたら、同じ変更で仕様も更新します。

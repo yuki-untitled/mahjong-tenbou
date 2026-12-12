@@ -1,0 +1,230 @@
+// 状態の保存と読み込み。保存データは信頼せず、読み込み時に検証して現在の形へ直す。
+// 仕様: docs/spec/refactoring.md#4-保存状態
+import type { AppConfig } from '../config';
+import {
+  type HandOptions,
+  type Input,
+  type InputFocus,
+  type Meld,
+  inputConflictsWithRule,
+  normalizeHandOptions,
+  riichiKinds,
+  usedTiles
+} from '../input';
+import { defaultRule, isSanma, sanitizeRule } from '../rule';
+import { type Table, type Wind, winds } from '../table';
+import { type Tile, isAvailableTiles } from '../tile';
+import { isRecord } from '../util';
+import type { AppState } from './state';
+import { initialState } from './state';
+
+export const STORE_KEY = 'store';
+/** 保存形式の版数。保存形式を変えて、検証だけでは直せなくなったときに上げる。 */
+export const CURRENT_REVISION = 1;
+
+const oneOf = <T>(allowed: readonly T[], v: unknown, fallback: T): T =>
+  allowed.includes(v as T) ? (v as T) : fallback;
+
+const bool = (v: unknown, fallback: boolean) =>
+  typeof v === 'boolean' ? v : fallback;
+
+const count = (v: unknown, fallback: number, max: number) =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= max
+    ? v
+    : fallback;
+
+const sanitizeTile = (raw: unknown): Tile | null => {
+  if (!isRecord(raw)) return null;
+  const { type, n } = raw;
+  if (type === 'z') {
+    return typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= 7
+      ? ({ type, n } as Tile)
+      : null;
+  }
+  if (type !== 'm' && type !== 'p' && type !== 's') return null;
+  if (typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > 9)
+    return null;
+  if (n === 5) return { type, n, red: raw.red === true };
+  return { type, n } as Tile;
+};
+
+const sanitizeTiles = (raw: unknown): Tile[] | null => {
+  if (!Array.isArray(raw)) return null;
+  const tiles = raw.map(sanitizeTile);
+  return tiles.every(t => t !== null) ? (tiles as Tile[]) : null;
+};
+
+const sanitizeMeld = (raw: unknown): Meld | null => {
+  if (!isRecord(raw)) return null;
+  const tile = raw.tile === null ? null : sanitizeTile(raw.tile);
+  if (raw.tile !== null && tile === null) return null;
+  switch (raw.type) {
+    case 'pon':
+      return { type: 'pon', tile };
+    case 'kan':
+      return { type: 'kan', tile, closed: raw.closed === true };
+    case 'chii':
+      if (tile !== null && (tile.type === 'z' || tile.n >= 8)) return null;
+      return {
+        type: 'chii',
+        tile: tile as Extract<Tile, { type: 'm' | 'p' | 's' }> | null,
+        includeRed: raw.includeRed === true
+      };
+    default:
+      return null;
+  }
+};
+
+const sanitizeInput = (raw: unknown, rule: AppState['currentRule']): Input => {
+  const empty: Input = { hand: [], melds: [], dora: [], nuki: 0 };
+  if (!isRecord(raw)) return empty;
+  const hand = sanitizeTiles(raw.hand);
+  const dora = sanitizeTiles(raw.dora);
+  if (hand === null || dora === null || !Array.isArray(raw.melds)) return empty;
+  const melds = raw.melds.map(sanitizeMeld);
+  if (!melds.every(m => m !== null)) return empty;
+  const nuki =
+    rule.players === 3 &&
+    typeof raw.nuki === 'number' &&
+    Number.isInteger(raw.nuki) &&
+    raw.nuki >= 0 &&
+    raw.nuki <= 4
+      ? raw.nuki
+      : 0;
+  const input: Input = { hand, dora, melds: melds as Meld[], nuki };
+
+  const meldTiles = input.melds.flatMap(m => (m.tile === null ? [] : [m.tile]));
+  if (
+    input.melds.length > 4 ||
+    input.dora.length > 10 ||
+    input.hand.length + input.melds.length * 3 > 14 ||
+    !isAvailableTiles(rule, [], [...input.hand, ...input.dora, ...meldTiles]) ||
+    inputConflictsWithRule(input, rule) ||
+    !isAvailableTiles(rule, [], usedTiles(input, rule.red))
+  )
+    return empty;
+  return input;
+};
+
+const sanitizeFocus = (raw: unknown, meldCount: number): InputFocus => {
+  if (isRecord(raw)) {
+    if (raw.type === 'dora') return { type: 'dora' };
+    if (
+      raw.type === 'meld' &&
+      typeof raw.i === 'number' &&
+      Number.isInteger(raw.i) &&
+      raw.i >= 0 &&
+      raw.i < meldCount
+    )
+      return { type: 'meld', i: raw.i };
+  }
+  return { type: 'hand' };
+};
+
+const sanitizeTable = (raw: unknown, sanma: boolean): Table => {
+  const d = initialState.table;
+  const r = isRecord(raw) ? raw : {};
+  const wind = (v: unknown, fallback: Wind): Wind => {
+    const w = oneOf(winds, v, fallback);
+    // 3 人麻雀に北家・北場はない。
+    return sanma && w === 'north' ? 'east' : w;
+  };
+  return {
+    round: wind(r.round, d.round),
+    seat: wind(r.seat, d.seat),
+    continue: count(r.continue, d.continue, 99),
+    deposit: count(r.deposit, d.deposit, 99)
+  };
+};
+
+const sanitizeHandOptions = (raw: unknown): HandOptions => {
+  const d = initialState.handOptions;
+  const r = isRecord(raw) ? raw : {};
+  return {
+    riichi: oneOf(riichiKinds, r.riichi, d.riichi),
+    ippatsu: bool(r.ippatsu, d.ippatsu),
+    rinshan: bool(r.rinshan, d.rinshan),
+    chankan: bool(r.chankan, d.chankan),
+    haitei: bool(r.haitei, d.haitei),
+    tenho: bool(r.tenho, d.tenho)
+  };
+};
+
+const sanitizeAppConfig = (raw: unknown): AppConfig => {
+  const d = initialState.appConfig;
+  const r = isRecord(raw) ? raw : {};
+  return {
+    theme: oneOf(['auto', 'light', 'dark'] as const, r.theme, d.theme),
+    tileColor: oneOf(
+      ['auto', 'auto-inverted', 'light', 'dark'] as const,
+      r.tileColor,
+      d.tileColor
+    ),
+    showBazoro: bool(r.showBazoro, d.showBazoro)
+  };
+};
+
+/** 保存されていた状態（または不正な値）から、現在の形の状態を復元する。 */
+export const sanitizeState = (raw: unknown): AppState => {
+  if (!isRecord(raw)) return initialState;
+  const d = initialState;
+  const currentRule = sanitizeRule(raw.currentRule);
+  const input = sanitizeInput(raw.input, currentRule);
+  return {
+    currentScreen: oneOf(
+      ['main', 'scoring-table', 'settings', 'room'] as const,
+      raw.currentScreen,
+      d.currentScreen
+    ),
+    currentScoringTableTab: oneOf(
+      ['score', 'diff'] as const,
+      raw.currentScoringTableTab,
+      d.currentScoringTableTab
+    ),
+    currentSettingsTab: oneOf(
+      ['rule', 'appearance', 'about'] as const,
+      raw.currentSettingsTab,
+      d.currentSettingsTab
+    ),
+    appConfig: sanitizeAppConfig(raw.appConfig),
+    savedRules: isRecord(raw.savedRules)
+      ? Object.fromEntries(
+          Object.entries(raw.savedRules)
+            .filter(([, v]) => isRecord(v))
+            .map(([name, v]) => [name, sanitizeRule(v, defaultRule)])
+        )
+      : d.savedRules,
+    currentRule,
+    table: sanitizeTable(raw.table, isSanma(currentRule)),
+    input,
+    inputFocus: sanitizeFocus(raw.inputFocus, input.melds.length),
+    handOptions: normalizeHandOptions(
+      sanitizeHandOptions(raw.handOptions),
+      currentRule
+    )
+  };
+};
+
+type Reader = Pick<Storage, 'getItem'>;
+type Writer = Pick<Storage, 'setItem'>;
+
+/** 保存された状態を読み込む。無い・壊れている場合は、初期状態を返す（エラーは出さない）。 */
+export const loadState = (storage: Reader): AppState => {
+  try {
+    const json = storage.getItem(STORE_KEY);
+    if (json === null) return initialState;
+    const parsed: unknown = JSON.parse(json);
+    if (!isRecord(parsed) || typeof parsed.revision !== 'number')
+      return initialState;
+    // 版数が上がったときは、ここで古い版の保存データを現在の形へ変換する。
+    return sanitizeState(parsed.store);
+  } catch {
+    return initialState;
+  }
+};
+
+export const saveState = (storage: Writer, state: AppState) =>
+  storage.setItem(
+    STORE_KEY,
+    JSON.stringify({ revision: CURRENT_REVISION, store: state })
+  );

@@ -1,0 +1,395 @@
+locale:
+  name: 한국어
+translation:
+  header:
+    title: 마작 점수 계산기
+    update: 업데이트
+    help: 도움말
+    scoring-table: 점수표
+    settings: 설정
+    room: 대국
+  table-settings:
+    round-wind: 장풍
+    seat-wind: 자풍
+    east: 동
+    south: 남
+    west: 서
+    north: 북
+    deposit: 리치봉
+    continue: 본장
+    players: 인원
+  tile-input:
+    dora-indicators: 도라 표시패
+    nuki: 뽑은 도라
+    hand: 손패
+    clear-inputs: 초기화
+    random: "랜덤 {{count}} 패"
+    random-chinitsu: 랜덤 청일색
+    copy-hand-as-mpsz: 수패를 만-통-삭-자 형식으로 복사
+    keyboard-shortcuts: 키보드 단축키...
+    pon: 퐁
+    chii: 치
+    minkan: 밍깡
+    ankan: 안깡
+    toggle-red: 적도라 전환
+  keyboard-shortcuts:
+    title: 키보드 단축키
+    switch-focus: 포커스 전환
+    delete-tile: 타일 지우기
+    pon: 퐁
+    chii: 치
+    minkan: 밍깡
+    ankan: 안깡
+    toggle-red: 적패 전환
+    close: 닫기
+  hand-options:
+    none: 없음
+    riichi: 리치
+    double-riichi: 더블 리치
+    open-riichi: 오픈 리치
+    double-open-riichi: 더블 오픈 리치
+    ippatsu: 일발
+    rinshan: 영상개화
+    chankan: 창깡
+    haitei-hotei: 해저화
+    tenho: 천화
+    chiho: 지화
+  input-glance:
+    round-east: 동장
+    round-south: 남장
+    round-west: 서장
+    round-north: 북장
+    seat-east: 동가
+    seat-south: 남가
+    seat-west: 서가
+    seat-north: 북가
+  result:
+    input-message: 패를 입력해주세요.
+    hora: 화료입니다. 패를 모두 입력하여 점수를 계산합니다.
+    no-hora-tiles: 화료패 없음
+    tsumo: 쯔모
+    ron: 론
+    no-yaku: 역 없음
+    points: 점수
+    mangan: 만관
+    haneman: 하네만
+    baiman: 배만
+    sambaiman: 삼배만
+    yakuman: 역만
+    double-yakuman: 더블 역만
+    triple-yakuman: 세배 역만
+    quadruple-yakuman: 네배 역만
+    quintuple-yakuman: 네배 역만
+    sextuple-yakuman: 여섯배 역만
+    septuple-yakuman: 여섯배 역만
+    octuple-yakuman: 열배 역만
+    nonuple-yakuman: 열한배 역만
+    decuple-yakuman: 열두배 역만
+    more-yakuman: 추가 역만
+    ron-detail: "{{a}} - {{b}}"
+    tsumo-east-detail: "{{count}} All"
+    tsumo-east-continue-detail: "{{a}} - {{b}} All"
+    tsumo-other-detail: "{{a}}/{{b}}"
+    tsumo-other-continue-detail: "{{a}}/{{b}} - {{c}}/{{d}}"
+    han: "{{count}} 판"
+    fu-han: "{{a}} 부 {{b}} 판"
+    score: 점수
+    base-point: 기본 점수
+    fu-var: 부
+    han-var: 판
+    dealer-pays: 친의 지불
+    non-dealer-pay: 자의 지불
+    change-in-score: 점수 변화
+    plus-han: "+{{count}} 판"
+    plus-han-2: "+{{a}}, +{{b}} 판"
+    plus-han-range: "+{{a}} - +{{b}} 판"
+    plus-gte-han: "+ ≥ {{count}} 판"
+    point-diff: 점수 차
+    point: "{{count}} 점"
+    dealer-diff: "친과의 점수 차: {{count}}"
+    non-dealer-diff: "자와의 점수 차: {{count}}"
+    shanten: "{{count}} 텐파이"
+    type: "{{count}} 종"
+    tile: "{{count}} 패"
+    tempai: 텐파이
+    discard: 버리기
+    waiting: 대기
+    acceptance: 받기
+    point-range: "{{a}} - {{b}} 점"
+  fu:
+    title: 부수
+    fu: "{{count}} 부"
+    futei: 부저
+    head: 머리
+    double-wind-head: 연풍패 머리
+    round-wind-head: 장풍패 머리
+    seat-wind-head: 자풍패 머리
+    dragon-head: 삼원패 머리
+    shuntsu: 슌쯔
+    chunchan-minko: 중장패 밍커
+    chunchan-anko: 중장패 안커
+    chunchan-minkan: 중장패 밍깡
+    chunchan-ankan: 중장패 안깡
+    yaochu-minko: 요구패 밍커
+    yaochu-anko: 요구패 안커
+    yaochu-minkan: 요구패 밍깡
+    yaochu-ankan: 요구패 안깡
+    ryammen: 양면 대기
+    kanchan: 간짱 대기
+    penchan: 변짱 대기
+    shampon: 샤보 대기
+    tanki: 단기 대기
+    menzen-ron: 멘젠 론
+    kui-pinfu: 쿠이핑후
+    tsumo: 쯔모
+    pinfu-tsumo: 핑후 쯔모
+    chitoitsu: 치또이츠
+  yaku:
+    yaku: 역
+    riichi: 리치
+    ippatsu: 일발
+    tsumo: 멘젠 쯔모
+    tanyao: 탕야오
+    pinfu: 핑후
+    iipeko: 이페코
+    field-wind: 장풍패
+    seat-wind: 자풍패
+    white: 백
+    green: 발
+    red: 중
+    rinshan: 영상개화
+    chankan: 창깡
+    haitei: 해저로월
+    hotei: 하저로어
+    sanshoku-dojun: 삼색동순
+    sanshoku-doko: 삼색동각
+    ittsu: 일기통관
+    chanta: 찬타
+    chitoitsu: 치또이쯔
+    toitoi: 또이또이
+    sananko: 산안커
+    honroto: 혼노두
+    sankantsu: 산깡즈
+    shosangen: 소삼원
+    double-riichi: 더블 리치
+    honitsu: 혼일색
+    junchan: 준찬타
+    ryampeko: 랑페코
+    chinitsu: 청일색
+    dora: 도라
+    red-dora: 적도라
+    nuki-dora: 뽑은 도라
+    kokushi: 국사무쌍
+    kokushi-13: 국사무쌍 13면 대기
+    suanko: 스인커
+    suanko-tanki: 스안커 단기
+    daisangen: 대삼원
+    tsuiso: 자일색
+    shosushi: 소사희
+    daisushi: 대사희
+    ryuiso: 녹일색
+    chinroto: 청노두
+    sukantsu: 스깡쯔
+    churen: 구련보등
+    pure-churen: 순정구련보등 
+    tenho: 천화
+    chiho: 지화
+    open-riichi: 오픈 리치
+    double-open-riichi: 더블 오픈 리치
+    open-riichi-ron: 오픈 리치
+    bazoro: 바조로
+  scoring-table:
+    dealer: 친
+    non-dealer: 자
+    score: 점수
+    diff: 점수차
+    fu: "{{count}} 부"
+    han: "{{count}} 판"
+    han-2: "{{a}}, {{b}} 판"
+    han-range: "{{a}} - {{b}} 판"
+    gte-han: "≥ {{count}} 판"
+    gte-han-yakuman: "≥ {{count}} 판, 역만"
+    yakuman: 역만
+    pinfu-tsumo: 핑후 쯔모
+    chitoitsu: 치또이쯔
+    ron-with-bonus: "{{a}} - {{b}}"
+    tsumo-with-bonus-dealer: "{{a}} - {{b}} All"
+    tsumo-with-bonus-non-dealer: "{{a}}/{{b}} - {{c}}/{{d}}"
+    tsumo-dealer: "{{count}} All"
+    tsumo-non-dealer: "{{a}}/{{b}}"
+    tsumo-non-dealer-diff: "{{a}}/{{b}}"
+  settings:
+    rule: 룰
+    empty: 공백
+    save-as: 저장
+    overwrite-save: 덮어쓰기
+    name: 이름
+    untitled-rule: 무제-룰
+    on: On
+    off: Off
+    red-m: 적 5만
+    red-p: 적 5통
+    red-s: 적 5삭
+    honba-bonus: 1 본장
+    point: "{{count}} 점"
+    rounded-mangan: 절상 만관 적용
+    round-up-basic-point: "기본 점수: {{count}}"
+    double-wind-fu: 연풍패 머리 부수
+    fu: "{{count}} 부"
+    accumlated-yakuman: 카조에 역만
+    gte-han: "≥ {{count}} 판"
+    multiple-yakuman: 역만 복합
+    open-riichi: 오픈 리치 (로컬 룰)
+    players: 인원
+    players-count: "{{count}} 인"
+    tsumo-settlement: 쯔모 정산 (3인 마작)
+    tsumo-loss: 쯔모 손해
+    north-split: 북가 절반
+    kokushi-13: 국사무쌍 13면 대기
+    suanko-tanki: 스안커 단기
+    daisushi: 대사희
+    pure-churen: 순정구련보등
+    yakuman: 역만
+    double-yakuman: 더블 역만
+    appearance: 표시
+    language: 언어
+    theme: 테마
+    auto: 자동
+    light: 라이트
+    dark: 다크
+    tile-color: 패 색상
+    auto-inverted: 자동 (반전)
+    score: 점수
+    show-bazoro: 바조로 표시
+    about: About
+  footer:
+    license: 이 앱은 <1>The MIT License</1>에 따라 라이센스가 부여되며, 우리는 이 앱에 대해 어떠한 책임도 지지 않습니다.
+    credit: 마작 타일 이미지는 <1>FluffyStuff/riichi-mahjong-tiles</1>에서 가져온 것입니다. (<2>CC BY</2>).
+  room:
+    close: 닫기
+    create-room: 방 만들기
+    join-room: 방 참가
+    rule-fixed: "룰: {{rule}} (만든 후에는 변경할 수 없습니다)"
+    your-name: 내 이름
+    your-seat: 내 자리
+    length: 길이
+    tonpu: 동풍전
+    tonnan: 동남전
+    start-points: 시작 점수
+    return-points: 반환 점수
+    uma: 우마
+    uma-rank: "{{count}}위 우마"
+    noten-penalty: 노텐 벌부 (합계)
+    bust-ends: 점수가 0점 미만이 되면 종료
+    passphrase: 암호 (숫자 4자리)
+    regenerate: 다시 생성
+    invalid-config: 설정이 올바르지 않습니다. 점수는 100점 단위, 우마의 합계는 0이어야 합니다.
+    room-code: 방 코드
+    check-room: 방 확인
+    choose-seat: 자리를 선택하세요
+    empty-seat: 빈 자리
+    sit: 착석
+    take-over: 이어받기
+    take-over-title: 이 자리를 이어받으시겠습니까?
+    take-over-message: "{{name}}님의 자리를 이 기기로 이어받습니다. 이전 기기는 더 이상 조작할 수 없습니다."
+    back: 뒤로
+    seat-number: "자리 {{count}}"
+    you: 나
+    creator: (만든 사람)
+    invite: 초대
+    invite-text: |-
+      마작 대국 방에 참가해 주세요.
+      참가 링크: {{link}}
+      방 코드: {{code}}
+      암호: {{pass}}
+    copy: 복사
+    copied: 복사했습니다
+    share: 공유
+    start-game: 대국 시작
+    waiting-for-seats: 모든 자리가 찰 때까지 기다리는 중입니다
+    waiting-for-start: 만든 사람이 대국을 시작할 때까지 기다려 주세요
+    leave: 방 나가기
+    leave-message: 이 기기의 자리 정보를 지우고 방에서 나갑니다. 다시 돌아오려면 방 코드와 암호가 필요합니다.
+    connecting: 연결 중…
+    offline: 연결이 끊어졌습니다. 다시 연결되면 최신 상태로 갱신됩니다.
+    lost-gone: 방이 삭제되었거나 이 기기의 자리가 무효가 되었습니다.
+    lost-replaced: 다른 기기가 이 자리를 이어받았습니다.
+    dealer: 친
+    riichi: 리치
+    declare-riichi: 리치 선언
+    already-riichi: 이번 국에서 이미 리치했습니다
+    insufficient-points: 점수가 1000점 미만이라 리치할 수 없습니다
+    hora: 화료
+    ryukyoku: 유국
+    undo: 한 단계 되돌리기
+    undo-message: 직전 기록을 취소합니다. 점수·국·본장·공탁이 그 기록 이전 상태로 돌아갑니다.
+    log: 기록
+    log-empty: 아직 기록이 없습니다
+    log-riichi: "{{name}} 리치"
+    log-ron: "{{winners}} 론 ({{discarder}} 방총)"
+    log-tsumo: "{{winners}} 쯔모"
+    log-exhaustive: "황패평국 (텐파이: {{tenpai}})"
+    log-end: 종국
+    nobody: 없음
+    end-game: 종국
+    end-message: 이 시점에서 대국을 끝내고 순위를 확정합니다.
+    ended: 종국했습니다
+    end-reason-finished: 정해진 국을 모두 마쳤습니다
+    end-reason-bust: 점수가 0점 미만이 되었습니다
+    end-reason-manual: 수동 종국
+    final-result: 최종 결과
+    rank: 순위
+    player: 플레이어
+    score: 점수
+    points: 포인트
+    difference: 점수 차
+    deposit-count: "공탁 {{count}}개"
+    deposit-to-first: "판에 남은 공탁 {{count}}개는 1위의 점수에 포함되어 있습니다."
+    round-title: "{{wind}} {{count}}국"
+    honba-count: "{{count}}본장"
+    ron: 론
+    tsumo: 쯔모
+    winner: 화료자
+    discarder: 방총자
+    double-ron-hint: 더블 론은 화료자를 여러 명 선택합니다.
+    score-of: "{{name}}의 점수"
+    fu-han: 판·부
+    limit: 만관 이상
+    han: "{{count}}판"
+    base-point: "기본점 {{count}}"
+    from-calculator: "점수 계산 결과 (기본점 {{base}})를 가져왔습니다."
+    result-preview: 점수 이동
+    record: 기록
+    exhaustive: 황패평국
+    abortive: 도중 유국
+    tenpai-players: 텐파이한 사람
+    abortive-nine-terminals: 구종구패
+    abortive-four-winds: 사풍연타
+    abortive-four-riichi: 사가리치
+    abortive-four-kans: 사개깡
+    abortive-triple-ron: 삼가화
+    record-to-room: 대국에 기록
+    record-players-mismatch: 방의 인원과 이 계산의 인원이 달라 기록할 수 없습니다.
+    errors:
+      invalid: 입력이 올바르지 않습니다.
+      not-started: 대국이 아직 시작되지 않았습니다.
+      already-started: 대국이 이미 시작되었습니다.
+      ended: 종국했으므로 입력할 수 없습니다.
+      not-creator: 만든 사람만 대국을 시작할 수 있습니다.
+      seats-not-full: 모든 자리가 차지 않았습니다.
+      insufficient-points: 점수가 1000점 미만이라 리치할 수 없습니다.
+      already-riichi: 이번 국에서 이미 리치했습니다.
+      log-full: 기록 한도에 도달했습니다.
+      nothing-to-undo: 되돌릴 기록이 없습니다.
+      bad-request: 서버에 올바르게 전달되지 않았습니다. 다시 시도해 주세요.
+      join-failed: 방 코드 또는 암호가 틀렸습니다.
+      locked: 실패가 계속되어 잠시 참가할 수 없습니다. 10분 정도 기다린 후 다시 시도해 주세요.
+      rate-limited: 짧은 시간에 조작이 너무 많습니다. 잠시 후 다시 시도해 주세요.
+      server-full: 방의 수가 한도에 도달했습니다.
+      seat-taken: 그 자리는 이미 사용 중입니다.
+      invalid-name: 이름은 1~12자로 입력해 주세요.
+      invalid-config: 방 설정이 올바르지 않습니다.
+      not-joined: 방에 참가하지 않았습니다.
+      replaced: 다른 기기가 이 자리를 이어받았습니다.
+      offline: 연결이 끊어졌습니다.
+      timeout: 서버에서 응답이 없습니다.
