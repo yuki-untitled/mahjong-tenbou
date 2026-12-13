@@ -27,6 +27,7 @@
 | 仕様 | 内容 |
 |---|---|
 | [bugs/fast-tap-wrong-tile.md](bugs/fast-tap-wrong-tile.md) | 素早いタップで、前の牌がもう一度入る |
+| [bugs/tap-handled-twice.md](bugs/tap-handled-twice.md) | 1 回のタップが 2 回処理される（抜きドラが 0 枚に戻らない・4 枚にできない） |
 
 ## 書き方
 

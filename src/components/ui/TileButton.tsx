@@ -7,6 +7,11 @@ import { Tile as TileImage } from '../tile';
 // 指がこれより動いたら、タップではなく移動（スクロール）とみなす
 const tapSlop = 10;
 
+// タッチの後に来るクリックを止める
+const stopClick = (e: TouchEvent) => {
+  if (e.cancelable) e.preventDefault();
+};
+
 interface TileButtonProps {
   tile?: TileOrBack | undefined;
   dim?: boolean | undefined;
@@ -38,14 +43,10 @@ export const TileButton: FC<TileButtonProps> = ({
   // クリックを 1 回目の位置に送ることがあるため。仕様: docs/spec/bugs/fast-tap-wrong-tile.md
   const ref = useRef<HTMLButtonElement>(null);
   const down = useRef<{ id: number; x: number; y: number } | null>(null);
+  // ボタンが画面から消えるタップでも止められるように、直接つけて、外さない。
+  // 仕様: docs/spec/bugs/tap-handled-twice.md
   useEffect(() => {
-    const el = ref.current;
-    // このあとのクリックを止める。要素が画面から外れても呼ばれるように、直接つける
-    const stopClick = (e: TouchEvent) => {
-      if (e.cancelable) e.preventDefault();
-    };
-    el?.addEventListener('touchend', stopClick, { passive: false });
-    return () => el?.removeEventListener('touchend', stopClick);
+    ref.current?.addEventListener('touchend', stopClick, { passive: false });
   }, []);
   const onPointerDown = (e: PointerEvent) => {
     down.current =
@@ -66,7 +67,7 @@ export const TileButton: FC<TileButtonProps> = ({
       ref={ref}
       type="button"
       disabled={disabled}
-      className="relative flex w-full drop-shadow transition focus:drop-shadow-md disabled:cursor-not-allowed disabled:focus:drop-shadow"
+      className="relative flex w-full drop-shadow *:pointer-events-none transition focus:drop-shadow-md disabled:cursor-not-allowed disabled:focus:drop-shadow"
       onClick={onClick}
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
