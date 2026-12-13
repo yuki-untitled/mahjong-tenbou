@@ -57,6 +57,9 @@ translation:
     haitei-hotei: 해저화
     tenho: 천화
     chiho: 지화
+    discarder: 방총자
+    discarder-no-riichi: 리치 아님
+    discarder-riichi: 리치 중
   input-glance:
     round-east: 동장
     round-south: 남장
@@ -244,6 +247,7 @@ translation:
     gte-han: "≥ {{count}} 판"
     multiple-yakuman: 역만 복합
     open-riichi: 오픈 리치 (로컬 룰)
+    open-riichi-riichi-discarder: 방총자가 리치 중이면 오픈 리치를 역만으로 하지 않음
     players: 인원
     players-count: "{{count}} 인"
     tsumo-settlement: 쯔모 정산 (3인 마작)

@@ -233,3 +233,59 @@ describe('得点', () => {
     expect(t.flatMap(names)).not.toContain('open-riichi-ron');
   });
 });
+
+describe('放銃者が立直中の扱い', () => {
+  // 仕様: docs/spec/open-riichi.md#放銃者が立直中の扱い
+  const exempt = createRule({
+    openRiichi: true,
+    openRiichiExemptsRiichiDiscarder: true
+  });
+  const inRiichi = { discarderRiichi: true };
+  const yakumanNamesOf = (h: Hora) =>
+    h.yaku.flatMap(y => (y.type === 'yakuman' ? [y.name] : []));
+
+  test.each([
+    ['open-riichi', 2],
+    ['double-open-riichi', 3]
+  ] as const)('立直中の放銃者には役満にならない: %s は %i 飜', (kind, han) => {
+    const h = pick(horaOf(base, kind, exempt, inRiichi), 'ron');
+    expect(yakumanNamesOf(h)).toEqual([]);
+    expect(h.yaku.find(y => y.name === kind)).toMatchObject({ han });
+  });
+
+  test('放銃者が立直していなければ役満', () => {
+    const h = pick(horaOf(base, 'open-riichi', exempt), 'ron');
+    expect(names(h)).toEqual(['open-riichi-ron']);
+  });
+
+  test('ルールがオフなら、立直中でも役満', () => {
+    const h = pick(horaOf(base, 'open-riichi', open, inRiichi), 'ron');
+    expect(names(h)).toEqual(['open-riichi-ron']);
+  });
+
+  test('ツモ和了には影響しない', () => {
+    const a = pick(horaOf(base, 'open-riichi', exempt, inRiichi), 'tsumo');
+    const b = pick(horaOf(base, 'open-riichi', exempt), 'tsumo');
+    expect(a.yaku).toEqual(b.yaku);
+  });
+
+  test('ほかの役満は残る', () => {
+    const h = pick(
+      horaOf('555z666z777z234m5p5p', 'open-riichi', exempt, inRiichi),
+      'ron'
+    );
+    expect(names(h)).toEqual(['daisangen']);
+  });
+
+  test.each([
+    ['七対子', '1122m3344p5566s7z7z'],
+    ['国士無双', '19m19p19s12345677z']
+  ])('%s のロンにも、オープン立直の役満は付かない', (_, hand) => {
+    const h = pick(horaOf(hand, 'open-riichi', exempt, inRiichi), 'ron');
+    expect(names(h)).not.toContain('open-riichi-ron');
+  });
+
+  test('標準ではオフ', () => {
+    expect(createRule().openRiichiExemptsRiichiDiscarder).toBe(false);
+  });
+});

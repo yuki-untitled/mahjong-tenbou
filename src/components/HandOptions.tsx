@@ -1,7 +1,12 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
-import { type Riichi, closedRiichiKinds, riichiKinds } from '../lib/input';
+import {
+  type Riichi,
+  closedRiichiKinds,
+  isOpenRiichi,
+  riichiKinds
+} from '../lib/input';
 import { ConfigItem } from './ui/ConfigItem';
 import { Segment } from './ui/Segment';
 
@@ -48,6 +53,26 @@ export const HandOptions: FC = () => {
           </ConfigItem>
         </div>
       </div>
+      {currentRule.openRiichi &&
+        currentRule.openRiichiExemptsRiichiDiscarder &&
+        isOpenRiichi(handOptions.riichi) && (
+          // 仕様: docs/spec/open-riichi.md#放銃者が立直中の扱い
+          <ConfigItem label={t('hand-options.discarder')}>
+            <Segment
+              items={[
+                t('hand-options.discarder-no-riichi'),
+                t('hand-options.discarder-riichi')
+              ]}
+              index={handOptions.discarderRiichi ? 1 : 0}
+              onChange={i =>
+                dispatch({
+                  type: 'set-hand-options',
+                  payload: { ...handOptions, discarderRiichi: i === 1 }
+                })
+              }
+            />
+          </ConfigItem>
+        )}
       <div className="flex flex-wrap gap-2">
         <div className="flex-1">
           <ConfigItem label={t('hand-options.rinshan')}>

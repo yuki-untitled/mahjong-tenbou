@@ -112,6 +112,7 @@ describe('プリセット', () => {
         {
           ...r,
           openRiichi: false,
+          openRiichiExemptsRiichiDiscarder: false,
           players: 4,
           tsumoSettlement: 'tsumo-loss',
           noHatsuRyuisoDoubleYakuman: false,

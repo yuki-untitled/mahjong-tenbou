@@ -1,4 +1,4 @@
-import { isDoubleRiichi, isOpenRiichi, riichiHan } from '../input';
+import { isDoubleRiichi, isOpenRiichiRonYakuman, riichiHan } from '../input';
 // 面子手の役の判定。1 つの関数が 1 つの役（または関連する数個の役）を判定する。
 // 仕様: docs/spec/refactoring.md#2-役判定の分割
 import {
@@ -29,11 +29,11 @@ const isTerminalOrHonor = (tile: number) =>
 export const riichi: YakuDetector = c =>
   c.menzen && c.options.riichi !== 'none'
     ? [
-        // オープン立直のロン和了は役満（yakuman.ts）になるため、役としてはツモのみ。
+        // オープン立直のロン和了が役満（yakuman.ts）になるときは、役としてはツモのみ。
         entry(
           c.options.riichi,
           riichiHan(c.options.riichi),
-          !isOpenRiichi(c.options.riichi),
+          !isOpenRiichiRonYakuman(c.options, c.rule),
           true
         ),
         ...(c.options.ippatsu ? [entry('ippatsu', 1)] : [])

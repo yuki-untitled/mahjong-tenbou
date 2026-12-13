@@ -1,6 +1,6 @@
 // 面子手の役満の判定。1 つの関数が 1 つの役満（またはその派生）を判定する。
 // 仕様: docs/spec/refactoring.md#2-役判定の分割
-import { isOpenRiichi } from '../input';
+import { isOpenRiichiRonYakuman } from '../input';
 import {
   type NumberTileCounts,
   type TileCountsIndex,
@@ -154,7 +154,7 @@ export const churen: YakumanDetector = c => {
 /** オープン立直へ放銃されたロン和了（オープン立直・Wオープン立直のどちらも役満 1 倍）。 */
 // 仕様: docs/spec/open-riichi.md#得点
 const openRiichiRon: YakumanDetector = c =>
-  c.menzen && isOpenRiichi(c.options.riichi)
+  c.menzen && isOpenRiichiRonYakuman(c.options, c.rule)
     ? [entry(yakuman('open-riichi-ron'), true, false)]
     : [];
 

@@ -164,7 +164,8 @@ const sanitizeHandOptions = (raw: unknown): HandOptions => {
     rinshan: bool(r.rinshan, d.rinshan),
     chankan: bool(r.chankan, d.chankan),
     haitei: bool(r.haitei, d.haitei),
-    tenho: bool(r.tenho, d.tenho)
+    tenho: bool(r.tenho, d.tenho),
+    discarderRiichi: bool(r.discarderRiichi, d.discarderRiichi)
   };
 };
 

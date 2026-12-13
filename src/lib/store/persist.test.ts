@@ -59,9 +59,10 @@ describe('loadState', () => {
       ...v1,
       store: { ...v1.store, input: { ...v1.store.input, hand: tiles('1m') } }
     });
-    // 後から足した項目（抜きドラ・人数・ツモ精算）は、標準の値で補われる
+    // 後から足した項目（抜きドラ・人数・ツモ精算・放銃者）は、標準の値で補われる
     expect(loaded).toEqual({
       ...v1.store,
+      handOptions: { ...v1.store.handOptions, discarderRiichi: false },
       currentRule: {
         ...v1.store.currentRule,
         players: 4,

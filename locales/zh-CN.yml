@@ -57,6 +57,9 @@ translation:
     haitei-hotei: 海底 / 河底
     tenho: 天和
     chiho: 地和
+    discarder: 放铳者
+    discarder-no-riichi: 未立直
+    discarder-riichi: 立直中
   input-glance:
     round-east: 東場
     round-south: 南場
@@ -244,6 +247,7 @@ translation:
     gte-han: "{{count}} 番以上"
     multiple-yakuman: 复合役满
     open-riichi: 公开立直 (地方规则)
+    open-riichi-riichi-discarder: 放铳者立直中时明牌立直不算役满
     players: 人数
     players-count: "{{count}} 人"
     tsumo-settlement: 自摸结算 (三人麻将)

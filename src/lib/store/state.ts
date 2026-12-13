@@ -86,6 +86,7 @@ export const initialState: AppState = {
     rinshan: false,
     chankan: false,
     haitei: false,
-    tenho: false
+    tenho: false,
+    discarderRiichi: false
   }
 };

@@ -4,7 +4,12 @@ import { useStore } from '../contexts/store';
 import { useWindowSize } from '../hooks/dom';
 import Stick100 from '../images/point-stick/100.svg?react';
 import Stick1000 from '../images/point-stick/1000.svg?react';
-import { doraLimit, instantiateMeld, isDoubleRiichi } from '../lib/input';
+import {
+  doraLimit,
+  instantiateMeld,
+  isDoubleRiichi,
+  isOpenRiichi
+} from '../lib/input';
 import { findRuleName } from '../lib/rule';
 import type { Tile as TileType } from '../lib/tile';
 import { Tile } from './tile';
@@ -47,6 +52,14 @@ export const InputGlance: FC<InputGlanceProps> = ({
     handOptions.riichi !== 'none' &&
     melds.every(m => m.type === 'kan' && m.closed)
       ? [t(`hand-options.${handOptions.riichi}`)]
+      : []),
+    ...(!handOptions.tenho &&
+    currentRule.openRiichiExemptsRiichiDiscarder &&
+    handOptions.discarderRiichi &&
+    isOpenRiichi(handOptions.riichi)
+      ? [
+          `${t('hand-options.discarder')}: ${t('hand-options.discarder-riichi')}`
+        ]
       : []),
     ...(!handOptions.tenho &&
     handOptions.ippatsu &&

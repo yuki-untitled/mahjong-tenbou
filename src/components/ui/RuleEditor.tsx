@@ -142,6 +142,21 @@ export const RuleEditor: FC<RuleEditorProps> = ({
             onChange={i => onChange({ ...rule, openRiichi: i === 1 })}
           />
         </ConfigItem>
+        {rule.openRiichi && (
+          // 仕様: docs/spec/open-riichi.md#放銃者が立直中の扱い
+          <ConfigItem label={t('settings.open-riichi-riichi-discarder')}>
+            <Segment
+              items={[t('settings.off'), t('settings.on')]}
+              index={rule.openRiichiExemptsRiichiDiscarder ? 1 : 0}
+              onChange={i =>
+                onChange({
+                  ...rule,
+                  openRiichiExemptsRiichiDiscarder: i === 1
+                })
+              }
+            />
+          </ConfigItem>
+        )}
         <ConfigItem label={t('settings.kokushi-13')}>
           <Segment
             items={[t('settings.yakuman'), t('settings.double-yakuman')]}

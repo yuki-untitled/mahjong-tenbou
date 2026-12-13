@@ -23,6 +23,9 @@ export interface Rule {
   sukantsuDoubleYakuman: boolean;
   /** オープン立直（ローカルルール）を使うか */
   openRiichi: boolean;
+  /** 放銃者が立直中のロン和了は、オープン立直を役満にしないか */
+  // 仕様: docs/spec/open-riichi.md#放銃者が立直中の扱い
+  openRiichiExemptsRiichiDiscarder: boolean;
   /** 人数（3 人麻雀 / 4 人麻雀） */
   players: 3 | 4;
   /** 3 人麻雀のツモ精算。ツモ損: 欠けた 1 人分は受け取れない。北家折半: 欠けた 1 人分を支払者 2 人で折半する。 */
@@ -44,6 +47,7 @@ export const defaultRule: Rule = {
   noHatsuRyuisoDoubleYakuman: false,
   sukantsuDoubleYakuman: false,
   openRiichi: false,
+  openRiichiExemptsRiichiDiscarder: false,
   players: 4,
   tsumoSettlement: 'tsumo-loss'
 };

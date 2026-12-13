@@ -57,6 +57,9 @@ translation:
     haitei-hotei: Under the Sea/Under the River
     tenho: Blessing of Heaven
     chiho: Blessing of Earth
+    discarder: Discarder
+    discarder-no-riichi: Not in Riichi
+    discarder-riichi: In Riichi
   input-glance:
     round-east: East Round
     round-south: South Round
@@ -246,6 +249,7 @@ translation:
     gte-han: "≥ {{count}} Han"
     multiple-yakuman: Multiple Yakuman
     open-riichi: Open Riichi (local rule)
+    open-riichi-riichi-discarder: No Open Riichi Yakuman vs. Riichi Discarder
     players: Players
     players-count: "{{count}} players"
     tsumo-settlement: Tsumo settlement (3-player)

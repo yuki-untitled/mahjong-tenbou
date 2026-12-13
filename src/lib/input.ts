@@ -104,6 +104,15 @@ export const isOpenRiichi = (r: Riichi) =>
 export const riichiHan = (r: Exclude<Riichi, 'none'>) =>
   (isDoubleRiichi(r) ? 2 : 1) + (isOpenRiichi(r) ? 1 : 0);
 
+/** オープン立直のロン和了が、役満になるか。 */
+// 仕様: docs/spec/open-riichi.md#放銃者が立直中の扱い
+export const isOpenRiichiRonYakuman = (
+  options: Pick<HandOptions, 'riichi' | 'discarderRiichi'>,
+  rule: { openRiichiExemptsRiichiDiscarder: boolean }
+) =>
+  isOpenRiichi(options.riichi) &&
+  !(rule.openRiichiExemptsRiichiDiscarder && options.discarderRiichi);
+
 /**
  * 手役オプションを、ルールと入力に合わせる。
  * - ルールでオープン立直が無効なとき、オープン立直を通常の立直に読み替える。
@@ -134,6 +143,8 @@ export interface HandOptions {
   chankan: boolean;
   haitei: boolean;
   tenho: boolean;
+  /** 放銃者が立直中か。オープン立直のロン和了の扱いにだけ使う。 */
+  discarderRiichi: boolean;
 }
 
 /** ドラ表示牌・裏ドラ表示牌が、それぞれ入力できる枚数の上限。 */

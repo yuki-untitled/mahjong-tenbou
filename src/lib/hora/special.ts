@@ -5,7 +5,7 @@ import {
   type HandOptions,
   type Input,
   isDoubleRiichi,
-  isOpenRiichi,
+  isOpenRiichiRonYakuman,
   nukiTiles,
   riichiHan
 } from '../input';
@@ -101,7 +101,7 @@ export const generateChitoitsuHora = (
     // 仕様: docs/spec/open-riichi.md#得点
     const yakumanBy = (by: 'ron' | 'tsumo'): Yakuman[] => [
       ...yakuman,
-      ...(by === 'ron' && isOpenRiichi(options.riichi)
+      ...(by === 'ron' && isOpenRiichiRonYakuman(options, rule)
         ? [
             {
               type: 'yakuman' as const,
@@ -120,7 +120,7 @@ export const generateChitoitsuHora = (
           name: options.riichi,
           han: riichiHan(options.riichi)
         },
-        ron: !isOpenRiichi(options.riichi),
+        ron: !isOpenRiichiRonYakuman(options, rule),
         tsumo: true
       });
       if (options.ippatsu) {
@@ -324,7 +324,7 @@ export const generateKokushiHora = (
         name: wait13 ? 'kokushi-13' : 'kokushi',
         point: wait13 && rule.kokushi13DoubleYakuman ? 2 : 1
       },
-      ...(by === 'ron' && isOpenRiichi(options.riichi)
+      ...(by === 'ron' && isOpenRiichiRonYakuman(options, rule)
         ? [
             {
               type: 'yakuman' as const,
