@@ -78,24 +78,35 @@ const suushi: YakumanDetector = c => {
   return [];
 };
 
-export const ryuiso: YakumanDetector = c =>
-  c.typeTiles.every(
-    t =>
-      (t.type === 'z' && t.n === 6) ||
-      (t.type === 's' &&
-        (t.n === 2 || t.n === 3 || t.n === 4 || t.n === 6 || t.n === 8))
+/** 緑一色。ルールによって、發がないものはダブル役満。 */
+// 仕様: docs/spec/yakuman-options.md#数え方
+export const ryuiso: YakumanDetector = c => {
+  if (
+    !c.typeTiles.every(
+      t =>
+        (t.type === 'z' && t.n === 6) ||
+        (t.type === 's' &&
+          (t.n === 2 || t.n === 3 || t.n === 4 || t.n === 6 || t.n === 8))
+    )
   )
-    ? [entry(yakuman('ryuiso'))]
-    : [];
+    return [];
+  const noHatsu = c.typeTiles.every(t => t.type === 's');
+  return [
+    entry(
+      yakuman('ryuiso', noHatsu && c.rule.noHatsuRyuisoDoubleYakuman ? 2 : 1)
+    )
+  ];
+};
 
 export const chinroto: YakumanDetector = c =>
   c.typeTiles.every(t => t.type !== 'z' && (t.n === 1 || t.n === 9))
     ? [entry(yakuman('chinroto'))]
     : [];
 
+// 仕様: docs/spec/yakuman-options.md#数え方
 export const sukantsu: YakumanDetector = c =>
   countBy(c.input.melds, m => m.type === 'kan') === 4
-    ? [entry(yakuman('sukantsu'))]
+    ? [entry(yakuman('sukantsu', c.rule.sukantsuDoubleYakuman ? 2 : 1))]
     : [];
 
 /** 九蓮宝燈・純正九蓮宝燈 */

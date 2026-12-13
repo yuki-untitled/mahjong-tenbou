@@ -178,6 +178,25 @@ export const RuleEditor: FC<RuleEditorProps> = ({
             }
           />
         </ConfigItem>
+        {/* 仕様: docs/spec/yakuman-options.md#ルール設定 */}
+        <ConfigItem label={t('settings.no-hatsu-ryuiso')}>
+          <Segment
+            items={[t('settings.yakuman'), t('settings.double-yakuman')]}
+            index={rule.noHatsuRyuisoDoubleYakuman ? 1 : 0}
+            onChange={i =>
+              onChange({ ...rule, noHatsuRyuisoDoubleYakuman: i === 1 })
+            }
+          />
+        </ConfigItem>
+        <ConfigItem label={t('settings.sukantsu')}>
+          <Segment
+            items={[t('settings.yakuman'), t('settings.double-yakuman')]}
+            index={rule.sukantsuDoubleYakuman ? 1 : 0}
+            onChange={i =>
+              onChange({ ...rule, sukantsuDoubleYakuman: i === 1 })
+            }
+          />
+        </ConfigItem>
       </div>
     </div>
   );

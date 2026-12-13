@@ -109,7 +109,14 @@ describe('プリセット', () => {
     const withAdded = Object.fromEntries(
       Object.entries(original).map(([name, r]) => [
         name,
-        { ...r, openRiichi: false, players: 4, tsumoSettlement: 'tsumo-loss' }
+        {
+          ...r,
+          openRiichi: false,
+          players: 4,
+          tsumoSettlement: 'tsumo-loss',
+          noHatsuRyuisoDoubleYakuman: false,
+          sukantsuDoubleYakuman: false
+        }
       ])
     );
     const fourPlayer = Object.fromEntries(

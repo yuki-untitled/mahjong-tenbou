@@ -18,6 +18,9 @@ export interface Rule {
   suankoTankiDoubleYakuman: boolean;
   daisushiDoubleYakuman: boolean;
   pureChurenDoubleYakuman: boolean;
+  // 仕様: docs/spec/yakuman-options.md#ルール設定
+  noHatsuRyuisoDoubleYakuman: boolean;
+  sukantsuDoubleYakuman: boolean;
   /** オープン立直（ローカルルール）を使うか */
   openRiichi: boolean;
   /** 人数（3 人麻雀 / 4 人麻雀） */
@@ -38,6 +41,8 @@ export const defaultRule: Rule = {
   suankoTankiDoubleYakuman: false,
   daisushiDoubleYakuman: false,
   pureChurenDoubleYakuman: false,
+  noHatsuRyuisoDoubleYakuman: false,
+  sukantsuDoubleYakuman: false,
   openRiichi: false,
   players: 4,
   tsumoSettlement: 'tsumo-loss'
