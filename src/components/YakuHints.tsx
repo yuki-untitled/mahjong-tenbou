@@ -1,12 +1,48 @@
 // 狙える役。点数計算の結果の欄で、向聴数・受け入れ・打牌候補の下に出す。
 // 仕様: docs/spec/yaku-hints.md
-import { type FC, useMemo } from 'react';
+import { type FC, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
 import { maxGlanceYakuHints, yakuHints } from '../lib/yaku-hints';
+import { yakuListEntries } from '../lib/yaku-list';
+import { YakuCard } from './YakuReference';
+import { Modal } from './room/Modal';
+
+/**
+ * 狙える役の説明の窓。役一覧のその役のカードを、今のルールで表示する。
+ * 場風牌と自風牌が同じ牌（連風牌）のときは、場風牌と自風牌の 2 枚。
+ * 帯は、ぼかしの背景で固定の位置の基準になるため、窓は画面の最上位に出す。
+ */
+// 仕様: docs/spec/yaku-hints.md#役の説明の窓
+const YakuHintDetail: FC<{ id: string; onClose: () => void }> = ({
+  id,
+  onClose
+}) => {
+  const { t } = useTranslation();
+  const [{ currentRule, table }] = useStore();
+  const ids =
+    id === 'field-wind' && table.round === table.seat
+      ? ['field-wind', 'seat-wind']
+      : [id];
+  return createPortal(
+    <Modal title={t('result.yaku-hints')} onClose={onClose}>
+      <div data-yaku-hint-detail className="flex flex-col gap-2">
+        {ids.map(i => {
+          const entry = yakuListEntries.find(e => e.id === i);
+          return entry === undefined ? null : (
+            <YakuCard key={i} entry={entry} rule={currentRule} />
+          );
+        })}
+      </div>
+    </Modal>,
+    document.body
+  );
+};
 
 export const YakuHints: FC = () => {
   const { t } = useTranslation();
+  const [detail, setDetail] = useState<string | null>(null);
   const [{ currentRule, table, input }] = useStore();
   const hints = useMemo(
     () => yakuHints(input, table, currentRule),
@@ -22,10 +58,12 @@ export const YakuHints: FC = () => {
       ) : (
         <div className="flex flex-col gap-1">
           {hints.map(h => (
-            <div
+            <button
+              type="button"
               key={h.id}
               data-yaku-hint={h.id}
-              className="flex items-center justify-between gap-2 rounded-md bg-white px-3 py-2 shadow dark:bg-black"
+              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md bg-white px-3 py-2 text-left shadow transition active:bg-neutral-200 dark:bg-black dark:active:bg-neutral-700"
+              onClick={() => setDetail(h.id)}
             >
               <div className="font-bold">{t(`yaku.${h.id}`)}</div>
               <div className="flex items-center gap-2 text-sm">
@@ -46,9 +84,12 @@ export const YakuHints: FC = () => {
                     : t('result.shanten', { count: h.shanten })}
                 </span>
               </div>
-            </div>
+            </button>
           ))}
         </div>
+      )}
+      {detail !== null && (
+        <YakuHintDetail id={detail} onClose={() => setDetail(null)} />
       )}
     </div>
   );
@@ -58,6 +99,7 @@ export const YakuHints: FC = () => {
 // 仕様: docs/spec/yaku-hints.md#結果が隠れているときの帯
 export const YakuHintChips: FC = () => {
   const { t } = useTranslation();
+  const [detail, setDetail] = useState<string | null>(null);
   const [{ currentRule, table, input }] = useStore();
   const hints = useMemo(
     () => yakuHints(input, table, currentRule).slice(0, maxGlanceYakuHints),
@@ -70,16 +112,18 @@ export const YakuHintChips: FC = () => {
         {t('result.yaku-hints')}
       </span>
       {hints.map(h => (
-        <span
+        <button
+          type="button"
           key={h.id}
           data-yaku-hint-chip={h.id}
-          className="flex overflow-hidden rounded-full border border-neutral-100 text-sm dark:border-neutral-800"
+          className="mx-0.5 flex min-h-8 items-stretch overflow-hidden rounded-full border border-neutral-100 text-sm transition active:opacity-60 dark:border-neutral-800"
+          onClick={() => setDetail(h.id)}
         >
-          <span className="bg-neutral-200 px-2 dark:bg-neutral-700">
+          <span className="flex items-center bg-neutral-200 px-2 dark:bg-neutral-700">
             {t(`yaku.${h.id}`)}
           </span>
           <span
-            className={`px-2 ${
+            className={`flex items-center px-2 ${
               h.shanten === 0
                 ? 'bg-emerald-600 text-white'
                 : 'bg-neutral-300 dark:bg-neutral-600'
@@ -89,8 +133,11 @@ export const YakuHintChips: FC = () => {
               ? t('result.tempai')
               : t('result.shanten', { count: h.shanten })}
           </span>
-        </span>
+        </button>
       ))}
+      {detail !== null && (
+        <YakuHintDetail id={detail} onClose={() => setDetail(null)} />
+      )}
     </div>
   );
 };

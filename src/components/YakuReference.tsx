@@ -111,7 +111,8 @@ const YakuName: FC<{ id: string }> = ({ id }) => {
   return <RubyText name={t(yakuNameKey(id))} reading={yakuReading(id)} />;
 };
 
-const YakuCard: FC<{ entry: YakuListEntry; rule: Rule }> = ({
+/** 役 1 つのカード。役一覧と、狙える役の説明の窓で使う。 */
+export const YakuCard: FC<{ entry: YakuListEntry; rule: Rule }> = ({
   entry,
   rule
 }) => {
