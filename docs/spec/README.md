@@ -21,6 +21,7 @@
 | [ura-dora.md](ura-dora.md) | 裏ドラ表示牌（ドラと分けて入力し、立直のときだけ数える） | 実装済み |
 | [yakuman-options.md](yakuman-options.md) | 發なし緑一色と四槓子のダブル役満（ローカルルール） | 実装済み |
 | [docker.md](docker.md) | Docker での起動（アプリとサーバーを 1 イメージで提供） | 実装済み |
+| [yaku-list.md](yaku-list.md) | 役一覧（役の名前・飜数・説明・牌の例を、現在のルールに合わせて見る新しい画面） | 実装済み |
 | [flower.md](flower.md) | 花牌・季節牌（ローカルルール。引き直し / 万能牌をルールで選ぶ） | 仕様のみ（未実装） |
 
 ## バグ修正

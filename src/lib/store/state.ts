@@ -4,7 +4,7 @@ import { type Rule, createRule } from '../rule';
 import type { Table } from '../table';
 
 export interface AppState {
-  currentScreen: 'main' | 'scoring-table' | 'settings' | 'room';
+  currentScreen: 'main' | 'scoring-table' | 'yaku-list' | 'settings' | 'room';
   currentScoringTableTab: 'score' | 'diff';
   currentSettingsTab: 'rule' | 'appearance' | 'about';
   appConfig: AppConfig;

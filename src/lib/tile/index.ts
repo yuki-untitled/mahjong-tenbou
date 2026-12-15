@@ -233,6 +233,32 @@ export const chinitsuColor = ({
   return null;
 };
 
+/** `123m055p77z` 形式（0 は赤五）の文字列を牌の配列にする。 */
+export const parseTiles = (s: string): Tile[] => {
+  const ret: Tile[] = [];
+  let digits = '';
+  for (const c of s.replace(/\s/g, '')) {
+    if (/[0-9]/.test(c)) {
+      digits += c;
+    } else if (/[mpsz]/.test(c)) {
+      for (const d of digits) {
+        const n = Number.parseInt(d);
+        const type = c as 'm' | 'p' | 's' | 'z';
+        ret.push(
+          (type !== 'z' && (n === 0 || n === 5)
+            ? { type, n: 5, red: n === 0 }
+            : { type, n }) as Tile
+        );
+      }
+      digits = '';
+    } else {
+      throw new Error(`Invalid char: ${c}`);
+    }
+  }
+  if (digits !== '') throw new Error(`Missing suit: ${digits}`);
+  return ret;
+};
+
 export const tilesToMpsz = (tiles: Tile[]) =>
   [...tiles, null].reduce(
     (acc, cur) =>

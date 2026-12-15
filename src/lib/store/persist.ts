@@ -191,7 +191,7 @@ export const sanitizeState = (raw: unknown): AppState => {
   const input = sanitizeInput(raw.input, currentRule);
   return {
     currentScreen: oneOf(
-      ['main', 'scoring-table', 'settings', 'room'] as const,
+      ['main', 'scoring-table', 'yaku-list', 'settings', 'room'] as const,
       raw.currentScreen,
       d.currentScreen
     ),

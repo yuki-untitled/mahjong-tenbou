@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import {
   MdGroups,
   MdHelp,
+  MdListAlt,
   MdSettings,
   MdTableView,
   MdUpdate
@@ -88,6 +89,23 @@ export const Header: FC = () => {
           >
             <MdTableView size="1.8rem" />
             <div className="hidden sm:block">{t('header.scoring-table')}</div>
+          </button>
+          <button
+            type="button"
+            className={
+              currentScreen === 'yaku-list'
+                ? buttonClasses.active
+                : buttonClasses.default
+            }
+            onClick={() =>
+              dispatch({
+                type: 'set-current-screen',
+                payload: currentScreen === 'yaku-list' ? 'main' : 'yaku-list'
+              })
+            }
+          >
+            <MdListAlt size="1.8rem" />
+            <div className="hidden sm:block">{t('header.yaku-list')}</div>
           </button>
           <button
             type="button"
