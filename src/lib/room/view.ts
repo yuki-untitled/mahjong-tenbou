@@ -74,3 +74,31 @@ export const roundOf = (
   wind: roundIndex < players ? 'east' : 'south',
   number: (roundIndex % players) + 1
 });
+
+export type DisplaySide = 'bottom' | 'right' | 'top' | 'left';
+
+/**
+ * 表示専用の端末で、席を置く辺。基準の席が下、その下家が右、対面が上、上家が左。
+ * 3 人のときは、上の辺を使わない（基準の席・その下家・その次の席が、下・右・左）。
+ * 点数は、辺ごとに、その席の人が読める向き（rotation: 度）で表示する。
+ */
+// 仕様: docs/spec/room-display.md#表示画面
+export const displaySeats = (
+  players: number,
+  base: number
+): { seat: number; side: DisplaySide; rotation: number }[] => {
+  const sides: { side: DisplaySide; rotation: number }[] =
+    players === 3
+      ? [
+          { side: 'bottom', rotation: 0 },
+          { side: 'right', rotation: -90 },
+          { side: 'left', rotation: 90 }
+        ]
+      : [
+          { side: 'bottom', rotation: 0 },
+          { side: 'right', rotation: -90 },
+          { side: 'top', rotation: 180 },
+          { side: 'left', rotation: 90 }
+        ];
+  return sides.map((s, i) => ({ ...s, seat: (base + i) % players }));
+};

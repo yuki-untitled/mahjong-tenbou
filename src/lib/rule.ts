@@ -42,12 +42,29 @@ export interface Rule {
   notenPenalty: number;
   /** トビ終了（持ち点が 0 点未満の人が出たら終局にするか） */
   bustEnds: boolean;
+  // 仕様: docs/spec/room-options.md#ルールの新しい項目
+  /** 箱下リーチ（持ち点が 1000 点未満でも立直できるか） */
+  riichiBelow1000: boolean;
+  /** 割れ目（局ごとに決めた席の人の獲得点・支払い点を 2 倍にするか） */
+  warime: boolean;
+  /** 焼き鳥（点棒）: 終局時に、一度も和了していない人がほかの全員へ払う点数（0 はなし） */
+  yakitoriPoints: number;
+  /** 焼き鳥（ポイント）: 同じく、払うポイント（0 はなし） */
+  yakitoriPt: number;
 }
 
 /** 対局の項目。 */
 export type RoomFields = Pick<
   Rule,
-  'startPoints' | 'returnPoints' | 'uma' | 'notenPenalty' | 'bustEnds'
+  | 'startPoints'
+  | 'returnPoints'
+  | 'uma'
+  | 'notenPenalty'
+  | 'bustEnds'
+  | 'riichiBelow1000'
+  | 'warime'
+  | 'yakitoriPoints'
+  | 'yakitoriPt'
 >;
 
 /** 人数ごとの、対局の項目の標準値。 */
@@ -58,14 +75,22 @@ export const standardRoomFields: Record<Rule['players'], RoomFields> = {
     returnPoints: 30000,
     uma: [30, 10, -10, -30],
     notenPenalty: 3000,
-    bustEnds: true
+    bustEnds: true,
+    riichiBelow1000: false,
+    warime: false,
+    yakitoriPoints: 0,
+    yakitoriPt: 0
   },
   3: {
     startPoints: 35000,
     returnPoints: 40000,
     uma: [15, 0, -15],
     notenPenalty: 2000,
-    bustEnds: true
+    bustEnds: true,
+    riichiBelow1000: false,
+    warime: false,
+    yakitoriPoints: 0,
+    yakitoriPt: 0
   }
 };
 
@@ -76,6 +101,11 @@ export const isValidPoints = (v: unknown, min: number, max: number): boolean =>
   isInt(v) && v >= min && v <= max && v % 100 === 0;
 export const isValidStartPoints = (v: unknown) => isValidPoints(v, 100, 200000);
 export const isValidNotenPenalty = (v: unknown) => isValidPoints(v, 0, 10000);
+/** 焼き鳥（点棒）。100 点単位、0〜10000。 */
+export const isValidYakitoriPoints = isValidNotenPenalty;
+/** 焼き鳥（ポイント）。整数、0〜100。 */
+export const isValidYakitoriPt = (v: unknown): boolean =>
+  isInt(v) && v >= 0 && v <= 100;
 /** 人数分の整数（各 −100〜100）で、合計 0 か。 */
 export const isValidUma = (v: unknown, players: Rule['players']): boolean =>
   Array.isArray(v) &&
@@ -158,7 +188,11 @@ export const roomFieldKeys: (keyof RoomFields)[] = [
   'returnPoints',
   'uma',
   'notenPenalty',
-  'bustEnds'
+  'bustEnds',
+  'riichiBelow1000',
+  'warime',
+  'yakitoriPoints',
+  'yakitoriPt'
 ];
 
 /** ルールから、対局の項目だけを取り出す。 */
@@ -167,7 +201,11 @@ export const roomFieldsOf = (rule: Rule): RoomFields => ({
   returnPoints: rule.returnPoints,
   uma: [...rule.uma],
   notenPenalty: rule.notenPenalty,
-  bustEnds: rule.bustEnds
+  bustEnds: rule.bustEnds,
+  riichiBelow1000: rule.riichiBelow1000,
+  warime: rule.warime,
+  yakitoriPoints: rule.yakitoriPoints,
+  yakitoriPt: rule.yakitoriPt
 });
 
 /** 保存データなど、信頼できない値から、ルールを復元する。欠けた項目・不正な値は、標準のルールで補う。 */
@@ -215,6 +253,10 @@ export const sanitizeRule = (
   ret.uma = pick('uma', v => isValidUma(v, players));
   ret.notenPenalty = pick('notenPenalty', isValidNotenPenalty);
   ret.bustEnds = pick('bustEnds', v => typeof v === 'boolean');
+  ret.riichiBelow1000 = pick('riichiBelow1000', v => typeof v === 'boolean');
+  ret.warime = pick('warime', v => typeof v === 'boolean');
+  ret.yakitoriPoints = pick('yakitoriPoints', isValidYakitoriPoints);
+  ret.yakitoriPt = pick('yakitoriPt', isValidYakitoriPt);
   return normalizeRule(ret as unknown as Rule);
 };
 

@@ -33,12 +33,17 @@ const codePattern = new RegExp(`^[${roomCodeAlphabet}]{${roomCodeLength}}$`);
 const passPattern = new RegExp(`^[0-9]{${passphraseLength}}$`);
 const maxPayload = 64 * 1024;
 const idPattern = /^[A-Za-z0-9_-]{1,64}$/;
+/** 1 つのルームに同時に参加できる、表示専用の端末の台数。仕様: docs/spec/room-display.md#参加 */
+const maxDisplays = 4;
 
 interface Connection {
   ws: WebSocket;
   ip: string;
   record: RoomRecord | null;
+  /** 席。表示専用の端末は -1。 */
   seat: number;
+  /** 表示専用の端末の鍵（同じ端末の古い接続を切るために使う）。席の接続では null。 */
+  displayKey: string | null;
 }
 
 export interface RunningServer {
@@ -130,6 +135,35 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
     }
     conn.record = rec;
     conn.seat = seat;
+    conn.displayKey = null;
+  };
+
+  /** 接続を、表示専用の端末としてルームに結びつける。同じ鍵の古い接続は切る。 */
+  // 仕様: docs/spec/room-display.md#参加
+  const bindDisplay = (
+    conn: Connection,
+    rec: RoomRecord,
+    token: string
+  ): boolean => {
+    const others = [...connections].filter(
+      c =>
+        c !== conn &&
+        c.record?.code === rec.code &&
+        c.seat < 0 &&
+        c.displayKey !== token
+    );
+    if (others.length >= maxDisplays) return false;
+    for (const c of connections) {
+      if (c !== conn && c.record?.code === rec.code && c.displayKey === token) {
+        sendError(c.ws, 'replaced');
+        c.record = null;
+        c.ws.close();
+      }
+    }
+    conn.record = rec;
+    conn.seat = -1;
+    conn.displayKey = token;
+    return true;
   };
 
   /** 合言葉の確認。失敗は、コードが存在しない場合と区別しない。 */
@@ -246,6 +280,25 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
             sendError(ws, 'locked');
             return;
           }
+          if (
+            typeof rec !== 'undefined' &&
+            store.isDisplayToken(rec, msg.token)
+          ) {
+            failures.succeed(conn.ip);
+            if (!bindDisplay(conn, rec, msg.token)) {
+              sendError(ws, 'display-full');
+              return;
+            }
+            store.touch(rec);
+            send(ws, {
+              type: 'joined',
+              code: rec.code,
+              token: msg.token,
+              seat: -1,
+              room: rec.state
+            });
+            return;
+          }
           const seat =
             typeof rec === 'undefined' ? -1 : store.seatOfToken(rec, msg.token);
           if (typeof rec === 'undefined' || seat < 0) {
@@ -267,6 +320,26 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
         }
         const rec = authenticate(conn, msg.code, msg.pass);
         if (rec === null) return;
+        if (msg.display === true) {
+          // 表示専用: 席も名前も使わない。上限を超えるときは、鍵を発行しない。
+          const live = [...connections].filter(
+            c => c !== conn && c.record?.code === rec.code && c.seat < 0
+          ).length;
+          if (live >= maxDisplays) {
+            sendError(ws, 'display-full');
+            return;
+          }
+          const token = store.addDisplay(rec);
+          bindDisplay(conn, rec, token);
+          send(ws, {
+            type: 'joined',
+            code: rec.code,
+            token,
+            seat: -1,
+            room: rec.state
+          });
+          return;
+        }
         const result = store.join(
           rec,
           msg.name,
@@ -295,6 +368,17 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
           sendError(ws, 'not-joined');
           return;
         }
+        // 表示専用の端末は、操作できない。仕様: docs/spec/room-display.md#参加
+        if (conn.seat < 0) {
+          sendError(
+            ws,
+            'display-only',
+            typeof msg.id === 'string' && idPattern.test(msg.id)
+              ? msg.id
+              : undefined
+          );
+          return;
+        }
         if (typeof msg.id !== 'string' || !idPattern.test(msg.id)) {
           sendError(ws, 'bad-request');
           return;
@@ -319,7 +403,13 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
   };
 
   wss.on('connection', (ws: WebSocket, ip: string) => {
-    const conn: Connection = { ws, ip, record: null, seat: -1 };
+    const conn: Connection = {
+      ws,
+      ip,
+      record: null,
+      seat: -1,
+      displayKey: null
+    };
     connections.add(conn);
     ws.on('message', data => {
       let parsed: unknown;

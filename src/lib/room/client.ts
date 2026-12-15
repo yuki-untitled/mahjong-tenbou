@@ -6,6 +6,7 @@ import type { RoomEvent, RoomState } from './types';
 export interface RoomSession {
   code: string;
   token: string;
+  /** 席。表示専用の端末は -1。 */
   seat: number;
 }
 
@@ -375,8 +376,11 @@ export class RoomClient {
     code: string;
     pass: string;
     name?: string;
-    seat: number;
+    /** 席に着くとき（表示専用では不要） */
+    seat?: number;
     takeover?: boolean;
+    /** 席に着かず、表示だけの端末として参加する。仕様: docs/spec/room-display.md#参加 */
+    display?: boolean;
   }): Promise<RequestResult<null>> {
     return this.request({ type: 'join', ...args }, ['joined']).then(r =>
       r.ok ? { ok: true, value: null } : r

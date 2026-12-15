@@ -3,7 +3,11 @@
 import { type FC, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { HoraDraft } from '../../contexts/room';
-import { applyEvent } from '../../lib/room/engine';
+import {
+  applyEvent,
+  canDeclareRiichi,
+  warimeSeat
+} from '../../lib/room/engine';
 import type {
   AbortiveReason,
   HoraWinner,
@@ -20,6 +24,20 @@ import { Modal } from './Modal';
 import { ScorePicker } from './ScorePicker';
 import { useRoomSend, useSeatName } from './hooks';
 import { ErrorText, chip } from './ui';
+
+/** 割れ目の席が決まっているときの、2 倍になる旨の案内。 */
+// 仕様: docs/spec/room-options.md#割れ目
+const WarimeNote: FC<{ room: RoomState }> = ({ room }) => {
+  const { t } = useTranslation();
+  const name = useSeatName(room.members);
+  const seat = warimeSeat(room);
+  if (seat === null) return null;
+  return (
+    <div className="text-sm text-amber-700 dark:text-amber-300">
+      {t('room.warime-note', { name: name(seat) })}
+    </div>
+  );
+};
 
 /** 入力した結果の、席ごとの点数の増減（確定前の確認用）。 */
 const useDeltas = (room: RoomState, me: number, event: RoomEvent | null) =>
@@ -72,8 +90,8 @@ export const RiichiDialog: FC<DialogProps> = ({ room, me, onClose }) => {
   const name = useSeatName(room.members);
   const [seat, setSeat] = useState(me);
   const players = room.config.rule.players;
-  const eligible = (s: number) =>
-    !room.game.riichi[s] && (room.game.scores[s] ?? 0) >= 1000;
+  // 仕様: docs/spec/room-options.md#箱下リーチ
+  const eligible = (s: number) => canDeclareRiichi(room, s);
   return (
     <Modal
       title={t('room.riichi')}
@@ -109,6 +127,54 @@ export const RiichiDialog: FC<DialogProps> = ({ room, me, onClose }) => {
             : t('room.insufficient-points')}
         </div>
       )}
+      <ErrorText error={error} />
+    </Modal>
+  );
+};
+
+/** 割れ目の席を選ぶ（局ごと）。席の一覧と「なし」から選ぶ。 */
+// 仕様: docs/spec/room-options.md#割れ目
+export const WarimeDialog: FC<DialogProps> = ({ room, onClose }) => {
+  const { t } = useTranslation();
+  const { send, pending, error } = useRoomSend();
+  const name = useSeatName(room.members);
+  const players = room.config.rule.players;
+  const [seat, setSeat] = useState<number | null>(room.game.warime ?? null);
+  return (
+    <Modal
+      title={t('room.warime')}
+      onClose={onClose}
+      footer={
+        <Button
+          disabled={pending}
+          onClick={async () => {
+            if (await send({ type: 'warime', seat })) onClose();
+          }}
+        >
+          {t('room.warime-set')}
+        </Button>
+      }
+    >
+      <div className="text-sm opacity-70">{t('room.warime-help')}</div>
+      <div className="flex flex-wrap gap-1">
+        {Array.from({ length: players }, (_, s) => (
+          <button
+            key={s}
+            type="button"
+            className={chip(seat === s)}
+            onClick={() => setSeat(s)}
+          >
+            {name(s)}
+          </button>
+        ))}
+        <button
+          type="button"
+          className={chip(seat === null)}
+          onClick={() => setSeat(null)}
+        >
+          {t('room.warime-none')}
+        </button>
+      </div>
       <ErrorText error={error} />
     </Modal>
   );
@@ -248,6 +314,7 @@ export const HoraDialog: FC<HoraDialogProps> = ({
           />
         </ConfigItem>
       ))}
+      <WarimeNote room={room} />
       <DeltaList room={room} deltas={deltas} />
       <ErrorText error={error} />
     </Modal>
@@ -358,12 +425,15 @@ const useEntryText = (room: RoomState) => {
               })`
           )
           .join(', ');
-        return d.by === 'tsumo'
-          ? t('room.log-tsumo', { winners })
-          : t('room.log-ron', {
-              winners,
-              discarder: name(d.discarder ?? 0)
-            });
+        const text =
+          d.by === 'tsumo'
+            ? t('room.log-tsumo', { winners })
+            : t('room.log-ron', {
+                winners,
+                discarder: name(d.discarder ?? 0)
+              });
+        // 割れ目で 2 倍になった移動がある。仕様: docs/spec/room-options.md#割れ目
+        return d.doubled === true ? `${text} (${t('room.log-doubled')})` : text;
       }
       case 'ryukyoku':
         return d.type === 'exhaustive'
@@ -374,6 +444,10 @@ const useEntryText = (room: RoomState) => {
                   : d.tenpai.map(name).join(', ')
             })
           : t(`room.abortive-${d.reason}`);
+      case 'warime':
+        return d.seat === null
+          ? t('room.log-warime-none')
+          : t('room.log-warime', { name: name(d.seat) });
       case 'end':
         return t('room.log-end');
     }

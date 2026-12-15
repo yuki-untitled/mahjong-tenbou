@@ -326,6 +326,11 @@ translation:
     room-players: "Players"
     uma-sum: "Uma must add up to 0"
     invalid-value: "Invalid value"
+    riichi-below-1000: "Riichi below 1000"
+    warime: "Warime"
+    warime-caption: "Winnings and payments of the player at the broken wall are doubled"
+    yakitori-points: "Yakitori (points)"
+    yakitori-pt: "Yakitori (pt)"
     on: On
     off: Off
     red-m: Red 5m
@@ -387,6 +392,15 @@ translation:
     uma-rank: "Uma for rank {{count}}"
     noten-penalty: Noten Penalty (total)
     bust-ends: End when anyone goes below 0
+    warime: "Warime"
+    warime-set: "Set warime"
+    warime-none: "None"
+    warime-help: "Pick the player whose wall the dealing started from. In this hand, their winnings and payments are doubled."
+    warime-note: "Warime: {{name}} (winnings and payments doubled)"
+    log-warime: "Warime: {{name}}"
+    log-warime-none: "Warime: none"
+    log-doubled: "doubled by warime"
+    yakitori: "Yakitori"
     passphrase: Passphrase (4 digits)
     regenerate: Regenerate
     invalid-config: The settings are invalid. Points must be multiples of 100 and the uma must sum to 0.
@@ -414,6 +428,14 @@ translation:
     start-game: Start Game
     waiting-for-seats: Waiting for all seats to be filled
     waiting-for-start: Waiting for the creator to start the game
+    display-join: Join as display only
+    display-join-caption: Joins without taking a seat and only shows the scores. For a device placed at the center of the table.
+    display-join-action: Open display
+    display-waiting: Waiting for the game to start
+    display-base-seat: Seat at the bottom
+    display-fullscreen: Full screen
+    display-exit-fullscreen: Exit full screen
+    display-leave-message: This removes this device as a display. Seats, scores and the log stay as they are.
     leave: Leave Room
     leave-message: This will clear this device's seat and leave the room. You need the room code and passphrase to return.
     connecting: Connecting…
@@ -497,6 +519,8 @@ translation:
       invalid-config: The room settings are invalid.
       not-joined: You have not joined a room.
       replaced: Another device took over this seat.
+      display-full: The room already has the maximum of 4 display devices.
+      display-only: Display devices cannot make changes.
       offline: Disconnected.
       timeout: The server did not respond.
   rulebook:

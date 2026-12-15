@@ -1,7 +1,12 @@
 // 対局ルームの進行の計算。サーバーが唯一の正としてこの関数を使い、画面は結果を表示する。
 // ブラウザ・Node.js の機能に依存しない。
 // 仕様: docs/spec/game-room.md
-import { type Rule, sanitizeRule } from '../rule';
+import {
+  type Rule,
+  isValidYakitoriPoints,
+  isValidYakitoriPt,
+  sanitizeRule
+} from '../rule';
 import { calculateBasePoint } from '../score';
 import { findPayer, settle } from '../settlement';
 import {
@@ -25,6 +30,7 @@ export type RoomErrorCode =
   | 'not-creator'
   | 'seats-not-full'
   | 'insufficient-points'
+  | 'warime-off'
   | 'already-riichi'
   | 'log-full'
   | 'nothing-to-undo';
@@ -44,7 +50,11 @@ export const defaultRoomConfig = (rule: Rule): RoomConfig => ({
   returnPoints: rule.returnPoints,
   uma: [...rule.uma],
   notenPenalty: rule.notenPenalty,
-  bustEnds: rule.bustEnds
+  bustEnds: rule.bustEnds,
+  riichiBelow1000: rule.riichiBelow1000,
+  warime: rule.warime,
+  yakitoriPoints: rule.yakitoriPoints,
+  yakitoriPt: rule.yakitoriPt
 });
 
 const isInt = (v: unknown): v is number =>
@@ -63,6 +73,16 @@ export const validateRoomConfig = (raw: unknown): RoomConfig | null => {
   if (!points(r.returnPoints, 100, 200000)) return null;
   if (!points(r.notenPenalty, 0, 10000)) return null;
   if (typeof r.bustEnds !== 'boolean') return null;
+  // この版より前の設定は、新しい項目がない（なし）。ある場合は、値を検査する。
+  const flag = (v: unknown): boolean | null =>
+    v === undefined ? false : typeof v === 'boolean' ? v : null;
+  const riichiBelow1000 = flag(r.riichiBelow1000);
+  const warime = flag(r.warime);
+  if (riichiBelow1000 === null || warime === null) return null;
+  const yakitoriPoints = r.yakitoriPoints ?? 0;
+  const yakitoriPt = r.yakitoriPt ?? 0;
+  if (!isValidYakitoriPoints(yakitoriPoints)) return null;
+  if (!isValidYakitoriPt(yakitoriPt)) return null;
   if (
     !Array.isArray(r.uma) ||
     r.uma.length !== players ||
@@ -77,7 +97,11 @@ export const validateRoomConfig = (raw: unknown): RoomConfig | null => {
     returnPoints: r.returnPoints,
     uma: r.uma as number[],
     notenPenalty: r.notenPenalty,
-    bustEnds: r.bustEnds
+    bustEnds: r.bustEnds,
+    riichiBelow1000,
+    warime,
+    yakitoriPoints: yakitoriPoints as number,
+    yakitoriPt: yakitoriPt as number
   };
 };
 
@@ -103,7 +127,8 @@ const createGameState = (config: RoomConfig): GameState => {
     deposit: 0,
     riichi: Array<boolean>(players).fill(false),
     phase: 'waiting',
-    endReason: null
+    endReason: null,
+    warime: null
   };
 };
 
@@ -157,6 +182,17 @@ const validBases: ReadonlySet<number> = (() => {
 export const isValidBase = (base: unknown): base is number =>
   isInt(base) && validBases.has(base);
 
+/** 割れ目が「あり」のルームの、この局の割れ目の席。未設定・「なし」のルームは null。 */
+export const warimeSeat = (state: RoomState): number | null =>
+  state.config.warime === true ? (state.game.warime ?? null) : null;
+
+/** 立直を宣言できるか（持ち点・立直済みか）。 */
+// 仕様: docs/spec/room-options.md#箱下リーチ
+export const canDeclareRiichi = (state: RoomState, seat: number): boolean =>
+  state.game.riichi[seat] !== true &&
+  (state.config.riichiBelow1000 === true ||
+    (state.game.scores[seat] ?? 0) >= 1000);
+
 const isSeat = (v: unknown, players: number): v is number =>
   isInt(v) && v >= 0 && v < players;
 
@@ -175,6 +211,8 @@ interface RoundOutcome {
   renchan: boolean;
   /** 供託を 0 にするか（和了のとき） */
   clearDeposit: boolean;
+  /** 割れ目で 2 倍になった移動があるか（和了のとき） */
+  doubled?: boolean;
 }
 
 /** 和了の点数移動。 */
@@ -215,6 +253,10 @@ const horaOutcome = (
             ((b.seat - discarder + players) % players)
         )[0] as HoraWinner);
 
+  // 割れ目: 支払う人または和了者が割れ目の席なら、その移動（基本の支払い + 本場）を 2 倍にする。供託は 2 倍にしない。
+  // 仕様: docs/spec/room-options.md#割れ目
+  const warime = warimeSeat(state);
+  let doubled = false;
   const deltas = Array<number>(players).fill(0);
   for (const w of winners) {
     const isHead = w === head;
@@ -227,22 +269,33 @@ const horaOutcome = (
       players,
       tsumoSettlement: rule.tsumoSettlement
     });
-    deltas[w.seat] = (deltas[w.seat] ?? 0) + s.gain;
-    if (by === 'ron') {
-      const p = findPayer(s, 'discarder');
-      deltas[discarder] = (deltas[discarder] ?? 0) - (p.amount + p.bonus);
-    } else {
-      for (let seat = 0; seat < players; seat++) {
-        if (seat === w.seat) continue;
-        const p = findPayer(s, seat === dealer ? 'dealer' : 'non-dealer');
-        deltas[seat] = (deltas[seat] ?? 0) - (p.amount + p.bonus);
-      }
+    const payments: [number, number][] =
+      by === 'ron'
+        ? (() => {
+            const p = findPayer(s, 'discarder');
+            return [[discarder, p.amount + p.bonus]];
+          })()
+        : Array.from({ length: players }, (_, seat) => seat)
+            .filter(seat => seat !== w.seat)
+            .map(seat => {
+              const p = findPayer(s, seat === dealer ? 'dealer' : 'non-dealer');
+              return [seat, p.amount + p.bonus];
+            });
+    let received = s.depositPoints;
+    for (const [seat, amount] of payments) {
+      const twice = warime !== null && (warime === w.seat || warime === seat);
+      const paid = twice ? amount * 2 : amount;
+      doubled = doubled || twice;
+      deltas[seat] = (deltas[seat] ?? 0) - paid;
+      received += paid;
     }
+    deltas[w.seat] = (deltas[w.seat] ?? 0) + received;
   }
   return {
     deltas,
     renchan: seats.has(dealer),
-    clearDeposit: true
+    clearDeposit: true,
+    doubled
   };
 };
 
@@ -290,6 +343,8 @@ const finishRound = (
     honba: renchan || !clearDeposit ? game.honba + 1 : 0,
     deposit: clearDeposit ? 0 : game.deposit,
     riichi: game.riichi.map(() => false),
+    // 割れ目は、1 局が終わるたびに未設定に戻る。
+    warime: null,
     phase: finished || bust ? 'ended' : 'playing',
     endReason: bust ? 'bust' : finished ? 'finished' : null
   };
@@ -364,7 +419,7 @@ export const applyEvent = (
     case 'riichi': {
       if (!isSeat(event.seat, players)) return fail('invalid');
       if (game.riichi[event.seat]) return fail('already-riichi');
-      if ((game.scores[event.seat] ?? 0) < 1000)
+      if (!canDeclareRiichi(state, event.seat))
         return fail('insufficient-points');
       const deltas = Array<number>(players).fill(0);
       deltas[event.seat] = -1000;
@@ -404,7 +459,8 @@ export const applyEvent = (
             kind: 'hora',
             by: event.by,
             discarder: event.by === 'ron' ? (event.discarder ?? null) : null,
-            winners
+            winners,
+            ...(outcome.doubled === true ? { doubled: true } : {})
           },
           outcome.deltas,
           actor,
@@ -461,6 +517,23 @@ export const applyEvent = (
         )
       };
     }
+    case 'warime': {
+      // 仕様: docs/spec/room-options.md#割れ目
+      if (state.config.warime !== true) return fail('warime-off');
+      if (event.seat !== null && !isSeat(event.seat, players))
+        return fail('invalid');
+      return {
+        ok: true,
+        state: withEntry(
+          state,
+          { ...game, warime: event.seat },
+          { kind: 'warime', seat: event.seat },
+          Array<number>(players).fill(0),
+          actor,
+          now
+        )
+      };
+    }
     case 'end': {
       const next: GameState = { ...game, phase: 'ended', endReason: 'manual' };
       return {
@@ -480,13 +553,38 @@ export const applyEvent = (
   }
 };
 
+/** 局の記録の中で、席ごとに和了者になった回数（取り消した記録は数えない）。 */
+// 仕様: docs/spec/room-options.md#焼き鳥
+export const winCounts = (state: RoomState): number[] => {
+  const wins = Array<number>(state.config.rule.players).fill(0);
+  for (const e of state.log) {
+    if (e.detail.kind !== 'hora') continue;
+    for (const w of e.detail.winners) wins[w.seat] = (wins[w.seat] ?? 0) + 1;
+  }
+  return wins;
+};
+
+/** 焼き鳥の人が、ほかの全員へ amount ずつ払ったときの、席ごとの増減。 */
+const yakitoriDeltas = (wins: number[], amount: number): number[] => {
+  const burnt = wins.map(w => w === 0);
+  return wins.map((_, seat) => {
+    const others = wins.length - 1;
+    const burntOthers = burnt.filter((b, i) => b && i !== seat).length;
+    // 自分が焼き鳥なら、ほかの全員へ払う。ほかの焼き鳥の人から、1 人ずつ受け取る。
+    return (burnt[seat] ? -amount * others : 0) + amount * burntOthers;
+  });
+};
+
 /** 順位とポイント。終局後に使う。 */
-// 仕様: docs/spec/game-room.md#順位とポイント
+// 仕様: docs/spec/game-room.md#順位とポイント, docs/spec/room-options.md#焼き鳥
 export const standings = (state: RoomState): Standing[] => {
   const { config, game } = state;
   const players = config.rule.players;
+  const wins = winCounts(state);
+  const scoreDeltas = yakitoriDeltas(wins, config.yakitoriPoints ?? 0);
+  const ptDeltas = yakitoriDeltas(wins, config.yakitoriPt ?? 0);
   const order = game.scores
-    .map((score, seat) => ({ score, seat }))
+    .map((score, seat) => ({ score: score + (scoreDeltas[seat] ?? 0), seat }))
     // 点数の多い順。同点は、起家に近い席が上位。
     .sort((a, b) => b.score - a.score || a.seat - b.seat);
   const oka = ((config.returnPoints - config.startPoints) * players) / 1000;
@@ -502,7 +600,10 @@ export const standings = (state: RoomState): Standing[] => {
         seat,
         rank: i + 1,
         score: final,
-        points: Math.round(raw * 10) / 10
+        points: Math.round((raw + (ptDeltas[seat] ?? 0)) * 10) / 10,
+        wins: wins[seat] ?? 0,
+        yakitoriScore: scoreDeltas[seat] ?? 0,
+        yakitoriPt: ptDeltas[seat] ?? 0
       };
     })
     .sort((a, b) => a.seat - b.seat);

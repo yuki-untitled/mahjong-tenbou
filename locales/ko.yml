@@ -324,6 +324,11 @@ translation:
     room-players: "인원"
     uma-sum: "마작 점수(우마)의 합을 0으로 하세요"
     invalid-value: "값이 올바르지 않습니다"
+    riichi-below-1000: "상자 아래 리치"
+    warime: "와리메"
+    warime-caption: "패산이 갈라진 자리 플레이어의 획득 점수·지불 점수가 2배"
+    yakitori-points: "야키토리 (점수)"
+    yakitori-pt: "야키토리 (포인트)"
     on: On
     off: Off
     red-m: 적 5만
@@ -385,6 +390,15 @@ translation:
     uma-rank: "{{count}}위 우마"
     noten-penalty: 노텐 벌부 (합계)
     bust-ends: 점수가 0점 미만이 되면 종료
+    warime: "와리메"
+    warime-set: "와리메 지정"
+    warime-none: "없음"
+    warime-help: "패를 가져가기 시작한 패산의 자리 플레이어를 고릅니다. 이번 국의 화료에서 그 플레이어의 획득 점수·지불 점수가 2배가 됩니다."
+    warime-note: "와리메: {{name}} (획득·지불 점수 2배)"
+    log-warime: "와리메: {{name}}"
+    log-warime-none: "와리메: 없음"
+    log-doubled: "와리메로 2배"
+    yakitori: "야키토리"
     passphrase: 암호 (숫자 4자리)
     regenerate: 다시 생성
     invalid-config: 설정이 올바르지 않습니다. 점수는 100점 단위, 우마의 합계는 0이어야 합니다.
@@ -412,6 +426,14 @@ translation:
     start-game: 대국 시작
     waiting-for-seats: 모든 자리가 찰 때까지 기다리는 중입니다
     waiting-for-start: 만든 사람이 대국을 시작할 때까지 기다려 주세요
+    display-join: 표시 전용으로 참가
+    display-join-caption: 자리에 앉지 않고 점수만 표시하는 기기로 들어갑니다. 탁자 중앙에 두는 기기용입니다.
+    display-join-action: 표시 화면 열기
+    display-waiting: 대국이 시작되기를 기다리고 있습니다
+    display-base-seat: 아래쪽에 둘 자리
+    display-fullscreen: 전체 화면
+    display-exit-fullscreen: 전체 화면 종료
+    display-leave-message: 이 기기를 표시 전용에서 해제합니다. 자리·점수·기록은 그대로입니다.
     leave: 방 나가기
     leave-message: 이 기기의 자리 정보를 지우고 방에서 나갑니다. 다시 돌아오려면 방 코드와 암호가 필요합니다.
     connecting: 연결 중…
@@ -495,6 +517,8 @@ translation:
       invalid-config: 방 설정이 올바르지 않습니다.
       not-joined: 방에 참가하지 않았습니다.
       replaced: 다른 기기가 이 자리를 이어받았습니다.
+      display-full: 표시 전용 기기가 최대(4대)에 도달했습니다.
+      display-only: 표시 전용 기기는 조작할 수 없습니다.
       offline: 연결이 끊어졌습니다.
       timeout: 서버에서 응답이 없습니다.
   rulebook:

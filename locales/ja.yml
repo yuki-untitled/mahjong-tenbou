@@ -324,6 +324,11 @@ translation:
     room-players: "人数"
     uma-sum: "ウマの合計を 0 にしてください"
     invalid-value: "値が正しくありません"
+    riichi-below-1000: "箱下リーチ"
+    warime: "割れ目"
+    warime-caption: "局ごとに決めた席の人の獲得点・支払い点が 2 倍"
+    yakitori-points: "焼き鳥 (点棒)"
+    yakitori-pt: "焼き鳥 (ポイント)"
     on: オン
     off: オフ
     red-m: 赤五萬
@@ -385,6 +390,15 @@ translation:
     uma-rank: "{{count}} 位のウマ"
     noten-penalty: ノーテン罰符 (場)
     bust-ends: 持ち点が 0 点未満で終局
+    warime: "割れ目"
+    warime-set: "割れ目を決定"
+    warime-none: "なし"
+    warime-help: "配牌を取り始めた山の席の人を選びます。この局の和了で、その人の獲得点・支払い点が 2 倍になります。"
+    warime-note: "割れ目: {{name}} (獲得点・支払い点が 2 倍)"
+    log-warime: "割れ目: {{name}}"
+    log-warime-none: "割れ目: なし"
+    log-doubled: "割れ目で 2 倍"
+    yakitori: "焼き鳥"
     passphrase: 合言葉 (数字 4 桁)
     regenerate: 再生成
     invalid-config: 設定に誤りがあります。点数は 100 点単位、ウマの合計は 0 にしてください。
@@ -412,6 +426,14 @@ translation:
     start-game: 対局開始
     waiting-for-seats: 全席が埋まるまで待っています
     waiting-for-start: 作成者が対局を開始するまでお待ちください
+    display-join: 表示専用で参加
+    display-join-caption: 席に着かず、点数を表示するだけの端末として入ります。卓の中央に置く端末向けです。
+    display-join-action: 表示画面を開く
+    display-waiting: 対局の開始を待っています
+    display-base-seat: 下に置く席
+    display-fullscreen: 全画面
+    display-exit-fullscreen: 全画面を終了
+    display-leave-message: この端末を表示専用から外します。ルームの席・点数・記録は変わりません。
     leave: ルームを出る
     leave-message: この端末の席の情報を消して、ルームから出ます。同じ席に戻るには、ルームコードと合言葉が必要です。
     connecting: 接続しています…
@@ -495,6 +517,8 @@ translation:
       invalid-config: ルームの設定が正しくありません。
       not-joined: ルームに参加していません。
       replaced: 別の端末が、この席を引き継ぎました。
+      display-full: 表示専用の端末が上限（4 台）に達しています。
+      display-only: 表示専用の端末は操作できません。
       offline: 通信が切れています。
       timeout: サーバーから返事がありません。
   rulebook:

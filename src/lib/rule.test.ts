@@ -32,6 +32,8 @@ describe('compareRules', () => {
       else if (key === 'returnPoints') other.returnPoints = 35000;
       else if (key === 'uma') other.uma = [20, 10, -10, -20];
       else if (key === 'notenPenalty') other.notenPenalty = 1000;
+      else if (key === 'yakitoriPoints') other.yakitoriPoints = 5000;
+      else if (key === 'yakitoriPt') other.yakitoriPt = 10;
       else throw new Error(`Unhandled key in test: ${key}`);
       expect(compareRules(defaultRule, other)).toBe(false);
     }
@@ -132,6 +134,10 @@ describe('プリセット', () => {
           returnPoints: 30000,
           notenPenalty: 3000,
           bustEnds: true,
+          riichiBelow1000: false,
+          warime: false,
+          yakitoriPoints: 0,
+          yakitoriPt: 0,
           uma: fourPlayerUma[name]
         }
       ])

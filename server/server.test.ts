@@ -551,3 +551,119 @@ describe('保存と削除', () => {
     expect(running?.store.sweep()).toEqual([]);
   });
 });
+
+// 仕様: docs/spec/room-display.md
+describe('表示専用の端末', () => {
+  const joinDisplay = async (port: number, code: string, pass = '1234') => {
+    const c = await connect(port);
+    c.send({ type: 'join', code, pass, display: true });
+    const m = await c.next('joined');
+    return { c, m };
+  };
+
+  test('席・名前なしで参加でき、席の状況は変わらない', async () => {
+    const port = await start();
+    const { c: a, code } = await createRoom(port);
+    const { m, c: d } = await joinDisplay(port, code);
+    expect(m.seat).toBe(-1);
+    expect(m.token).not.toBe('');
+    expect(m.room.members.map(x => x?.name ?? null)).toEqual([
+      '東',
+      null,
+      null
+    ]);
+    // 席は、表示専用の端末が入っても空いたまま
+    const p = await connect(port);
+    p.send({ type: 'preview', code, pass: '1234' });
+    expect((await p.next('previewed')).members).toEqual(['東', null, null]);
+    // 席に参加すると、表示専用の端末にも最新の状態が届く
+    await joinRoom(port, code, 1, '南');
+    expect((await d.next('room')).room.members[1]?.name).toBe('南');
+    a.ws.terminate();
+  });
+
+  test('合言葉が違うと参加できない', async () => {
+    const port = await start();
+    const { code } = await createRoom(port);
+    const c = await connect(port);
+    c.send({ type: 'join', code, pass: '9999', display: true });
+    expect((await c.next('error')).code).toBe('join-failed');
+  });
+
+  test('操作を送ると、エラーが返り、状態は変わらない', async () => {
+    const port = await start();
+    const { code } = await createRoom(port);
+    const { c: d } = await joinDisplay(port, code);
+    d.send({ type: 'event', id: 'x1', event: { type: 'riichi', seat: 0 } });
+    const err = await d.next('error');
+    expect(err.code).toBe('display-only');
+    expect(err.id).toBe('x1');
+    const p = await connect(port);
+    p.send({ type: 'join', code, pass: '1234', name: '南', seat: 1 });
+    const j = await p.next('joined');
+    expect(j.room.log).toHaveLength(0);
+  });
+
+  test('開始後・対局中でも参加でき、操作の結果が届く', async () => {
+    const port = await start();
+    const { c: a, code } = await createRoom(port);
+    const { c: b } = await joinRoom(port, code, 1, '南');
+    await joinRoom(port, code, 2, '西');
+    await a.next('room');
+    await a.next('room');
+    await b.next('room');
+    a.send({ type: 'event', id: 's', event: { type: 'start' } });
+    await a.next('room');
+    const { c: d, m } = await joinDisplay(port, code);
+    expect(m.room.game.phase).toBe('playing');
+    b.send({ type: 'event', id: 'r', event: { type: 'riichi', seat: 1 } });
+    expect((await d.next('room')).room.game.deposit).toBe(1);
+  });
+
+  test('同じ鍵で戻れ、古い接続は切られる', async () => {
+    const port = await start();
+    const { code } = await createRoom(port);
+    const { c: d1, m } = await joinDisplay(port, code);
+    const d2 = await connect(port);
+    d2.send({ type: 'join', code, token: m.token });
+    const j = await d2.next('joined');
+    expect(j.seat).toBe(-1);
+    expect((await d1.next('error')).code).toBe('replaced');
+  });
+
+  test('同時に参加できるのは 4 台まで。切れると空く', async () => {
+    const port = await start();
+    const { code } = await createRoom(port);
+    const ds = [] as Awaited<ReturnType<typeof joinDisplay>>[];
+    for (let i = 0; i < 4; i++) ds.push(await joinDisplay(port, code));
+    const c = await connect(port);
+    c.send({ type: 'join', code, pass: '1234', display: true });
+    expect((await c.next('error')).code).toBe('display-full');
+    // 参加済みの端末は、鍵で戻れる
+    const back = await connect(port);
+    back.send({ type: 'join', code, token: ds[0]?.m.token ?? '' });
+    expect((await back.next('joined')).seat).toBe(-1);
+    // 1 台切れると、新しい端末が入れる
+    ds[1]?.c.ws.close();
+    await new Promise(r => setTimeout(r, 100));
+    const again = await connect(port);
+    again.send({ type: 'join', code, pass: '1234', display: true });
+    expect((await again.next('joined')).seat).toBe(-1);
+  });
+
+  test('再起動しても、鍵で表示専用として戻れる。席・点数は変わらない', async () => {
+    let port = await start();
+    const { code } = await createRoom(port);
+    const { m } = await joinDisplay(port, code);
+    port = await restart();
+    const c = await connect(port);
+    c.send({ type: 'join', code, token: m.token });
+    const j = await c.next('joined');
+    expect(j.seat).toBe(-1);
+    expect(j.room.members.map(x => x?.name ?? null)).toEqual([
+      '東',
+      null,
+      null
+    ]);
+  });
+});

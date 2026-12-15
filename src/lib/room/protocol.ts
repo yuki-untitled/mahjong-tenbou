@@ -24,6 +24,8 @@ export type ClientMessage =
       seat?: number;
       /** 名前のついた席を引き継ぐ */
       takeover?: boolean;
+      /** 席に着かず、表示だけの端末として参加する（pass が必要）。仕様: docs/spec/room-display.md#参加 */
+      display?: boolean;
     }
   | { type: 'event'; id: string; event: RoomEvent }
   | { type: 'ping' };
@@ -42,7 +44,11 @@ export type ServerErrorCode =
   | 'invalid-config'
   | 'not-joined'
   /** 別の端末が同じ席を引き継いだ。 */
-  | 'replaced';
+  | 'replaced'
+  /** 表示専用の端末の台数が上限に達している。 */
+  | 'display-full'
+  /** 表示専用の端末は、操作を送れない。 */
+  | 'display-only';
 
 export type ServerMessage =
   | {

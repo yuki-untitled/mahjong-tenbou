@@ -324,6 +324,11 @@ translation:
     room-players: "人数"
     uma-sum: "顺位点的合计必须为 0"
     invalid-value: "数值不正确"
+    riichi-below-1000: "箱下立直"
+    warime: "割目"
+    warime-caption: "牌山缺口所在座位的玩家，得点和支付点数翻倍"
+    yakitori-points: "烧鸟（点数）"
+    yakitori-pt: "烧鸟（点）"
     on: 开启
     off: 关闭
     red-m: 赤五萬
@@ -385,6 +390,15 @@ translation:
     uma-rank: "第 {{count}} 名的马点"
     noten-penalty: 未听罚符 (合计)
     bust-ends: 点数低于 0 时结束
+    warime: "割目"
+    warime-set: "确定割目"
+    warime-none: "无"
+    warime-help: "选择从其牌山开始取牌的座位的玩家。本局和牌时，该玩家的得点和支付点数翻倍。"
+    warime-note: "割目：{{name}}（得点和支付点数翻倍）"
+    log-warime: "割目：{{name}}"
+    log-warime-none: "割目：无"
+    log-doubled: "割目翻倍"
+    yakitori: "烧鸟"
     passphrase: 口令 (4 位数字)
     regenerate: 重新生成
     invalid-config: 设置有误。点数须为 100 的倍数，马点之和须为 0。
@@ -412,6 +426,14 @@ translation:
     start-game: 开始对局
     waiting-for-seats: 正在等待所有座位坐满
     waiting-for-start: 请等待创建者开始对局
+    display-join: 仅显示模式加入
+    display-join-caption: 不入座，只显示点数的设备。适合放在牌桌中央的设备。
+    display-join-action: 打开显示画面
+    display-waiting: 正在等待对局开始
+    display-base-seat: 放在下方的座位
+    display-fullscreen: 全屏
+    display-exit-fullscreen: 退出全屏
+    display-leave-message: 将此设备从仅显示模式移除。座位、点数和记录不变。
     leave: 离开房间
     leave-message: 将清除本设备的座位信息并离开房间。返回需要房间代码和口令。
     connecting: 正在连接…
@@ -495,6 +517,8 @@ translation:
       invalid-config: 房间设置有误。
       not-joined: 尚未加入房间。
       replaced: 其他设备接管了这个座位。
+      display-full: 仅显示设备已达上限（4 台）。
+      display-only: 仅显示设备无法操作。
       offline: 连接已断开。
       timeout: 服务器没有响应。
   rulebook:

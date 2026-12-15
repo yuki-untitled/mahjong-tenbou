@@ -3,19 +3,25 @@
 import { type FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRoom } from '../../contexts/room';
-import { dealerSeat, standings } from '../../lib/room/engine';
+import { standings } from '../../lib/room/engine';
 import type { RoomState } from '../../lib/room/types';
 import {
   diffFrom,
   formatDiff,
   formatPoints,
-  roundOf,
-  seatWindOf
+  roundOf
 } from '../../lib/room/view';
 import { Button } from '../ui/Button';
-import { HoraDialog, LogDialog, RiichiDialog, RyukyokuDialog } from './Dialogs';
+import {
+  HoraDialog,
+  LogDialog,
+  RiichiDialog,
+  RyukyokuDialog,
+  WarimeDialog
+} from './Dialogs';
 import { InviteShare } from './InviteShare';
 import { Confirm } from './Modal';
+import { SeatBadges } from './SeatBadges';
 import { useRoomSend, useSeatName } from './hooks';
 
 const PlayerCard: FC<{
@@ -28,29 +34,10 @@ const PlayerCard: FC<{
   const { t } = useTranslation();
   const name = useSeatName(room.members);
   const { game } = room;
-  const players = room.config.rule.players;
-  const dealer = dealerSeat(room);
-  const wind = seatWindOf(seat, dealer, players);
   const isMe = seat === me;
   const score = game.scores[seat] ?? 0;
   const diff = diffFrom(game.scores, me, seat);
-  const badges = (
-    <div className="flex items-center gap-1">
-      <span className="rounded bg-neutral-200 px-1 text-sm dark:bg-neutral-700">
-        {t(`table-settings.${wind}`)}
-      </span>
-      {seat === dealer && (
-        <span className="rounded bg-red-600 px-1 text-sm text-white">
-          {t('room.dealer')}
-        </span>
-      )}
-      {game.riichi[seat] === true && (
-        <span className="rounded bg-amber-500 px-1 text-sm text-white">
-          {t('room.riichi')}
-        </span>
-      )}
-    </div>
-  );
+  const badges = <SeatBadges room={room} seat={seat} />;
   if (isMe) {
     return (
       <div className="flex flex-col items-center gap-1 rounded-md border-2 border-blue-600 bg-white p-4 shadow dark:bg-black">
@@ -92,10 +79,18 @@ const PlayerCard: FC<{
   );
 };
 
-const Standings: FC<{ room: RoomState; me: number }> = ({ room, me }) => {
+export const Standings: FC<{ room: RoomState; me: number }> = ({
+  room,
+  me
+}) => {
   const { t } = useTranslation();
   const name = useSeatName(room.members);
   const rows = [...standings(room)].sort((a, b) => a.rank - b.rank);
+  // 焼き鳥（一度も和了していない人）。焼き鳥の項目があるときだけ表示する。
+  const burnt =
+    (room.config.yakitoriPoints ?? 0) > 0 || (room.config.yakitoriPt ?? 0) > 0
+      ? rows.filter(r => r.wins === 0)
+      : [];
   return (
     <div className="flex flex-col gap-2 rounded-md border border-neutral-300 bg-white p-3 dark:border-neutral-700 dark:bg-black">
       <div className="text-lg font-bold">{t('room.final-result')}</div>
@@ -133,6 +128,21 @@ const Standings: FC<{ room: RoomState; me: number }> = ({ room, me }) => {
           {t('room.deposit-to-first', { count: room.game.deposit })}
         </div>
       )}
+      {burnt.length > 0 && (
+        <div data-yakitori-result className="flex flex-col gap-0.5 text-sm">
+          <div className="font-bold">{t('room.yakitori')}</div>
+          {burnt.map(r => (
+            <div key={r.seat} className="flex justify-between gap-2">
+              <div>{name(r.seat)}</div>
+              <div className="font-mono tabular-nums">
+                {r.yakitoriScore !== 0 && formatDiff(r.yakitoriScore)}
+                {r.yakitoriScore !== 0 && r.yakitoriPt !== 0 && ' / '}
+                {r.yakitoriPt !== 0 && `${formatPoints(r.yakitoriPt)} pt`}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
@@ -141,6 +151,7 @@ type DialogName =
   | 'hora'
   | 'ryukyoku'
   | 'riichi'
+  | 'warime'
   | 'log'
   | 'undo'
   | 'end'
@@ -241,6 +252,14 @@ export const GameView: FC = () => {
         <Button disabled={!online || ended} onClick={() => setDialog('riichi')}>
           {t('room.riichi')}
         </Button>
+        {room.config.warime === true && (
+          <Button
+            disabled={!online || ended}
+            onClick={() => setDialog('warime')}
+          >
+            {t('room.warime')}
+          </Button>
+        )}
         <Button
           disabled={!online || room.log.length === 0}
           onClick={() => setDialog('undo')}
@@ -256,6 +275,7 @@ export const GameView: FC = () => {
       <Button onClick={() => setDialog('leave')}>{t('room.leave')}</Button>
 
       {dialog === 'riichi' && <RiichiDialog {...sharedProps} />}
+      {dialog === 'warime' && <WarimeDialog {...sharedProps} />}
       {dialog === 'ryukyoku' && <RyukyokuDialog {...sharedProps} />}
       {dialog === 'hora' && (
         <HoraDialog

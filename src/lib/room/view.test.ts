@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import {
   diffFrom,
+  displaySeats,
   formatDiff,
   formatPoints,
   inviteLink,
@@ -96,5 +97,28 @@ describe('参加リンク', () => {
 
   test('ランダムな合言葉は数字 4 桁', () => {
     for (let i = 0; i < 20; i++) expect(isValidPass(randomPass())).toBe(true);
+  });
+});
+
+describe('表示専用の端末の配置', () => {
+  // 仕様: docs/spec/room-display.md#受入基準
+  const sides = (players: number, base: number) =>
+    Object.fromEntries(displaySeats(players, base).map(d => [d.side, d.seat]));
+
+  test('4 人: 基準の席が下、下家が右、対面が上、上家が左', () => {
+    expect(sides(4, 0)).toEqual({ bottom: 0, right: 1, top: 2, left: 3 });
+    expect(sides(4, 1)).toEqual({ bottom: 1, right: 2, top: 3, left: 0 });
+  });
+
+  test('3 人: 上の辺は使わない（下・右・左）', () => {
+    expect(sides(3, 0)).toEqual({ bottom: 0, right: 1, left: 2 });
+    expect(sides(3, 2)).toEqual({ bottom: 2, right: 0, left: 1 });
+  });
+
+  test('文字の向き: 下は 0 度、右は −90 度、上は 180 度、左は 90 度', () => {
+    const r = Object.fromEntries(
+      displaySeats(4, 0).map(d => [d.side, d.rotation])
+    );
+    expect(r).toEqual({ bottom: 0, right: -90, top: 180, left: 90 });
   });
 });

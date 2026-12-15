@@ -6,7 +6,9 @@ import {
   isSanma,
   isValidNotenPenalty,
   isValidStartPoints,
-  isValidUma
+  isValidUma,
+  isValidYakitoriPoints,
+  isValidYakitoriPt
 } from '../../lib/rule';
 import {
   SettingsGroup,
@@ -180,6 +182,31 @@ export const RuleEditor: FC<RuleEditorProps> = ({
           label={t('room.bust-ends')}
           checked={rule.bustEnds}
           onChange={bustEnds => set({ bustEnds })}
+        />
+        {/* 仕様: docs/spec/room-options.md#ルールの新しい項目 */}
+        <SettingsSwitchRow
+          label={t('settings.riichi-below-1000')}
+          checked={rule.riichiBelow1000}
+          onChange={riichiBelow1000 => set({ riichiBelow1000 })}
+        />
+        <SettingsSwitchRow
+          label={t('settings.warime')}
+          caption={t('settings.warime-caption')}
+          checked={rule.warime}
+          onChange={warime => set({ warime })}
+        />
+        <SettingsNumberRow
+          label={t('settings.yakitori-points')}
+          value={rule.yakitoriPoints}
+          valid={isValidYakitoriPoints}
+          onChange={yakitoriPoints => set({ yakitoriPoints })}
+        />
+        <SettingsNumberRow
+          label={t('settings.yakitori-pt')}
+          value={rule.yakitoriPt}
+          step={1}
+          valid={isValidYakitoriPt}
+          onChange={yakitoriPt => set({ yakitoriPt })}
         />
       </SettingsGroup>
       <SettingsGroup heading={t('settings.group-local')}>

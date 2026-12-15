@@ -193,7 +193,11 @@ describe('sanitizeState', () => {
       'returnPoints',
       'uma',
       'notenPenalty',
-      'bustEnds'
+      'bustEnds',
+      'riichiBelow1000',
+      'warime',
+      'yakitoriPoints',
+      'yakitoriPt'
     ];
     const legacy = (rule: Record<string, unknown>) =>
       Object.fromEntries(

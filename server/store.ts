@@ -34,6 +34,8 @@ import {
 const roomTtlMs = 48 * 60 * 60 * 1000;
 const recordVersion = 1;
 const processedLimit = 100;
+/** 覚えておく、表示専用の端末の鍵の数。超えたら古いものから忘れる。 */
+const displayTokenLimit = 16;
 
 export interface RoomRecord {
   version: number;
@@ -42,6 +44,8 @@ export interface RoomRecord {
   passHash: string;
   /** 席ごとの、端末の鍵の確認用の値。鍵そのものは保存しない。 */
   tokenHashes: (string | null)[];
+  /** 表示専用の端末の鍵の確認用の値（古いものから消す）。この項目がない記録は、空として扱う。 */
+  displayTokenHashes?: string[];
   state: RoomState;
   lastActive: number;
   /** 最近処理した操作の ID（重複して届いても 1 回だけ反映するため） */
@@ -124,6 +128,26 @@ export class RoomStore {
     if (typeof token !== 'string' || token.length === 0) return -1;
     const h = hashToken(token);
     return rec.tokenHashes.findIndex(x => x !== null && safeEqual(x, h));
+  }
+
+  /** 表示専用の端末の鍵か。 */
+  // 仕様: docs/spec/room-display.md#参加
+  isDisplayToken(rec: RoomRecord, token: unknown): boolean {
+    if (typeof token !== 'string' || token.length === 0) return false;
+    const h = hashToken(token);
+    return (rec.displayTokenHashes ?? []).some(x => safeEqual(x, h));
+  }
+
+  /** 表示専用の端末の鍵を発行する。合言葉の確認は済んでいること。席・点数・記録は変えない。 */
+  addDisplay(rec: RoomRecord): string {
+    const token = randomBytes(24).toString('base64url');
+    rec.displayTokenHashes = [
+      ...(rec.displayTokenHashes ?? []),
+      hashToken(token)
+    ].slice(-displayTokenLimit);
+    rec.lastActive = this.now();
+    this.persist(rec);
+    return token;
   }
 
   create(

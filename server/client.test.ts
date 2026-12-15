@@ -256,4 +256,33 @@ describe('RoomClient', () => {
     expect(c.getState().status).toBe('idle');
     expect(storage.getItem('room-session')).toBeNull();
   });
+
+  // 仕様: docs/spec/room-display.md#参加
+  test('表示専用で参加すると、席なし（−1）のセッションが保存され、再読み込みしても戻る', async () => {
+    const { c: host } = newClient();
+    const created = await host.create({
+      config: config(),
+      pass: '1234',
+      name: '東',
+      seat: 0
+    });
+    if (!created.ok) throw new Error('create failed');
+    const { c, storage } = newClient();
+    const r = await c.join({
+      code: created.value.code,
+      pass: '1234',
+      display: true
+    });
+    expect(r.ok).toBe(true);
+    expect(c.getState().session?.seat).toBe(-1);
+    expect(c.getState().room?.members[0]?.name).toBe('東');
+    // 操作は、サーバーに拒否される
+    const sent = await c.send({ type: 'riichi', seat: 0 });
+    expect(sent).toEqual({ ok: false, error: 'display-only' });
+    // 同じ保存データで開き直すと、表示専用として戻る
+    const { c: again } = newClient(storage);
+    again.resume();
+    const back = await waitFor(again, s => s.status === 'online');
+    expect(back.session?.seat).toBe(-1);
+  });
 });

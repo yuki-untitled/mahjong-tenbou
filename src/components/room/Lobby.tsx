@@ -71,6 +71,17 @@ const CreateForm: FC = () => {
   };
 
   const config = { ...defaultRoomConfig(rule), length, bustEnds };
+  // 「あり」になっている追加ルール。仕様: docs/spec/room-options.md#ルールの新しい項目
+  const options = [
+    ...(rule.riichiBelow1000 ? [t('settings.riichi-below-1000')] : []),
+    ...(rule.warime ? [t('settings.warime')] : []),
+    ...(rule.yakitoriPoints > 0
+      ? [`${t('settings.yakitori-points')} ${rule.yakitoriPoints}`]
+      : []),
+    ...(rule.yakitoriPt > 0
+      ? [`${t('settings.yakitori-pt')} ${rule.yakitoriPt}`]
+      : [])
+  ];
   const validConfig = validateRoomConfig(config) !== null;
   const trimmed = name.trim();
   const validName = trimmed.length >= 1 && [...trimmed].length <= nameMaxLength;
@@ -134,6 +145,14 @@ const CreateForm: FC = () => {
         <dt>{t('room.noten-penalty')}</dt>
         <dd className="text-right">{rule.notenPenalty}</dd>
       </dl>
+      {options.length > 0 && (
+        <div
+          data-room-options-summary
+          className="text-sm text-neutral-700 dark:text-neutral-300"
+        >
+          {options.join(' · ')}
+        </div>
+      )}
       <div className="flex min-h-11 items-center gap-3">
         <span className="flex-1">{t('room.bust-ends')}</span>
         <Switch
@@ -209,6 +228,8 @@ const JoinForm: FC = () => {
   const [preview, setPreview] = useState<Preview | null>(null);
   const [name, setName] = useState('');
   const [takeover, setTakeover] = useState<number | null>(null);
+  // 席に着かず、点数を表示するだけの端末として入る。仕様: docs/spec/room-display.md#参加
+  const [displayOnly, setDisplayOnly] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -254,6 +275,19 @@ const JoinForm: FC = () => {
   const trimmed = name.trim();
   const validName = trimmed.length >= 1 && [...trimmed].length <= nameMaxLength;
 
+  const joinAsDisplay = async () => {
+    setBusy(true);
+    setError(null);
+    const r = await client.join({ code, pass, display: true });
+    setBusy(false);
+    if (r.ok) {
+      rememberPass(code, pass);
+      clearInvite();
+    } else {
+      setError(t(`room.errors.${r.error}`));
+    }
+  };
+
   return (
     <div className="flex flex-col gap-3">
       <ConfigItem label={t('room.room-code')}>
@@ -278,13 +312,28 @@ const JoinForm: FC = () => {
           onChange={e => setPass(e.target.value.replace(/\D/g, ''))}
         />
       </ConfigItem>
+      {preview === null && (
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <div className="font-bold">{t('room.display-join')}</div>
+            <div className="text-sm opacity-70">
+              {t('room.display-join-caption')}
+            </div>
+          </div>
+          <Switch
+            checked={displayOnly}
+            label={t('room.display-join')}
+            onChange={setDisplayOnly}
+          />
+        </div>
+      )}
       <ErrorText error={error} />
       {preview === null ? (
         <Button
           disabled={busy || !isValidCode(code) || !isValidPass(pass)}
-          onClick={() => check()}
+          onClick={() => (displayOnly ? joinAsDisplay() : check())}
         >
-          {t('room.check-room')}
+          {displayOnly ? t('room.display-join-action') : t('room.check-room')}
         </Button>
       ) : (
         <>

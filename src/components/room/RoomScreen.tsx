@@ -3,6 +3,7 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useRoom } from '../../contexts/room';
+import { DisplayScreen } from './DisplayScreen';
 import { GameView } from './GameView';
 import { Lobby } from './Lobby';
 import { WaitingRoom } from './WaitingRoom';
@@ -18,5 +19,7 @@ export const RoomScreen: FC = () => {
       </div>
     );
   }
+  // 席に着かない端末は、表示専用の画面。仕様: docs/spec/room-display.md
+  if (state.session.seat < 0) return <DisplayScreen />;
   return state.room.game.phase === 'waiting' ? <WaitingRoom /> : <GameView />;
 };

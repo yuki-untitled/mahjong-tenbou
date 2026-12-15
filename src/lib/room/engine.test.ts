@@ -12,7 +12,8 @@ import {
   normalizeName,
   standings,
   totalRounds,
-  validateRoomConfig
+  validateRoomConfig,
+  winCounts
 } from './engine';
 import type { RoomEvent, RoomState } from './types';
 import { maxLogEntries } from './types';
@@ -746,5 +747,337 @@ describe('順位とポイント', () => {
     // オカ = (40000 − 35000) × 3 ÷ 1000 = 15
     expect(r.map(x => x.points)).toEqual([40, -5, -35]);
     expect(r.reduce((a, x) => a + x.points, 0)).toBe(0);
+  });
+});
+
+// 仕様: docs/spec/room-options.md
+const optionRule = (patch: Parameters<typeof createRule>[0] = {}) =>
+  createRule({ uma: [20, 10, -10, -20], ...patch });
+const warimeRoom = (patch: Parameters<typeof createRule>[0] = {}) =>
+  startedRoom(optionRule({ warime: true, ...patch }));
+const ended = (state: RoomState): RoomState =>
+  withGame(state, { phase: 'ended', endReason: 'manual' });
+
+describe('設定（一番街の項目）', () => {
+  // 仕様: docs/spec/room-options.md#受入基準
+  test('ルールの値が、そのままルームの設定になる', () => {
+    const c = defaultRoomConfig(
+      optionRule({
+        riichiBelow1000: true,
+        warime: true,
+        yakitoriPoints: 5000,
+        yakitoriPt: 10
+      })
+    );
+    expect(c).toMatchObject({
+      riichiBelow1000: true,
+      warime: true,
+      yakitoriPoints: 5000,
+      yakitoriPt: 10
+    });
+  });
+
+  test('標準では、4 項目ともなし', () => {
+    expect(defaultRoomConfig(createRule())).toMatchObject({
+      riichiBelow1000: false,
+      warime: false,
+      yakitoriPoints: 0,
+      yakitoriPt: 0
+    });
+  });
+
+  test('この版より前の設定（4 項目がない）は、なしとして受け付ける', () => {
+    const { riichiBelow1000, warime, yakitoriPoints, yakitoriPt, ...old } =
+      defaultRoomConfig(createRule());
+    void [riichiBelow1000, warime, yakitoriPoints, yakitoriPt];
+    expect(validateRoomConfig(old)).toMatchObject({
+      riichiBelow1000: false,
+      warime: false,
+      yakitoriPoints: 0,
+      yakitoriPt: 0
+    });
+  });
+
+  test('不正な値は拒否する', () => {
+    const base = defaultRoomConfig(createRule());
+    for (const patch of [
+      { riichiBelow1000: 'yes' },
+      { warime: 1 },
+      { yakitoriPoints: 50 },
+      { yakitoriPoints: 10100 },
+      { yakitoriPoints: -100 },
+      { yakitoriPt: 1.5 },
+      { yakitoriPt: 101 },
+      { yakitoriPt: -1 }
+    ])
+      expect(validateRoomConfig({ ...base, ...patch })).toBeNull();
+  });
+});
+
+describe('箱下リーチ', () => {
+  // 仕様: docs/spec/room-options.md#箱下リーチ
+  test('あり: 500 点でも立直でき、−500 になり、供託が 1 増える', () => {
+    const s = withGame(startedRoom(optionRule({ riichiBelow1000: true })), {
+      scores: [25000, 500, 25000, 25000]
+    });
+    const r = run(s, { type: 'riichi', seat: 1 });
+    expect(r.game.scores[1]).toBe(-500);
+    expect(r.game.deposit).toBe(1);
+  });
+
+  test('あり: 持ち点が負でも立直できる（−3000 → −4000）', () => {
+    const s = withGame(startedRoom(optionRule({ riichiBelow1000: true })), {
+      scores: [25000, -3000, 25000, 25000]
+    });
+    expect(run(s, { type: 'riichi', seat: 1 }).game.scores[1]).toBe(-4000);
+  });
+
+  test('あり: 立直済みの席は、同じ局でもう一度できない', () => {
+    const s = run(startedRoom(optionRule({ riichiBelow1000: true })), {
+      type: 'riichi',
+      seat: 1
+    });
+    expect(apply(s, { type: 'riichi', seat: 1 })).toEqual({
+      ok: false,
+      error: 'already-riichi'
+    });
+  });
+
+  test('なし: 900 点では立直できない', () => {
+    const s = withGame(startedRoom(), { scores: [25000, 900, 25000, 25000] });
+    expect(apply(s, { type: 'riichi', seat: 1 })).toEqual({
+      ok: false,
+      error: 'insufficient-points'
+    });
+  });
+});
+
+describe('割れ目', () => {
+  // 仕様: docs/spec/room-options.md#割れ目
+  test('割れ目の席を選べる。記録に残り、1 つ戻すと元に戻る', () => {
+    const s = run(warimeRoom(), { type: 'warime', seat: 2 });
+    expect(s.game.warime).toBe(2);
+    expect(s.log[0]?.detail).toEqual({ kind: 'warime', seat: 2 });
+    expect(run(s, { type: 'undo' }).game.warime).toBeNull();
+  });
+
+  test('なしのルームでは、割れ目の席を選べない', () => {
+    expect(apply(startedRoom(), { type: 'warime', seat: 1 })).toEqual({
+      ok: false,
+      error: 'warime-off'
+    });
+  });
+
+  test('存在しない席は拒否する', () => {
+    const s = warimeRoom();
+    expect(apply(s, { type: 'warime', seat: 4 }).ok).toBe(false);
+    expect(apply(s, { type: 'warime', seat: -1 }).ok).toBe(false);
+    expect(apply(s, { type: 'warime', seat: 1.5 }).ok).toBe(false);
+  });
+
+  test('割れ目の子が満貫ツモ → 和了者 +16000、親 −8000、他の子 各 −4000', () => {
+    const s = run(warimeRoom(), { type: 'warime', seat: 1 }, tsumo(1, 2000));
+    expect(s.game.scores).toEqual([17000, 41000, 21000, 21000]);
+  });
+
+  test('割れ目の親が 4000 オール → +24000、子 各 −8000', () => {
+    const s = run(warimeRoom(), { type: 'warime', seat: 0 }, tsumo(0, 2000));
+    expect(s.game.scores).toEqual([49000, 17000, 17000, 17000]);
+  });
+
+  test('割れ目の子が支払う側 → 和了者 +10000、親 −4000、割れ目の子 −4000、他の子 −2000', () => {
+    const s = run(warimeRoom(), { type: 'warime', seat: 2 }, tsumo(1, 2000));
+    expect(s.game.scores).toEqual([21000, 35000, 21000, 23000]);
+  });
+
+  test('ロン 8000: 割れ目が和了者でも放銃者でも ±16000', () => {
+    const asWinner = run(
+      warimeRoom(),
+      { type: 'warime', seat: 1 },
+      ron(1, 2, 2000)
+    );
+    expect(asWinner.game.scores).toEqual([25000, 41000, 9000, 25000]);
+    const asDiscarder = run(
+      warimeRoom(),
+      { type: 'warime', seat: 2 },
+      ron(1, 2, 2000)
+    );
+    expect(asDiscarder.game.scores).toEqual([25000, 41000, 9000, 25000]);
+  });
+
+  test('割れ目の席が関係しないロンは、そのまま ±8000', () => {
+    const s = run(warimeRoom(), { type: 'warime', seat: 3 }, ron(1, 2, 2000));
+    expect(s.game.scores).toEqual([25000, 33000, 17000, 25000]);
+  });
+
+  test('2 本場・供託 2: 本場分も 2 倍、供託は 2 倍にしない（+19200）', () => {
+    const s = withGame(warimeRoom(), { honba: 2, deposit: 2 });
+    const r = run(s, { type: 'warime', seat: 1 }, tsumo(1, 2000));
+    expect(r.game.scores).toEqual([16600, 44200, 20600, 20600]);
+  });
+
+  test('3 人（ツモ損）: 子が割れ目でツモ → +12000、親 −8000、子 −4000', () => {
+    const s = startedRoom(
+      createRule({ players: 3, tsumoSettlement: 'tsumo-loss', warime: true })
+    );
+    const r = run(s, { type: 'warime', seat: 1 }, tsumo(1, 2000));
+    expect(r.game.scores).toEqual([27000, 47000, 31000]);
+  });
+
+  test('局が終わると、割れ目の席は未設定に戻る（和了・流局とも）', () => {
+    const won = run(warimeRoom(), { type: 'warime', seat: 1 }, tsumo(1, 2000));
+    expect(won.game.warime).toBeNull();
+    const drawn = run(
+      warimeRoom(),
+      { type: 'warime', seat: 1 },
+      {
+        type: 'ryukyoku',
+        kind: 'exhaustive',
+        tenpai: [0]
+      }
+    );
+    expect(drawn.game.warime).toBeNull();
+  });
+
+  test('流局のノーテン罰符は、割れ目でも 2 倍にしない', () => {
+    const base = run(warimeRoom(), {
+      type: 'ryukyoku',
+      kind: 'exhaustive',
+      tenpai: [0]
+    });
+    const withWarime = run(
+      warimeRoom(),
+      { type: 'warime', seat: 1 },
+      {
+        type: 'ryukyoku',
+        kind: 'exhaustive',
+        tenpai: [0]
+      }
+    );
+    expect(withWarime.game.scores).toEqual(base.game.scores);
+  });
+
+  test('割れ目を選んだ局を 1 つ戻すと、割れ目の席が戻り、点数は元に戻る', () => {
+    const picked = run(warimeRoom(), { type: 'warime', seat: 1 });
+    const won = run(picked, tsumo(1, 2000));
+    const undone = run(won, { type: 'undo' });
+    expect(undone.game.warime).toBe(1);
+    expect(undone.game.scores).toEqual(picked.game.scores);
+  });
+
+  test('割れ目で 2 倍になった和了の記録には、2 倍の印が付く', () => {
+    const doubled = run(
+      warimeRoom(),
+      { type: 'warime', seat: 1 },
+      tsumo(1, 2000)
+    );
+    const plain = run(warimeRoom(), tsumo(1, 2000));
+    const horaOf = (state: RoomState) =>
+      state.log.find(e => e.detail.kind === 'hora')?.detail;
+    expect(horaOf(doubled)).toMatchObject({ kind: 'hora', doubled: true });
+    expect(horaOf(plain)).not.toHaveProperty('doubled', true);
+  });
+});
+
+describe('焼き鳥', () => {
+  // 仕様: docs/spec/room-options.md#焼き鳥
+  // 1 番と 2 番が和了、0 番と 3 番が焼き鳥。持ち点は [25000, 33000, 33000, 9000]。
+  const twoWinners = (patch: Parameters<typeof createRule>[0]) =>
+    ended(
+      run(startedRoom(optionRule(patch)), ron(1, 3, 2000), ron(2, 3, 2000))
+    );
+
+  test('和了の回数を、席ごとに数える（取り消した和了は数えない）', () => {
+    const s = twoWinners({});
+    expect(winCounts(s)).toEqual([0, 1, 1, 0]);
+    const before = run(startedRoom(), ron(1, 3, 2000));
+    expect(winCounts(run(before, tsumo(1, 2000)))).toEqual([0, 2, 0, 0]);
+    expect(winCounts(run(before, tsumo(1, 2000), { type: 'undo' }))).toEqual([
+      0, 1, 0, 0
+    ]);
+  });
+
+  test('ダブロンは、和了者の全員が 1 回ずつ数える', () => {
+    const s = run(startedRoom(), {
+      type: 'hora',
+      by: 'ron',
+      discarder: 3,
+      winners: [
+        { seat: 1, base: 2000 },
+        { seat: 2, base: 2000 }
+      ]
+    });
+    expect(winCounts(s)).toEqual([0, 1, 1, 0]);
+  });
+
+  test('点棒 5000: 焼き鳥の 2 人が −10000、和了した 2 人が +10000', () => {
+    const r = standings(twoWinners({ yakitoriPoints: 5000 }));
+    expect(r.map(x => x.yakitoriScore)).toEqual([-10000, 10000, 10000, -10000]);
+    expect(r.map(x => x.score)).toEqual([15000, 43000, 43000, -1000]);
+    // 1 位 43000 → 13 + 20 + オカ 20 = 53、2 位 13 + 10 = 23
+    expect(r.map(x => x.points)).toEqual([-25, 53, 23, -51]);
+    expect(r.reduce((a, x) => a + x.points, 0)).toBeCloseTo(0, 5);
+  });
+
+  test('ポイント 10: 焼き鳥の 2 人が −20.0、和了した 2 人が +20.0（順位は変わらない）', () => {
+    const r = standings(twoWinners({ yakitoriPt: 10 }));
+    expect(r.map(x => x.yakitoriPt)).toEqual([-20, 20, 20, -20]);
+    expect(r.map(x => x.rank)).toEqual([3, 1, 2, 4]);
+    expect(r.map(x => x.points)).toEqual([-35, 63, 33, -61]);
+    expect(r.reduce((a, x) => a + x.points, 0)).toBeCloseTo(0, 5);
+  });
+
+  test('点棒とポイントは、両方なしでない限り別々に働く（両方あり）', () => {
+    const r = standings(twoWinners({ yakitoriPoints: 5000, yakitoriPt: 10 }));
+    expect(r.map(x => x.points)).toEqual([-45, 73, 43, -71]);
+  });
+
+  test('1 人だけ和了 → 和了者 +15000、焼き鳥の 3 人は各 −5000', () => {
+    const s = ended(
+      run(startedRoom(optionRule({ yakitoriPoints: 5000 })), ron(1, 3, 2000))
+    );
+    expect(standings(s).map(x => x.yakitoriScore)).toEqual([
+      -5000, 15000, -5000, -5000
+    ]);
+  });
+
+  test('全員が和了した、または全員が焼き鳥なら、増減はない', () => {
+    const none = standings(
+      ended(startedRoom(optionRule({ yakitoriPoints: 5000, yakitoriPt: 10 })))
+    );
+    expect(none.map(x => x.yakitoriScore)).toEqual([0, 0, 0, 0]);
+    expect(none.map(x => x.yakitoriPt)).toEqual([0, 0, 0, 0]);
+    const all = standings(
+      ended(
+        run(
+          startedRoom(optionRule({ yakitoriPoints: 5000 })),
+          tsumo(0, 2000),
+          tsumo(0, 2000),
+          tsumo(1, 2000),
+          tsumo(2, 2000),
+          tsumo(3, 2000)
+        )
+      )
+    );
+    expect(all.map(x => x.wins).every(w => w >= 1)).toBe(true);
+    expect(all.map(x => x.yakitoriScore)).toEqual([0, 0, 0, 0]);
+  });
+
+  test('項目がなし（0）のルームでは、焼き鳥の増減はない', () => {
+    const r = standings(twoWinners({}));
+    expect(r.map(x => x.yakitoriScore)).toEqual([0, 0, 0, 0]);
+    expect(r.map(x => x.yakitoriPt)).toEqual([0, 0, 0, 0]);
+  });
+
+  test('3 人のルーム: 1 人和了、2 人焼き鳥、点棒 5000 → 焼き鳥の各 −10000 + 5000、和了者 +10000', () => {
+    const s = ended(
+      run(
+        startedRoom(createRule({ players: 3, yakitoriPoints: 5000 })),
+        ron(1, 2, 2000)
+      )
+    );
+    expect(standings(s).map(x => x.yakitoriScore)).toEqual([
+      -5000, 10000, -5000
+    ]);
   });
 });
