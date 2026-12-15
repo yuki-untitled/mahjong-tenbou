@@ -206,17 +206,20 @@ const SectionNav: FC<{ sections: YakuListSection[] }> = ({ sections }) => {
       aria-label={t('header.yaku-list')}
       className="pointer-events-none fixed right-[max(var(--toolbar-gap),env(safe-area-inset-right))] bottom-[calc(var(--toolbar-gap)+var(--toolbar-height)+0.5rem)] left-[max(var(--toolbar-gap),env(safe-area-inset-left))] z-20 mx-auto max-w-md sm:right-0 sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:left-0 sm:max-w-none"
     >
-      <div className="pointer-events-auto flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:container sm:mx-auto sm:px-2 [&::-webkit-scrollbar]:hidden">
-        {sections.map(section => (
-          <button
-            key={section}
-            type="button"
-            className="h-8 shrink-0 rounded-full bg-white/80 px-3 text-sm font-semibold shadow backdrop-blur transition hover:bg-white active:bg-neutral-200 dark:bg-neutral-800/80 dark:hover:bg-neutral-700 dark:active:bg-neutral-600"
-            onClick={() => scrollToSection(section)}
-          >
-            <SectionTitle section={section} />
-          </button>
-        ))}
+      {/* 板の背景。ボタンは、板の中で左右の中央に寄せる。収まらないときだけ、左端から並べて横にスクロールする。 */}
+      <div className="pointer-events-auto mx-auto w-full rounded-full border border-white/60 bg-white/70 p-1.5 shadow-[0_8px_32px_rgba(2,11,24,0.22)] backdrop-blur-xl sm:w-fit sm:max-w-[calc(100%-2rem)] dark:border-white/15 dark:bg-neutral-900/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+        <div className="mx-auto flex w-fit max-w-full gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {sections.map(section => (
+            <button
+              key={section}
+              type="button"
+              className="h-8 shrink-0 rounded-full bg-neutral-200 px-3 text-sm font-semibold transition hover:bg-neutral-300 active:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600 dark:active:bg-neutral-500"
+              onClick={() => scrollToSection(section)}
+            >
+              <SectionTitle section={section} />
+            </button>
+          ))}
+        </div>
       </div>
     </nav>
   );
@@ -229,7 +232,7 @@ export const YakuReference: FC = () => {
   const { t } = useTranslation();
   const list = yakuListFor(rule);
   return (
-    <div className="pb-14">
+    <div className="pb-20">
       <SectionNav
         sections={list.filter(s => s.entries.length > 0).map(s => s.section)}
       />

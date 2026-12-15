@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import { type FC, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   MdCalculate,
@@ -34,8 +34,25 @@ export const Toolbar: FC = () => {
   const { t } = useTranslation();
   const [{ currentScreen }, dispatch] = useStore();
   const updateAvailable = useUpdateAvailable();
+  const ref = useRef<HTMLElement>(null);
+  // 名前が 2 行に折り返すと、高さが変わる。ツールバーの上に置くものが重ならないよう、実際の高さを共有する。
+  // 仕様: docs/spec/toolbar.md#ほかの要素との関係
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el === null) return;
+    const root = document.documentElement;
+    const update = () => {
+      const h = el.getBoundingClientRect().height;
+      if (h > 0) root.style.setProperty('--toolbar-height', `${h}px`);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   return (
     <nav
+      ref={ref}
       aria-label={t('header.navigation')}
       className="fixed right-[max(var(--toolbar-gap),env(safe-area-inset-right))] bottom-[var(--toolbar-gap)] left-[max(var(--toolbar-gap),env(safe-area-inset-left))] z-30 mx-auto max-w-md sm:hidden"
     >
