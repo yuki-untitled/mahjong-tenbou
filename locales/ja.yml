@@ -78,6 +78,8 @@ translation:
     tsumo: ツモ
     ron: ロン
     no-yaku: 役無し
+    yaku-hints: 狙える役
+    yaku-hints-none: 近い役はありません
     points: 点
     mangan: 満貫
     haneman: 跳満

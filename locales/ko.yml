@@ -78,6 +78,8 @@ translation:
     tsumo: 쯔모
     ron: 론
     no-yaku: 역 없음
+    yaku-hints: 노릴 수 있는 역
+    yaku-hints-none: 가까운 역이 없습니다
     points: 점수
     mangan: 만관
     haneman: 하네만
