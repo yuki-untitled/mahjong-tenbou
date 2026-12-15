@@ -196,7 +196,7 @@ const scrollToSection = (section: YakuListSection) => {
     ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 };
 
-/** 画面の上端に固定する、見出しへ移動するボタンの行。 */
+/** 画面の下端（幅 640px 未満では、ツールバーの真上）に固定する、見出しへ移動するボタンの行。 */
 // 仕様: docs/spec/yaku-list.md#飜数ボタン見出しへの移動
 const SectionNav: FC<{ sections: YakuListSection[] }> = ({ sections }) => {
   const { t } = useTranslation();
@@ -204,14 +204,14 @@ const SectionNav: FC<{ sections: YakuListSection[] }> = ({ sections }) => {
     <nav
       data-yaku-nav
       aria-label={t('header.yaku-list')}
-      className="sticky top-0 z-20 bg-white/80 shadow backdrop-blur transition sm:top-12 dark:bg-neutral-800/80"
+      className="pointer-events-none fixed right-[max(var(--toolbar-gap),env(safe-area-inset-right))] bottom-[calc(var(--toolbar-gap)+var(--toolbar-height)+0.5rem)] left-[max(var(--toolbar-gap),env(safe-area-inset-left))] z-20 mx-auto max-w-md sm:right-0 sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:left-0 sm:max-w-none"
     >
-      <div className="flex gap-2 overflow-x-auto px-2 py-1.5 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] [scrollbar-width:none] sm:container sm:mx-auto [&::-webkit-scrollbar]:hidden">
+      <div className="pointer-events-auto flex gap-2 overflow-x-auto py-1 [scrollbar-width:none] sm:container sm:mx-auto sm:px-2 [&::-webkit-scrollbar]:hidden">
         {sections.map(section => (
           <button
             key={section}
             type="button"
-            className="h-8 shrink-0 rounded-full bg-neutral-200 px-4 text-sm font-semibold transition hover:bg-neutral-300 active:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600 dark:active:bg-neutral-500"
+            className="h-8 shrink-0 rounded-full bg-white/80 px-3 text-sm font-semibold shadow backdrop-blur transition hover:bg-white active:bg-neutral-200 dark:bg-neutral-800/80 dark:hover:bg-neutral-700 dark:active:bg-neutral-600"
             onClick={() => scrollToSection(section)}
           >
             <SectionTitle section={section} />
@@ -229,7 +229,7 @@ export const YakuReference: FC = () => {
   const { t } = useTranslation();
   const list = yakuListFor(rule);
   return (
-    <div>
+    <div className="pb-14">
       <SectionNav
         sections={list.filter(s => s.entries.length > 0).map(s => s.section)}
       />
@@ -242,7 +242,7 @@ export const YakuReference: FC = () => {
           <div key={section} className="flex flex-col gap-2">
             <h2
               id={sectionId(section)}
-              className="scroll-mt-14 border-b border-neutral-300 pb-1 text-lg font-bold sm:scroll-mt-[6.5rem] dark:border-neutral-600"
+              className="scroll-mt-4 border-b border-neutral-300 pb-1 text-lg font-bold sm:scroll-mt-16 dark:border-neutral-600"
             >
               <SectionTitle section={section} />
             </h2>

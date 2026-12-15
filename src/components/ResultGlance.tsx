@@ -23,7 +23,7 @@ export const ResultGlance: FC<ResultGlanceProps> = ({
     return null;
 
   return (
-    <div className="fixed bottom-[calc(max(0.5rem,env(safe-area-inset-bottom))+4.25rem)] z-20 flex w-full flex-col gap-1 bg-white/80 p-2 shadow sm:bottom-0 sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur dark:bg-neutral-800/80 lg:hidden">
+    <div className="fixed bottom-[calc(var(--toolbar-gap)+var(--toolbar-height)+0.25rem)] z-20 flex w-full flex-col gap-1 bg-white/80 p-2 shadow sm:bottom-0 sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur dark:bg-neutral-800/80 lg:hidden">
       {result.type === 'just-hora' && <div>{t('result.hora')}</div>}
       {result.type === 'tempai' &&
         result.tileAvailabilities.every(a => a.count === 0) && (

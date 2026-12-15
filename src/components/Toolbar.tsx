@@ -37,7 +37,7 @@ export const Toolbar: FC = () => {
   return (
     <nav
       aria-label={t('header.navigation')}
-      className="fixed inset-x-3 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-30 mx-auto max-w-sm sm:hidden"
+      className="fixed right-[max(var(--toolbar-gap),env(safe-area-inset-right))] bottom-[var(--toolbar-gap)] left-[max(var(--toolbar-gap),env(safe-area-inset-left))] z-30 mx-auto max-w-md sm:hidden"
     >
       <div className="relative flex gap-1 overflow-hidden rounded-full border border-white/60 bg-white/90 p-1.5 shadow-[0_8px_32px_rgba(2,11,24,0.28),inset_0_1px_0_rgba(255,255,255,0.7)] supports-[backdrop-filter]:bg-white/30 supports-[backdrop-filter]:backdrop-blur-2xl supports-[backdrop-filter]:backdrop-saturate-200 dark:border-white/15 dark:bg-neutral-900/90 dark:shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.18)] dark:supports-[backdrop-filter]:bg-neutral-900/35">
         {/* 光が当たったような、上側のつや */}

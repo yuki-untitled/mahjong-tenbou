@@ -10,7 +10,7 @@ import { RoomScreen } from './room/RoomScreen';
 const AppContent: FC = () => {
   const [{ currentScreen }] = useStore();
   return (
-    <div className="relative flex-1 pb-[calc(max(0.5rem,env(safe-area-inset-bottom))+4.75rem)] sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-neutral-100 text-neutral-900 transition dark:bg-neutral-900 dark:text-neutral-100">
+    <div className="relative flex-1 pb-[calc(var(--toolbar-gap)+var(--toolbar-height)+0.5rem)] sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] bg-neutral-100 text-neutral-900 transition dark:bg-neutral-900 dark:text-neutral-100">
       {currentScreen === 'main' && <Calculator />}
       {currentScreen === 'scoring-table' && <ScoringTable />}
       {currentScreen === 'yaku-list' && <YakuReference />}

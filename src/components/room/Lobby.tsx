@@ -209,6 +209,12 @@ const CreateForm: FC = () => {
           >
             <MdRefresh size="1.25rem" />
           </Button>
+          {/* 合言葉の隣に置いて、スクロールなしで作れるようにする。仕様: docs/spec/game-room.md#ルームの作成 */}
+          <div className="flex-1 [&>button]:w-full [&>button]:justify-center">
+            <Button disabled={!canCreate} onClick={create}>
+              {t('room.create-room')}
+            </Button>
+          </div>
         </div>
       </ConfigItem>
       {!validConfig && (
@@ -217,9 +223,6 @@ const CreateForm: FC = () => {
         </div>
       )}
       <ErrorText error={error} />
-      <Button disabled={!canCreate} onClick={create}>
-        {t('room.create-room')}
-      </Button>
     </div>
   );
 };

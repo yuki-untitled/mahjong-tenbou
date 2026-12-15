@@ -3,6 +3,13 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* スマホ向けのツールバーの、左・右・下の余白と高さ。
+   仕様: docs/spec/toolbar.md#見た目リキッドグラス */
+:root {
+  --toolbar-gap: 0.875rem;
+  --toolbar-height: 4rem;
+}
+
 /* 昼の深海・夜の深海の配色。白・黒・青灰（neutral）・発光（blue）を置き換える。
    仕様: docs/spec/theme.md#配色 */
 @theme {
