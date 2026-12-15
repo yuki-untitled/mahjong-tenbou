@@ -6,10 +6,11 @@ import { useRoom } from '../../contexts/room';
 import { standings } from '../../lib/room/engine';
 import type { RoomState } from '../../lib/room/types';
 import {
-  diffFrom,
+  type ScoreView,
   formatDiff,
   formatPoints,
-  roundOf
+  roundOf,
+  scoreViewValue
 } from '../../lib/room/view';
 import { Button } from '../ui/Button';
 import {
@@ -22,60 +23,65 @@ import {
 import { InviteShare } from './InviteShare';
 import { Confirm } from './Modal';
 import { SeatBadges } from './SeatBadges';
-import { useRoomSend, useSeatName } from './hooks';
+import { useRoomSend, useScoreView, useSeatName } from './hooks';
 
 const PlayerCard: FC<{
   room: RoomState;
   seat: number;
   me: number;
-  revealed: boolean;
-  onToggle: () => void;
-}> = ({ room, seat, me, revealed, onToggle }) => {
+  view: ScoreView;
+}> = ({ room, seat, me, view }) => {
   const { t } = useTranslation();
   const name = useSeatName(room.members);
-  const { game } = room;
   const isMe = seat === me;
-  const score = game.scores[seat] ?? 0;
-  const diff = diffFrom(game.scores, me, seat);
+  const { value, signed } = scoreViewValue(
+    view,
+    room.game.scores,
+    room.config.startPoints,
+    me,
+    seat
+  );
   const badges = <SeatBadges room={room} seat={seat} />;
+  const color =
+    signed && value > 0
+      ? 'text-blue-600 dark:text-blue-400'
+      : signed && value < 0
+        ? 'text-red-600 dark:text-red-400'
+        : '';
+  const text = signed ? formatDiff(value) : String(value);
+  // 数字の種類の名前を小さく添える。「自分との差」の自分の欄は、実際の点数。
+  const caption = t(`room.score-view-${signed ? view : 'actual'}`);
   if (isMe) {
     return (
-      <div className="flex flex-col items-center gap-1 rounded-md border-2 border-blue-600 bg-white p-4 shadow dark:bg-black">
+      <div
+        data-score-card="me"
+        className="flex flex-col items-center gap-1 rounded-md border-2 border-blue-600 bg-white p-4 shadow dark:bg-black"
+      >
         <div className="flex items-center gap-2">
           <div className="font-bold">{name(seat)}</div>
           {badges}
         </div>
-        <div className="font-mono text-6xl font-bold tabular-nums">{score}</div>
+        <div className={`font-mono text-6xl font-bold tabular-nums ${color}`}>
+          {text}
+        </div>
+        <div className="text-xs opacity-60">{caption}</div>
       </div>
     );
   }
   return (
-    <button
-      type="button"
-      onClick={onToggle}
-      className="flex flex-col items-center gap-1 rounded-md border border-neutral-300 bg-white p-3 shadow transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-black dark:hover:bg-neutral-800"
+    <div
+      data-score-card="other"
+      className="flex flex-col items-center gap-1 rounded-md border border-neutral-300 bg-white p-3 shadow dark:border-neutral-700 dark:bg-black"
     >
       <div className="flex flex-wrap items-center justify-center gap-2">
         <div className="font-bold">{name(seat)}</div>
         {badges}
       </div>
-      <div
-        className={`font-mono text-3xl font-bold tabular-nums ${
-          revealed
-            ? ''
-            : diff > 0
-              ? 'text-blue-600 dark:text-blue-400'
-              : diff < 0
-                ? 'text-red-600 dark:text-red-400'
-                : ''
-        }`}
-      >
-        {revealed ? score : formatDiff(diff)}
+      <div className={`font-mono text-3xl font-bold tabular-nums ${color}`}>
+        {text}
       </div>
-      <div className="text-xs opacity-60">
-        {revealed ? t('room.score') : t('room.difference')}
-      </div>
-    </button>
+      <div className="text-xs opacity-60">{caption}</div>
+    </div>
   );
 };
 
@@ -161,7 +167,7 @@ export const GameView: FC = () => {
   const { t } = useTranslation();
   const { client, state, draft, setDraft } = useRoom();
   const { room, session, status } = state;
-  const [revealed, setRevealed] = useState<number[]>([]);
+  const [view, nextView] = useScoreView();
   const [dialog, setDialog] = useState<DialogName | null>(
     draft !== null ? 'hora' : null
   );
@@ -214,27 +220,18 @@ export const GameView: FC = () => {
         className={`grid gap-2 ${others.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
       >
         {others.map(seat => (
-          <PlayerCard
-            key={seat}
-            room={room}
-            seat={seat}
-            me={me}
-            revealed={revealed.includes(seat)}
-            onToggle={() =>
-              setRevealed(r =>
-                r.includes(seat) ? r.filter(x => x !== seat) : [...r, seat]
-              )
-            }
-          />
+          <PlayerCard key={seat} room={room} seat={seat} me={me} view={view} />
         ))}
       </div>
-      <PlayerCard
-        room={room}
-        seat={me}
-        me={me}
-        revealed={false}
-        onToggle={() => void 0}
-      />
+      <PlayerCard room={room} seat={me} me={me} view={view} />
+      <button
+        type="button"
+        data-score-view-button
+        className="min-h-11 rounded-md border border-neutral-300 bg-white px-3 py-2 shadow transition hover:bg-neutral-200 dark:border-neutral-700 dark:bg-black dark:hover:bg-neutral-800"
+        onClick={nextView}
+      >
+        {t('room.score-view')}: {t(`room.score-view-${view}`)}
+      </button>
       {ended && <Standings room={room} me={me} />}
       {error !== null && (
         <div className="text-red-600 dark:text-red-400">{error}</div>

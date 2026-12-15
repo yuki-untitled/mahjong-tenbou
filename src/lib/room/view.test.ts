@@ -6,12 +6,15 @@ import {
   formatDiff,
   formatPoints,
   inviteLink,
+  isScoreView,
   isValidCode,
   isValidPass,
+  nextScoreView,
   normalizeCode,
   parseInviteHash,
   randomPass,
   roundOf,
+  scoreViewValue,
   seatWindOf
 } from './view';
 
@@ -120,5 +123,52 @@ describe('表示専用の端末の配置', () => {
       displaySeats(4, 0).map(d => [d.side, d.rotation])
     );
     expect(r).toEqual({ bottom: 0, right: -90, top: 180, left: 90 });
+  });
+});
+
+describe('点数の見せ方', () => {
+  // 仕様: docs/spec/room-score-view.md#受入基準
+  // 自分(0) 28000、A(1) 33000、B(2) 25000、C(3) 14000。開始点 25000。
+  const scores = [28000, 33000, 25000, 14000];
+  const values = (view: Parameters<typeof scoreViewValue>[0]) =>
+    scores.map((_, seat) => scoreViewValue(view, scores, 25000, 0, seat).value);
+
+  test('実際の点数', () => {
+    expect(values('actual')).toEqual([28000, 33000, 25000, 14000]);
+    expect(scoreViewValue('actual', scores, 25000, 0, 1).signed).toBe(false);
+  });
+
+  test('開始点からの増減', () => {
+    expect(values('from-start')).toEqual([3000, 8000, 0, -11000]);
+  });
+
+  test('自分との差（自分の欄は実際の点数）', () => {
+    expect(values('from-me')).toEqual([28000, 5000, -3000, -14000]);
+    expect(scoreViewValue('from-me', scores, 25000, 0, 0).signed).toBe(false);
+    expect(scoreViewValue('from-me', scores, 25000, 0, 1).signed).toBe(true);
+  });
+
+  test('トップとの差。トップが複数なら、全員 0', () => {
+    expect(values('from-top')).toEqual([-5000, 0, -8000, -19000]);
+    const tie = [28000, 33000, 33000, 14000];
+    expect(
+      tie.map((_, s) => scoreViewValue('from-top', tie, 25000, 0, s).value)
+    ).toEqual([-5000, 0, 0, -19000]);
+  });
+
+  test('3 人でも同じ計算（開始点 35000）', () => {
+    const s3 = [40000, 35000, 30000];
+    expect(
+      s3.map((_, s) => scoreViewValue('from-start', s3, 35000, 1, s).value)
+    ).toEqual([5000, 0, -5000]);
+  });
+
+  test('切り替えの順番', () => {
+    expect(nextScoreView('actual')).toBe('from-start');
+    expect(nextScoreView('from-start')).toBe('from-me');
+    expect(nextScoreView('from-me')).toBe('from-top');
+    expect(nextScoreView('from-top')).toBe('actual');
+    expect(isScoreView('from-me')).toBe(true);
+    expect(isScoreView('x')).toBe(false);
   });
 });

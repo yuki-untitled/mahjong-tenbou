@@ -102,3 +102,50 @@ export const displaySeats = (
         ];
   return sides.map((s, i) => ({ ...s, seat: (base + i) % players }));
 };
+
+/** 対局画面の、全員の欄に出す数字の種類。 */
+export type ScoreView = 'actual' | 'from-start' | 'from-me' | 'from-top';
+
+/** 切り替えの順番。 */
+export const scoreViews: readonly ScoreView[] = [
+  'actual',
+  'from-start',
+  'from-me',
+  'from-top'
+];
+
+/** 標準の種類（今までの表示と同じ）。 */
+export const defaultScoreView: ScoreView = 'from-me';
+
+export const isScoreView = (v: unknown): v is ScoreView =>
+  scoreViews.includes(v as ScoreView);
+
+export const nextScoreView = (view: ScoreView): ScoreView =>
+  scoreViews[(scoreViews.indexOf(view) + 1) % scoreViews.length] as ScoreView;
+
+/**
+ * 欄に出す数字。signed は、増減・差（符号つき・色つき）か、実際の点数か。
+ * 「自分との差」の自分の欄は、差が常に 0 なので、実際の点数にする。
+ */
+// 仕様: docs/spec/room-score-view.md#見せ方の種類
+export const scoreViewValue = (
+  view: ScoreView,
+  scores: number[],
+  startPoints: number,
+  me: number,
+  seat: number
+): { value: number; signed: boolean } => {
+  const score = scores[seat] ?? 0;
+  switch (view) {
+    case 'actual':
+      return { value: score, signed: false };
+    case 'from-start':
+      return { value: score - startPoints, signed: true };
+    case 'from-me':
+      return seat === me
+        ? { value: score, signed: false }
+        : { value: diffFrom(scores, me, seat), signed: true };
+    case 'from-top':
+      return { value: score - Math.max(...scores), signed: true };
+  }
+};

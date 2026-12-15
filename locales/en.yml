@@ -436,6 +436,11 @@ translation:
     display-fullscreen: Full screen
     display-exit-fullscreen: Exit full screen
     display-leave-message: This removes this device as a display. Seats, scores and the log stay as they are.
+    score-view: Show
+    score-view-actual: Actual score
+    score-view-from-start: Change from start
+    score-view-from-me: Difference from you
+    score-view-from-top: Difference from top
     leave: Leave Room
     leave-message: This will clear this device's seat and leave the room. You need the room code and passphrase to return.
     connecting: Connecting…
@@ -470,7 +475,6 @@ translation:
     player: Player
     score: Score
     points: Points
-    difference: Difference
     deposit-count: "Deposit {{count}}"
     deposit-to-first: "{{count}} riichi stick(s) left on the table are included in 1st place's score."
     round-title: "{{wind}} {{count}}"

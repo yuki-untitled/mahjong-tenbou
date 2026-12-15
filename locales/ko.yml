@@ -434,6 +434,11 @@ translation:
     display-fullscreen: 전체 화면
     display-exit-fullscreen: 전체 화면 종료
     display-leave-message: 이 기기를 표시 전용에서 해제합니다. 자리·점수·기록은 그대로입니다.
+    score-view: 표시
+    score-view-actual: 실제 점수
+    score-view-from-start: 시작 점수 대비
+    score-view-from-me: 나와의 차이
+    score-view-from-top: 1위와의 차이
     leave: 방 나가기
     leave-message: 이 기기의 자리 정보를 지우고 방에서 나갑니다. 다시 돌아오려면 방 코드와 암호가 필요합니다.
     connecting: 연결 중…
@@ -468,7 +473,6 @@ translation:
     player: 플레이어
     score: 점수
     points: 포인트
-    difference: 점수 차
     deposit-count: "공탁 {{count}}개"
     deposit-to-first: "판에 남은 공탁 {{count}}개는 1위의 점수에 포함되어 있습니다."
     round-title: "{{wind}} {{count}}국"

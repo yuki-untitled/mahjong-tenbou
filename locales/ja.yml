@@ -434,6 +434,11 @@ translation:
     display-fullscreen: 全画面
     display-exit-fullscreen: 全画面を終了
     display-leave-message: この端末を表示専用から外します。ルームの席・点数・記録は変わりません。
+    score-view: 表示
+    score-view-actual: 実際の点数
+    score-view-from-start: 開始点からの増減
+    score-view-from-me: 自分との差
+    score-view-from-top: トップとの差
     leave: ルームを出る
     leave-message: この端末の席の情報を消して、ルームから出ます。同じ席に戻るには、ルームコードと合言葉が必要です。
     connecting: 接続しています…
@@ -468,7 +473,6 @@ translation:
     player: プレイヤー
     score: 点数
     points: ポイント
-    difference: 点差
     deposit-count: "供託 {{count}} 本"
     deposit-to-first: "場に残った供託 {{count}} 本は、1 位の点数に含まれています。"
     round-title: "{{wind}} {{count}} 局"

@@ -434,6 +434,11 @@ translation:
     display-fullscreen: 全屏
     display-exit-fullscreen: 退出全屏
     display-leave-message: 将此设备从仅显示模式移除。座位、点数和记录不变。
+    score-view: 显示
+    score-view-actual: 实际点数
+    score-view-from-start: 相对起始点的增减
+    score-view-from-me: 与自己的差
+    score-view-from-top: 与第一名的差
     leave: 离开房间
     leave-message: 将清除本设备的座位信息并离开房间。返回需要房间代码和口令。
     connecting: 正在连接…
@@ -468,7 +473,6 @@ translation:
     player: 玩家
     score: 点数
     points: 得分
-    difference: 点差
     deposit-count: "供托 {{count}} 根"
     deposit-to-first: "场上剩余的 {{count}} 根供托已计入第 1 名的点数。"
     round-title: "{{wind}} {{count}} 局"
