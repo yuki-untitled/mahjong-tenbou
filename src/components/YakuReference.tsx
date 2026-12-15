@@ -184,50 +184,97 @@ const RuleSummary: FC<{ rule: Rule }> = ({ rule }) => {
   );
 };
 
+/** 飜数ボタンを押したときの移動先の見出しの id */
+const sectionId = (section: YakuListSection) => `yaku-section-${section}`;
+
+/** 見出しへ移動する。動きを減らす設定のときは、アニメーションなしで移動する。 */
+// 仕様: docs/spec/yaku-list.md#飜数ボタン見出しへの移動
+const scrollToSection = (section: YakuListSection) => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document
+    .getElementById(sectionId(section))
+    ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+};
+
+/** 画面の上端に固定する、見出しへ移動するボタンの行。 */
+// 仕様: docs/spec/yaku-list.md#飜数ボタン見出しへの移動
+const SectionNav: FC<{ sections: YakuListSection[] }> = ({ sections }) => {
+  const { t } = useTranslation();
+  return (
+    <nav
+      data-yaku-nav
+      aria-label={t('header.yaku-list')}
+      className="sticky top-0 z-20 bg-white/80 shadow backdrop-blur transition sm:top-12 dark:bg-neutral-800/80"
+    >
+      <div className="flex gap-2 overflow-x-auto px-2 py-1.5 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] [scrollbar-width:none] sm:container sm:mx-auto [&::-webkit-scrollbar]:hidden">
+        {sections.map(section => (
+          <button
+            key={section}
+            type="button"
+            className="h-8 shrink-0 rounded-full bg-neutral-200 px-4 text-sm font-semibold transition hover:bg-neutral-300 active:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600 dark:active:bg-neutral-500"
+            onClick={() => scrollToSection(section)}
+          >
+            <SectionTitle section={section} />
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+};
+
 /** 役一覧の画面。現在のルールに合わせた、役の名前・飜数・説明・牌の例。 */
 // 仕様: docs/spec/yaku-list.md
 export const YakuReference: FC = () => {
   const [{ currentRule: rule }] = useStore();
   const { t } = useTranslation();
+  const list = yakuListFor(rule);
   return (
-    <div className="flex flex-col gap-4 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:container sm:mx-auto">
-      <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-bold">{t('header.yaku-list')}</h2>
-        <RuleSummary rule={rule} />
-      </div>
-      {yakuListFor(rule).map(({ section, entries }) => (
-        <div key={section} className="flex flex-col gap-2">
-          <h2 className="border-b border-neutral-300 pb-1 text-lg font-bold dark:border-neutral-600">
-            <SectionTitle section={section} />
-          </h2>
-          {section === 'yakuman' && (
-            <div className="text-sm text-neutral-600 dark:text-neutral-400">
-              {t(
-                rule.multipleYakuman
-                  ? 'yaku-list.multiple-on'
-                  : 'yaku-list.multiple-off'
-              )}
-              {' · '}
-              {t(
-                rule.accumlatedYakuman
-                  ? 'yaku-list.accumlated-on'
-                  : 'yaku-list.accumlated-off',
-                { count: 13 }
-              )}
-            </div>
-          )}
-          {section === 'dora' && (
-            <div className="text-sm text-neutral-600 dark:text-neutral-400">
-              {t('yaku-list.dora-note')}
-            </div>
-          )}
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {entries.map(entry => (
-              <YakuCard key={entry.id} entry={entry} rule={rule} />
-            ))}
-          </div>
+    <div>
+      <SectionNav
+        sections={list.filter(s => s.entries.length > 0).map(s => s.section)}
+      />
+      <div className="flex flex-col gap-4 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:container sm:mx-auto">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-xl font-bold">{t('header.yaku-list')}</h2>
+          <RuleSummary rule={rule} />
         </div>
-      ))}
+        {list.map(({ section, entries }) => (
+          <div key={section} className="flex flex-col gap-2">
+            <h2
+              id={sectionId(section)}
+              className="scroll-mt-14 border-b border-neutral-300 pb-1 text-lg font-bold sm:scroll-mt-[6.5rem] dark:border-neutral-600"
+            >
+              <SectionTitle section={section} />
+            </h2>
+            {section === 'yakuman' && (
+              <div className="text-sm text-neutral-600 dark:text-neutral-400">
+                {t(
+                  rule.multipleYakuman
+                    ? 'yaku-list.multiple-on'
+                    : 'yaku-list.multiple-off'
+                )}
+                {' · '}
+                {t(
+                  rule.accumlatedYakuman
+                    ? 'yaku-list.accumlated-on'
+                    : 'yaku-list.accumlated-off',
+                  { count: 13 }
+                )}
+              </div>
+            )}
+            {section === 'dora' && (
+              <div className="text-sm text-neutral-600 dark:text-neutral-400">
+                {t('yaku-list.dora-note')}
+              </div>
+            )}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {entries.map(entry => (
+                <YakuCard key={entry.id} entry={entry} rule={rule} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 };

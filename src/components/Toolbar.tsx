@@ -52,7 +52,7 @@ export const Toolbar: FC = () => {
               key={screen}
               type="button"
               aria-current={active ? 'page' : void 0}
-              className={`relative flex flex-1 flex-col items-center gap-0.5 rounded-full px-1 py-1.5 text-[0.65rem] font-semibold leading-tight transition ${
+              className={`relative flex min-w-0 flex-1 basis-0 flex-col items-center gap-0.5 rounded-full px-0.5 py-1.5 text-[0.6rem] font-semibold leading-tight transition ${
                 active
                   ? 'bg-white/60 text-blue-700 shadow-[0_2px_10px_rgba(2,11,24,0.18),inset_0_1px_0_rgba(255,255,255,0.9)] dark:bg-white/15 dark:text-blue-300 dark:shadow-[0_2px_10px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.25)]'
                   : 'text-neutral-800 active:bg-white/30 dark:text-neutral-100 dark:active:bg-white/10'
@@ -71,7 +71,7 @@ export const Toolbar: FC = () => {
                   />
                 )}
               </span>
-              <span className="truncate">{t(label)}</span>
+              <span className="text-center">{t(label)}</span>
             </button>
           );
         })}
