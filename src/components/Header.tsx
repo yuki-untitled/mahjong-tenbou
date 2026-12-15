@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next';
 import {
   MdGroups,
   MdHelp,
-  MdListAlt,
+  MdMenuBook,
   MdSettings,
-  MdTableView,
   MdUpdate
 } from 'react-icons/md';
 import { useStore } from '../contexts/store';
@@ -72,40 +71,23 @@ export const Header: FC = () => {
             <MdGroups size="1.8rem" />
             <div className="hidden sm:block">{t('header.room')}</div>
           </button>
+          {/* 得点早見表・役一覧は、ルールブックのタブ。仕様: docs/spec/rulebook.md#画面と入口 */}
           <button
             type="button"
             className={
-              currentScreen === 'scoring-table'
+              currentScreen === 'rulebook'
                 ? buttonClasses.active
                 : buttonClasses.default
             }
             onClick={() =>
               dispatch({
                 type: 'set-current-screen',
-                payload:
-                  currentScreen === 'scoring-table' ? 'main' : 'scoring-table'
+                payload: currentScreen === 'rulebook' ? 'main' : 'rulebook'
               })
             }
           >
-            <MdTableView size="1.8rem" />
-            <div className="hidden sm:block">{t('header.scoring-table')}</div>
-          </button>
-          <button
-            type="button"
-            className={
-              currentScreen === 'yaku-list'
-                ? buttonClasses.active
-                : buttonClasses.default
-            }
-            onClick={() =>
-              dispatch({
-                type: 'set-current-screen',
-                payload: currentScreen === 'yaku-list' ? 'main' : 'yaku-list'
-              })
-            }
-          >
-            <MdListAlt size="1.8rem" />
-            <div className="hidden sm:block">{t('header.yaku-list')}</div>
+            <MdMenuBook size="1.8rem" />
+            <div className="hidden sm:block">{t('header.rulebook')}</div>
           </button>
           <button
             type="button"

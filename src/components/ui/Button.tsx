@@ -12,6 +12,8 @@ interface ButtonProps {
   children?: React.ReactNode;
   color?: 'none' | 'danger' | undefined;
   disabled?: boolean | undefined;
+  /** 幅いっぱいに広げる */
+  fullWidth?: boolean | undefined;
   title?: string | undefined;
   /** 文字がないボタンの名前（読み上げ用） */
   label?: string | undefined;
@@ -22,6 +24,7 @@ export const Button: FC<ButtonProps> = ({
   children,
   color = 'none',
   disabled,
+  fullWidth = false,
   title,
   label,
   onClick = () => void 0
@@ -29,7 +32,9 @@ export const Button: FC<ButtonProps> = ({
   <button
     type="button"
     id={id}
-    className={buttonClasses[color]}
+    className={
+      fullWidth ? `${buttonClasses[color]} w-full` : buttonClasses[color]
+    }
     disabled={disabled}
     title={title}
     aria-label={label}

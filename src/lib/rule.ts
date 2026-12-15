@@ -136,3 +136,13 @@ export const findRuleName = (
   current: Rule
 ): string | undefined =>
   Object.entries(savedRules).find(([, r]) => compareRules(r, current))?.[0];
+
+/** 保存済みルールのうち、指定した人数のルールを、名前の昇順で返す。 */
+// 仕様: docs/spec/rule-select.md#ルールのタグ4-麻--3-麻
+export const rulesForPlayers = (
+  savedRules: { [name: string]: Rule },
+  players: Rule['players']
+): [string, Rule][] =>
+  Object.entries(savedRules)
+    .filter(([, rule]) => rule.players === players)
+    .sort(([a], [b]) => a.localeCompare(b));

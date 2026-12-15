@@ -21,6 +21,8 @@ const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
   switch (type) {
     case 'set-current-screen':
       return { ...state, currentScreen: payload };
+    case 'set-current-rulebook-tab':
+      return { ...state, currentRulebookTab: payload };
     case 'set-current-scoring-table-tab':
       return { ...state, currentScoringTableTab: payload };
     case 'set-current-settings-tab':

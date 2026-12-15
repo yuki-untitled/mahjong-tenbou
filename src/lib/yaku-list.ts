@@ -367,6 +367,90 @@ export const yakuListFor = (rule: Rule): YakuListSectionData[] =>
 export const yakuNameKey = (id: string): string =>
   id === 'open-riichi-ron' ? 'yaku-list.open-riichi-ron' : `yaku.${id}`;
 
+/**
+ * 役名の読み（ルビ）。日本語のときだけ使う。`{漢字|カタカナ}` の部分に、ルビを付ける。
+ * ルビを除いた文字は、日本語の役名（locales/ja.yml の yaku）と同じ。
+ */
+// 仕様: docs/spec/yaku-list.md#役名の読み方ルビ
+export const yakuReadings: Readonly<Record<string, string>> = {
+  riichi: '{立直|リーチ}',
+  ippatsu: '{一発|イッパツ}',
+  tsumo: '{門前清自摸和|メンゼンツモ}',
+  tanyao: '{断么九|タンヤオ}',
+  pinfu: '{平和|ピンフ}',
+  iipeko: '{一盃口|イーペーコー}',
+  'field-wind': '{場風牌|バカゼハイ}',
+  'seat-wind': '{自風牌|ジカゼハイ}',
+  white: '{白|ハク}',
+  green: '{發|ハツ}',
+  red: '{中|チュン}',
+  rinshan: '{嶺上開花|リンシャンカイホウ}',
+  chankan: '{搶槓|チャンカン}',
+  haitei: '{海底摸月|ハイテイツモ}',
+  hotei: '{河底撈魚|ホウテイロン}',
+  'double-riichi': 'ダブル{立直|リーチ}',
+  'open-riichi': 'オープン{立直|リーチ}',
+  'sanshoku-dojun': '{三色同順|サンショクドウジュン}',
+  'sanshoku-doko': '{三色同刻|サンショクドウコウ}',
+  ittsu: '{一気通貫|イッキツウカン}',
+  chanta: '{混全帯么九|チャンタ}',
+  chitoitsu: '{七対子|チートイツ}',
+  toitoi: '{対々和|トイトイホー}',
+  sananko: '{三暗刻|サンアンコ}',
+  honroto: '{混老頭|ホンロウトウ}',
+  sankantsu: '{三槓子|サンカンツ}',
+  shosangen: '{小三元|ショウサンゲン}',
+  'double-open-riichi': '{W|ダブル}オープン{立直|リーチ}',
+  honitsu: '{混一色|ホンイツ}',
+  junchan: '{純全帯么九|ジュンチャン}',
+  ryampeko: '{二盃口|リャンペーコー}',
+  chinitsu: '{清一色|チンイツ}',
+  kokushi: '{国士無双|コクシムソウ}',
+  'kokushi-13': '{国士無双十三面待ち|コクシムソウジュウサンメンマチ}',
+  suanko: '{四暗刻|スーアンコ}',
+  'suanko-tanki': '{四暗刻単騎待ち|スーアンコタンキ}',
+  daisangen: '{大三元|ダイサンゲン}',
+  tsuiso: '{字一色|ツーイーソー}',
+  shosushi: '{小四喜|ショウスーシー}',
+  daisushi: '{大四喜|ダイスーシー}',
+  ryuiso: '{緑一色|リューイーソー}',
+  chinroto: '{清老頭|チンロウトウ}',
+  churen: '{九蓮宝燈|チューレンポートウ}',
+  'pure-churen': '{純正九蓮宝燈|ジュンセイチューレンポートウ}',
+  sukantsu: '{四槓子|スーカンツ}',
+  tenho: '{天和|テンホー}',
+  chiho: '{地和|チーホー}',
+  'open-riichi-ron': 'オープン{立直|リーチ} (ロン)',
+  'ura-dora': '{裏|ウラ}ドラ',
+  'red-dora': '{赤|アカ}ドラ',
+  'nuki-dora': '{抜き|ヌキ}ドラ'
+};
+
+/** 役の読み。読みがない役（名前に漢字がない役）は undefined。 */
+export const yakuReading = (id: string): string | undefined => yakuReadings[id];
+
+export interface NameSegment {
+  text: string;
+  /** ルビ（カタカナ）。付けない部分は undefined。 */
+  ruby?: string;
+}
+
+/** `ダブル{立直|リーチ}` のような表記を、ルビ付き・なしの部分に分ける。 */
+// 仕様: docs/spec/yaku-list.md#役名の読み方ルビ
+export const parseReading = (reading: string): NameSegment[] => {
+  const segments: NameSegment[] = [];
+  const pattern = /\{([^|{}]+)\|([^|{}]+)\}/g;
+  let last = 0;
+  for (const m of reading.matchAll(pattern)) {
+    const index = m.index ?? 0;
+    if (index > last) segments.push({ text: reading.slice(last, index) });
+    segments.push({ text: m[1] ?? '', ruby: m[2] ?? '' });
+    last = index + m[0].length;
+  }
+  if (last < reading.length) segments.push({ text: reading.slice(last) });
+  return segments;
+};
+
 /** 説明の翻訳キー（表示する順）。ルールによって、説明に文を足したり、差し替えたりする。 */
 // 仕様: docs/spec/yaku-list.md#ルールで変わる表示
 export const descriptionKeys = (id: string, rule: Rule): string[] => {

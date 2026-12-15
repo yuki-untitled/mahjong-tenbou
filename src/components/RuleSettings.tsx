@@ -2,8 +2,9 @@ import { type FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdCheck, MdDelete, MdMenu, MdSave } from 'react-icons/md';
 import { useStore } from '../contexts/store';
-import { findRuleName } from '../lib/rule';
+import { findRuleName, rulesForPlayers } from '../lib/rule';
 import { Dropdown } from './ui/Dropdown';
+import { PlayersBadge } from './ui/PlayersBadge';
 import { RuleEditor } from './ui/RuleEditor';
 
 export const RuleSettings: FC = () => {
@@ -13,6 +14,8 @@ export const RuleSettings: FC = () => {
   const { t } = useTranslation();
 
   const ruleName = findRuleName(savedRules, currentRule);
+  // 現在の人数のルールだけを並べる。仕様: docs/spec/rule-select.md#設定画面のプリセットメニュー
+  const rules = rulesForPlayers(savedRules, currentRule.players);
 
   return (
     <div className="flex flex-col gap-2">
@@ -27,7 +30,7 @@ export const RuleSettings: FC = () => {
           onSetOpen={setOpenPresetMenu}
         >
           <div className="flex flex-col py-1">
-            {Object.keys(savedRules).length === 0 && (
+            {rules.length === 0 && (
               <div className="flex items-center gap-2 p-2">
                 <MdCheck className="invisible" />
                 <div className="select-none text-neutral-500">
@@ -35,40 +38,39 @@ export const RuleSettings: FC = () => {
                 </div>
               </div>
             )}
-            {Object.entries(savedRules)
-              .sort(([a], [b]) => a.localeCompare(b))
-              .map(([name, rule]) => (
-                <div key={name} className="flex">
-                  <button
-                    type="button"
-                    className="group peer flex flex-1 items-center gap-2 overflow-hidden p-2 hover:bg-blue-500 hover:text-white"
-                    onClick={() => {
-                      dispatch({ type: 'set-current-rule', payload: rule });
-                      setOpenPresetMenu(false);
-                    }}
-                  >
-                    <MdCheck
-                      className={
-                        name === ruleName
-                          ? 'visible text-blue-600 group-hover:text-white dark:text-blue-400'
-                          : 'invisible'
-                      }
-                    />
-                    <div className="flex-1 truncate text-left" title={name}>
-                      {name}
-                    </div>
-                  </button>
-                  <button
-                    type="button"
-                    className="flex items-center justify-center px-3 hover:bg-red-500 hover:text-white peer-hover:bg-blue-500 peer-hover:text-white"
-                    onClick={() =>
-                      dispatch({ type: 'delete-saved-rule', payload: name })
+            {rules.map(([name, rule]) => (
+              <div key={name} className="flex">
+                <button
+                  type="button"
+                  className="group peer flex flex-1 items-center gap-2 overflow-hidden p-2 hover:bg-blue-500 hover:text-white"
+                  onClick={() => {
+                    dispatch({ type: 'set-current-rule', payload: rule });
+                    setOpenPresetMenu(false);
+                  }}
+                >
+                  <MdCheck
+                    className={
+                      name === ruleName
+                        ? 'visible text-blue-600 group-hover:text-white dark:text-blue-400'
+                        : 'invisible'
                     }
-                  >
-                    <MdDelete />
-                  </button>
-                </div>
-              ))}
+                  />
+                  <div className="flex-1 truncate text-left" title={name}>
+                    {name}
+                  </div>
+                  <PlayersBadge players={rule.players} />
+                </button>
+                <button
+                  type="button"
+                  className="flex items-center justify-center px-3 hover:bg-red-500 hover:text-white peer-hover:bg-blue-500 peer-hover:text-white"
+                  onClick={() =>
+                    dispatch({ type: 'delete-saved-rule', payload: name })
+                  }
+                >
+                  <MdDelete />
+                </button>
+              </div>
+            ))}
             {typeof ruleName === 'undefined' && (
               <>
                 <div className="my-1 border-t border-neutral-300 dark:border-neutral-700" />

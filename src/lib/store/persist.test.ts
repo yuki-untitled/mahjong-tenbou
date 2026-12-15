@@ -59,9 +59,10 @@ describe('loadState', () => {
       ...v1,
       store: { ...v1.store, input: { ...v1.store.input, hand: tiles('1m') } }
     });
-    // 後から足した項目（抜きドラ・人数・ツモ精算・放銃者）は、標準の値で補われる
+    // 後から足した項目（抜きドラ・人数・ツモ精算・放銃者・ルールブックのタブ）は、標準の値で補われる
     expect(loaded).toEqual({
       ...v1.store,
+      currentRulebookTab: 'rules',
       handOptions: { ...v1.store.handOptions, discarderRiichi: false },
       currentRule: {
         ...v1.store.currentRule,
@@ -145,6 +146,33 @@ describe('sanitizeState', () => {
     expect(s.currentScreen).toBe('main');
     expect(s.currentScoringTableTab).toBe('score');
     expect(s.currentSettingsTab).toBe('rule');
+  });
+
+  // 仕様: docs/spec/rulebook.md#再読み込みと保存
+  test.each([
+    ['scoring-table', 'scoring-table'],
+    ['yaku-list', 'yaku-list']
+  ] as const)(
+    '6.0.0 より前の画面「%s」は、ルールブックの同じ名前のタブに読み替える',
+    (screen, tab) => {
+      const s = sanitizeState({ currentScreen: screen });
+      expect(s.currentScreen).toBe('rulebook');
+      expect(s.currentRulebookTab).toBe(tab);
+    }
+  );
+
+  test('ルールブックのタブは、保存された値を復元する。不正な値は「ルール」', () => {
+    expect(
+      sanitizeState({
+        currentScreen: 'rulebook',
+        currentRulebookTab: 'yaku-list'
+      }).currentRulebookTab
+    ).toBe('yaku-list');
+    expect(
+      sanitizeState({ currentScreen: 'rulebook', currentRulebookTab: 'x' })
+        .currentRulebookTab
+    ).toBe('rules');
+    expect(sanitizeState({}).currentRulebookTab).toBe('rules');
   });
 
   test('現在の画面・タブは、現状どおり復元する', () => {

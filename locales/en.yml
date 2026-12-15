@@ -10,6 +10,7 @@ translation:
     room: Game Room
     calculator: Calculator
     yaku-list: "Yaku List"
+    rulebook: Rulebook
     navigation: Navigation
   table-settings:
     round-wind: Round Wind
@@ -325,6 +326,8 @@ translation:
     open-riichi-riichi-discarder: No Open Riichi Yakuman vs. Riichi Discarder
     players: Players
     players-count: "{{count}} players"
+    rule-tag: "{{count}}P"
+    open-rule-settings: "Open rule settings"
     tsumo-settlement: Tsumo settlement (3-player)
     tsumo-loss: Tsumo loss
     north-split: North split
@@ -478,3 +481,209 @@ translation:
       replaced: Another device took over this seat.
       offline: Disconnected.
       timeout: The server did not respond.
+  rulebook:
+    tab-rules: "Rules"
+    players-4: "Rules for 4-player mahjong"
+    players-3: "Rules for 3-player mahjong"
+    section:
+      basic: "Basic Rules"
+      calls: "Calls"
+      abortive: "Abortive Draws"
+      other: "Other Rules"
+      penalty: "Chombo and Penalties"
+    nav-label:
+      basic: "Basics"
+      calls: "Calls"
+      abortive: "Draws"
+      other: "Other"
+      penalty: "Penalties"
+    abortive-note-1: "These end the hand without a win. They are not entered in the score calculation."
+    abortive-note-2: "Some rules do not use abortive draws (for example, M.LEAGUE)."
+    penalty-note: "Which penalty applies depends on the players and the venue, so check each time."
+    examples-title: "Examples of actions that can be penalized"
+    badge:
+      draw: "Draw"
+      nagashi: "Counts as Mangan · Non-dealer 8000 · Dealer 12000"
+    entry:
+      tiles:
+        name: "Tiles Used"
+        desc: "136 tiles are used: the number tiles (1 to 9, four of each, in characters, circles and bamboo) and the honor tiles (East, South, West, North, White, Green, Red; four of each). Red fives replace regular fives, in the number set by the rule."
+        desc-3p: "Of the characters suit, only 1 and 9 are used. Together with circles, bamboo and honors, 108 tiles are used. There is no red five of characters."
+      win:
+        name: "Winning (Agari)"
+        desc: "Make 4 melds and 1 pair with 14 tiles (Seven Pairs and Thirteen Orphans use different shapes). Winning with a tile you drew is Tsumo; winning with another player's discard is Ron. You need at least one yaku to win (dora alone is not a yaku)."
+      deal:
+        name: "Dealing and Discarding"
+        desc: "Each player is dealt 13 tiles (the deal). The dealer draws one tile first and starts with 14. On your turn, draw one tile and discard one."
+      round:
+        name: "Dealer, Non-dealers and Rounds"
+        desc: "There is one dealer, and the dealer role passes in the order East, South, West, North. A dealer's win scores 1.5 times a non-dealer's win. A game with only the East round is a tonpuusen; with the East and South rounds, a hanchan."
+        desc-3p: "There is one dealer, and the dealer role passes in the order East, South, West (there is no North seat). A dealer's win scores 1.5 times a non-dealer's win. A game with only the East round is a tonpuusen; with the East and South rounds, a hanchan."
+      renchan:
+        name: "Renchan (Dealer Continues)"
+        desc: "If the dealer wins, or the dealer is tenpai at an exhaustive draw, the dealer does not change and plays one more hand. Otherwise, the dealer role passes to the next player."
+      honba:
+        name: "Honba (Counters)"
+        desc: "The counter goes up by one with every renchan or draw, and is added to the score when someone wins. The amount per counter is the honba amount of the current rule ({{honba}} points)."
+      riichi-deposit:
+        name: "Riichi and Deposits (Kyotaku)"
+        desc: "To declare riichi, be tenpai with a closed hand and put out a 1000-point stick. These sticks are called the deposit, and the winner of that hand takes them. At a draw, they carry over to the next hand."
+      exhaustive:
+        name: "Exhaustive Draw (Kouhai Heikyoku)"
+        desc: "The hand ends with no winner when the wall runs out. Tenpai players receive 3000 points in total from the players who are not tenpai (noten penalty)."
+        desc-3p: "The hand ends with no winner when the wall runs out. Tenpai players receive points from the players who are not tenpai (noten penalty)."
+      tenpai:
+        name: "Tenpai"
+        desc: "A hand that is one tile away from winning."
+      menzen:
+        name: "Menzen (Closed Hand)"
+        desc: "A hand with no calls. A closed kan does not count as a call (the hand stays closed)."
+      overview:
+        name: "Calls (Naki)"
+        desc: "Taking another player's discard to make a meld and show it next to your hand. After a call, the hand is no longer closed, and some yaku are lost or worth fewer han (see the Yaku List tab). You cannot call after declaring riichi."
+        desc-3p: "Taking another player's discard to make a meld and show it next to your hand. After a call, the hand is no longer closed, and some yaku are lost or worth fewer han (see the Yaku List tab). You cannot call after declaring riichi. In 3-player mahjong, chii is not allowed."
+      pon:
+        name: "Pon"
+        desc: "When you hold two tiles the same as another player's discard, make a triplet with those three tiles. You can call pon on anyone's discard."
+      chii:
+        name: "Chii"
+        desc: "Make a sequence from the discard of the player before you (your kamicha) and two tiles in your hand. Only that player's discard can be used."
+      nuki:
+        name: "Kita Nuki (Pulling the North)"
+        desc: "Take one North from your hand and set it aside. Each pulled North is a nuki dora worth 1 han (also called pei dora). After pulling, draw one tile from the dead wall. Pulled tiles do not count toward the tiles in your hand."
+      daiminkan:
+        name: "Daiminkan (Open Kan)"
+        desc: "When you hold three tiles the same as another player's discard, make a quad with those four tiles."
+      kakan:
+        name: "Kakan (Added Kan)"
+        desc: "Add the fourth tile from your hand to a triplet made by pon, to make it a quad."
+      ankan:
+        name: "Ankan (Closed Kan)"
+        desc: "When you hold four of the same tile, make a quad with them. The hand stays closed."
+      after-kan:
+        name: "After a Kan"
+        desc: "After a kan, draw one tile from the dead wall and flip one new dora indicator. A hand allows at most 4 kans in total; a fifth kan is not allowed."
+      priority:
+        name: "Call Priority"
+        desc: "When several players react to one discard, Ron comes first, then pon or daiminkan, then chii."
+        desc-3p: "When several players react to one discard, Ron comes first, then pon or daiminkan."
+      kuikae:
+        name: "Kuikae (Swap-Calling)"
+        desc: "Discarding, right after a call, the same tile you called, or a tile 3 away from it in the same suit (suji). This is forbidden. Example: from 3-4-5, calling chii on a 2 and discarding the 5 is kuikae."
+        desc-3p: "Discarding, right after a call, the same tile you called. This is forbidden."
+      nine-kinds:
+        name: "Kyushu Kyuhai"
+        desc: "With no calls made, if your hand has 9 or more different terminals and honors (1s, 9s and honors) — for the dealer after the deal, for others after their first draw — you may declare a draw. If you do not declare, play continues."
+      four-winds:
+        name: "Suufon Renda (Four Winds)"
+        desc: "On the first go-around, all 4 players discard the same wind tile. The hand is drawn as soon as the North seat discards. The North seat discards a different tile to avoid the draw."
+      four-kans:
+        name: "Suukan Nagare (Four Kans)"
+        desc: "Two or more players make a total of 4 kans. If the discard after the fourth kan is not ronned, the hand is drawn. If one player makes all 4 kans, play continues, and winning gives Four Kans (yakuman). A fifth kan is not allowed."
+      four-riichi:
+        name: "Suucha Riichi (Four Riichi)"
+        desc: "All 4 players declare riichi. If the fourth riichi discard is not ronned, the hand is drawn. The four riichi sticks go to the deposit."
+      nagashi:
+        name: "Nagashi Mangan"
+        desc: "At a draw, all of your discards are terminals and honors. It does not count if even one of your discards was called. It is paid as a mangan tsumo (non-dealer: 2000 / 4000, dealer: 4000 all). If treated as a win, the dealer is passed when a non-dealer has it; if treated as a draw, the dealer may stay."
+      furiten:
+        name: "Furiten"
+        desc: "You cannot win by Ron in any of these cases (Tsumo is allowed): your own discards include a winning tile; you passed on a winning tile after declaring riichi; you passed on another player's winning tile in the same go-around (until your next draw)."
+      double-ron:
+        name: "Double Ron / Triple Ron"
+        name-3p: "Double Ron"
+        desc: "A rule that lets several players Ron on one discard at the same time. Allowing 2 winners is Double Ron; allowing 3 is Triple Ron. Some rules make a Triple Ron a draw."
+        desc-3p: "A rule that lets 2 players Ron on one discard at the same time. In 3-player mahjong, the 2 players other than the discarder can Ron at the same time."
+      atamahane:
+        name: "Atamahane (Head Bump)"
+        desc: "When Double Ron and Triple Ron are not allowed, only the player who comes first in turn order after the discarder (next player, opposite player, then previous player) can win. Where Double Ron is allowed, some rules give the riichi sticks, counters and deposits to the head-bump player."
+        desc-3p: "When Double Ron is not allowed, only the player who comes first in turn order after the discarder (next player, then previous player) can win. Where Double Ron is allowed, some rules give the riichi sticks, counters and deposits to the head-bump player."
+      pao:
+        name: "Pao"
+        desc: "A penalty for the player who allowed a call that fixed a yakuman. On tsumo, that player pays the whole yakuman; on ron, that player and the discarder split it in half. Applicable yakuman: Big Three Dragons (letting a third dragon be called by a player who has two dragon melds), Big Four Winds (letting a fourth wind be called by a player who has three wind melds), Four Kans (letting a player who has three kans make the fourth by daiminkan)."
+      chombo:
+        name: "Chombo"
+        desc: "The heaviest penalty, mainly for violations that make the game unable to continue. The hand ends and is replayed. Riichi sticks go back to the players who declared, and the counter does not increase. As the penalty, the player pays points set by the rule (for example, the amount of a mangan)."
+      agari-houki:
+        name: "Agari Abandonment"
+        desc: "For fairly light violations. The player can no longer win, and can no longer pon, chii or kan."
+      fine-1000:
+        name: "1,000-point Penalty"
+        desc: "For light violations. The player puts out 1,000 points as a deposit, which the next winner takes."
+      ex-mis-ron:
+        name: "Wrong Ron / Wrong Tsumo"
+        desc: "Declaring a win with the wrong winning tile."
+      ex-furiten-ron:
+        name: "Ron While in Furiten"
+        desc: "Declaring Ron while in furiten."
+      ex-no-yaku:
+        name: "Winning Without a Yaku"
+        desc: "Declaring a win with no yaku."
+      ex-wall:
+        name: "Knocking Down the Wall"
+        desc: "Touching the wall and knocking it down badly."
+      ex-noten-riichi:
+        name: "Riichi Without Tenpai"
+        desc: "Declaring riichi by mistake without being tenpai, and the hand ended in a draw."
+      ex-wrong-ankan:
+        name: "Wrong Closed Kan After Riichi"
+        desc: "Making a wrong closed kan after riichi and declaring a win."
+      ex-tile-count:
+        name: "Too Many / Too Few Tiles"
+        desc: "Having more than 13 tiles in hand (too many) or fewer (too few)."
+      ex-mis-call:
+        name: "Wrong Pon / Wrong Chii"
+        name-3p: "Wrong Pon"
+        desc: "Calling pon or chii, showing a wrong meld and discarding."
+        desc-3p: "Calling pon, showing a wrong meld and discarding."
+      ex-kuikae:
+        name: "Kuikae"
+        desc: "Discarding the same tile or its suji right after a call."
+        desc-3p: "Discarding the same tile right after a call."
+      ex-mis-voice:
+        name: "Wrong Call Out"
+        desc: "Example: a player says pon on an East discard, but then sees the hand holds two Souths, and corrects it without showing the hand."
+  scoring-reference:
+    heading-limit: "Limit Hand Points"
+    limit-note: "Points for a win by Ron (not including counters and deposits). For Tsumo payments, see the limit-hand row of the table above."
+    heading-fu: "How Fu Are Counted"
+    fu-formula: "Fu = base fu + winning method + melds + pair + wait. The total is rounded up to the next 10 fu."
+    special-title: "Special Cases"
+    sextuple-alias: " (6x Yakuman)"
+    cond:
+      mangan: "5 han, or 4 han with 40 fu or more, or 3 han with 70 fu or more"
+      mangan-rounded: "5 han, or 4 han with 30 fu or more, or 3 han with 60 fu or more"
+      han-range: "{{a}} to {{b}} han"
+      gte-han: "{{count}} han or more"
+      yakuman: "A yakuman yaku"
+      yakuman-accumulated: "A yakuman yaku, or 13 han or more"
+      multiple: "{{count}} yakuman in total"
+    fu:
+      base:
+        name: "Base fu"
+        value: "20 fu"
+      win:
+        name: "Winning method"
+        value: "Tsumo: 2 fu. Closed ron: 10 fu. Open ron: 0 fu."
+      meld-small:
+        name: "Melds (number tiles 2 to 8)"
+        value: "Sequence: 0 fu. Open triplet: 2 fu. Closed triplet: 4 fu. Open kan: 8 fu. Closed kan: 16 fu."
+      meld-large:
+        name: "Melds (1s, 9s and honors)"
+        value: "Sequence: 0 fu. Open triplet: 4 fu. Closed triplet: 8 fu. Open kan: 16 fu. Closed kan: 32 fu."
+      pair:
+        name: "Pair"
+        value: "Yakuhai pair (dragons, round wind, seat wind): 2 fu. Pair of a wind that is both the round wind and the seat wind: {{wind}} fu. Other pairs: 0 fu."
+      wait:
+        name: "Wait"
+        value: "Kanchan, penchan and tanki: 2 fu. Ryanmen and shanpon: 0 fu."
+    special:
+      chiitoi:
+        name: "Seven Pairs"
+        desc: "Fixed at 25 fu (the total is not rounded up)."
+      pinfu-tsumo:
+        name: "Pinfu Tsumo"
+        desc: "20 fu (the 2 fu for tsumo is not added)."
+      kui-pinfu:
+        name: "Open Pinfu Shape"
+        desc: "30 fu (10 fu is added to the base 20 fu). The open melds are only sequences, the pair is not a yakuhai, and the wait is ryanmen."

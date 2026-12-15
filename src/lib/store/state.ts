@@ -3,8 +3,13 @@ import type { HandOptions, Input, InputFocus } from '../input';
 import { type Rule, createRule } from '../rule';
 import type { Table } from '../table';
 
+/** ルールブックのタブ。仕様: docs/spec/rulebook.md#タブ */
+export const rulebookTabs = ['rules', 'scoring-table', 'yaku-list'] as const;
+export type RulebookTab = (typeof rulebookTabs)[number];
+
 export interface AppState {
-  currentScreen: 'main' | 'scoring-table' | 'yaku-list' | 'settings' | 'room';
+  currentScreen: 'main' | 'rulebook' | 'settings' | 'room';
+  currentRulebookTab: RulebookTab;
   currentScoringTableTab: 'score' | 'diff';
   currentSettingsTab: 'rule' | 'appearance' | 'about';
   appConfig: AppConfig;
@@ -18,6 +23,7 @@ export interface AppState {
 
 export const initialState: AppState = {
   currentScreen: 'main',
+  currentRulebookTab: 'rules',
   currentScoringTableTab: 'score',
   currentSettingsTab: 'rule',
   appConfig: { theme: 'auto', tileColor: 'light', showBazoro: false },

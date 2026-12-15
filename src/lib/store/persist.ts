@@ -16,8 +16,8 @@ import { defaultRule, isSanma, sanitizeRule } from '../rule';
 import { type Table, type Wind, winds } from '../table';
 import { type Tile, isAvailableTiles } from '../tile';
 import { isRecord } from '../util';
-import type { AppState } from './state';
-import { initialState } from './state';
+import type { AppState, RulebookTab } from './state';
+import { initialState, rulebookTabs } from './state';
 
 export const STORE_KEY = 'store';
 /** 保存形式の版数。保存形式を変えて、検証だけでは直せなくなったときに上げる。 */
@@ -183,6 +183,34 @@ const sanitizeAppConfig = (raw: unknown): AppConfig => {
   };
 };
 
+/**
+ * 開いていた画面とルールブックのタブを復元する。
+ * 6.0.0 より前の版で保存された、画面「得点早見表」「役一覧」は、ルールブックの同じ名前のタブに読み替える。
+ */
+// 仕様: docs/spec/rulebook.md#再読み込みと保存
+const sanitizeScreen = (
+  rawScreen: unknown,
+  rawTab: unknown
+): Pick<AppState, 'currentScreen' | 'currentRulebookTab'> => {
+  const tab = oneOf<RulebookTab>(
+    rulebookTabs,
+    rawTab,
+    initialState.currentRulebookTab
+  );
+  if (rawScreen === 'scoring-table')
+    return { currentScreen: 'rulebook', currentRulebookTab: 'scoring-table' };
+  if (rawScreen === 'yaku-list')
+    return { currentScreen: 'rulebook', currentRulebookTab: 'yaku-list' };
+  return {
+    currentScreen: oneOf(
+      ['main', 'rulebook', 'settings', 'room'] as const,
+      rawScreen,
+      initialState.currentScreen
+    ),
+    currentRulebookTab: tab
+  };
+};
+
 /** 保存されていた状態（または不正な値）から、現在の形の状態を復元する。 */
 export const sanitizeState = (raw: unknown): AppState => {
   if (!isRecord(raw)) return initialState;
@@ -190,11 +218,7 @@ export const sanitizeState = (raw: unknown): AppState => {
   const currentRule = sanitizeRule(raw.currentRule);
   const input = sanitizeInput(raw.input, currentRule);
   return {
-    currentScreen: oneOf(
-      ['main', 'scoring-table', 'yaku-list', 'settings', 'room'] as const,
-      raw.currentScreen,
-      d.currentScreen
-    ),
+    ...sanitizeScreen(raw.currentScreen, raw.currentRulebookTab),
     currentScoringTableTab: oneOf(
       ['score', 'diff'] as const,
       raw.currentScoringTableTab,

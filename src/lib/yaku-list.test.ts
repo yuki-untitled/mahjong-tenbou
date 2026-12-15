@@ -16,10 +16,12 @@ import {
   descriptionKeys,
   exampleMelds,
   exampleTiles,
+  parseReading,
   yakuListEntries,
   yakuListFor,
   yakuListSections,
-  yakuNameKey
+  yakuNameKey,
+  yakuReading
 } from './yaku-list';
 
 const idsOf = (rule = defaultRule()) =>
@@ -228,4 +230,67 @@ describe('翻訳', () => {
       }
     }
   );
+});
+
+// 仕様: docs/spec/yaku-list.md#役名の読み方ルビ
+describe('役名のルビ', () => {
+  const resources = getResources();
+  const get = (lng: string, key: string): unknown =>
+    key
+      .split('.')
+      .reduce<unknown>(
+        (acc, k) => (acc as Record<string, unknown> | undefined)?.[k],
+        (resources[lng] as { translation?: unknown } | undefined)?.translation
+      );
+  const hasKanji = (text: string) => /\p{Script=Han}/u.test(text);
+
+  test('「W」「立直」の部分にだけ、ルビを付ける（受入基準 29）', () => {
+    expect(parseReading('{W|ダブル}オープン{立直|リーチ}')).toEqual([
+      { text: 'W', ruby: 'ダブル' },
+      { text: 'オープン' },
+      { text: '立直', ruby: 'リーチ' }
+    ]);
+    expect(parseReading('{抜き|ヌキ}ドラ')).toEqual([
+      { text: '抜き', ruby: 'ヌキ' },
+      { text: 'ドラ' }
+    ]);
+    expect(parseReading('オープン{立直|リーチ} (ロン)')).toEqual([
+      { text: 'オープン' },
+      { text: '立直', ruby: 'リーチ' },
+      { text: ' (ロン)' }
+    ]);
+  });
+
+  test('ja: 名前に漢字がある役は、すべて読みがあり、ルビを除くと名前と同じ（受入基準 32）', () => {
+    for (const e of yakuListEntries) {
+      const name = get('ja', yakuNameKey(e.id)) as string;
+      const reading = yakuReading(e.id);
+      if (!hasKanji(name)) {
+        expect(reading, e.id).toBeUndefined();
+        continue;
+      }
+      expect(typeof reading, e.id).toBe('string');
+      const plain = parseReading(reading as string)
+        .map(s => s.text)
+        .join('');
+      expect(plain, e.id).toBe(name);
+    }
+  });
+
+  test('ja: ルビはカタカナ・長音符だけで、空でない', () => {
+    for (const e of yakuListEntries) {
+      const reading = yakuReading(e.id);
+      if (reading === undefined) continue;
+      for (const seg of parseReading(reading)) {
+        if (seg.ruby === undefined) continue;
+        expect(seg.ruby, e.id).toMatch(/^[ァ-ヶー]+$/u);
+      }
+    }
+  });
+
+  test('代表的な読み（受入基準 28）', () => {
+    expect(yakuReading('rinshan')).toBe('{嶺上開花|リンシャンカイホウ}');
+    expect(yakuReading('churen')).toBe('{九蓮宝燈|チューレンポートウ}');
+    expect(yakuReading('riichi')).toBe('{立直|リーチ}');
+  });
 });

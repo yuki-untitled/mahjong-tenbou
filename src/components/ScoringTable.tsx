@@ -14,6 +14,7 @@ import {
 } from '../lib/payment';
 import { calculateBasePoint } from '../lib/score';
 import type { AppState } from '../lib/store/state';
+import { ScoringReference } from './ScoringReference';
 import { MenuTab } from './ui/MenuTab';
 import { PinchZoomBox } from './ui/PinchZoomBox';
 import { ScoringTableHeader } from './ui/ScoringTableHeader';
@@ -254,6 +255,8 @@ export const ScoringTable: FC = () => {
           </div>
         </PinchZoomBox>
       </div>
+      {/* 表の下の補足。拡大縮小の対象外。仕様: docs/spec/scoring-table-reference.md */}
+      <ScoringReference />
     </div>
   );
 };

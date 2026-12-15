@@ -1,17 +1,15 @@
 // 列の切り替え（1 列・2 列）。仕様: docs/spec/layout.md
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdNavigateNext } from 'react-icons/md';
 import { useStore } from '../contexts/store';
 import { useBoundingClientRect } from '../hooks/dom';
 import { generateResult } from '../lib/result';
-import { findRuleName } from '../lib/rule';
 import { HandOptions } from './HandOptions';
 import { InputGlance } from './InputGlance';
 import { Result } from './Result';
 import { ResultGlance } from './ResultGlance';
+import { RuleSelect } from './RuleSelect';
 import { TableSettings } from './TableSettings';
-import { Button } from './ui/Button';
 import { ConfigItem } from './ui/ConfigItem';
 import { TileInput } from './ui/TileInput';
 
@@ -20,12 +18,8 @@ export const Calculator: FC = () => {
   const [tableRef, tableRect] = useBoundingClientRect<HTMLDivElement>();
   const [handOptionsRef, handOptionsRect] =
     useBoundingClientRect<HTMLDivElement>();
-  const [{ currentRule, savedRules, table, input, handOptions }, dispatch] =
-    useStore();
+  const [{ currentRule, table, input, handOptions }] = useStore();
   const { t } = useTranslation();
-
-  const ruleName =
-    findRuleName(savedRules, currentRule) ?? t('settings.untitled-rule');
 
   const result = generateResult(table, input, handOptions, currentRule);
 
@@ -34,17 +28,7 @@ export const Calculator: FC = () => {
       <div className="flex flex-col gap-2 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] mx-auto max-w-2xl lg:container lg:flex-row lg:gap-8">
         <div className="flex flex-col gap-2 lg:basis-2/5">
           <ConfigItem label={t('settings.rule')}>
-            <Button
-              onClick={() => {
-                dispatch({ type: 'set-current-settings-tab', payload: 'rule' });
-                dispatch({ type: 'set-current-screen', payload: 'settings' });
-              }}
-            >
-              <div className="flex flex-1 items-center justify-between">
-                <div className="flex-1">{ruleName}</div>
-                <MdNavigateNext />
-              </div>
-            </Button>
+            <RuleSelect />
           </ConfigItem>
           <div
             ref={ruleRef}

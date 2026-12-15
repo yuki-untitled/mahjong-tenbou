@@ -10,9 +10,12 @@ import {
   descriptionKeys,
   exampleTiles,
   yakuListFor,
-  yakuNameKey
+  yakuNameKey,
+  yakuReading
 } from '../lib/yaku-list';
 import { Tile as TileImage } from './tile';
+import { RubyText } from './ui/RubyText';
+import { SectionNav } from './ui/SectionNav';
 
 /** 例の牌 1 枚の最大の幅。幅が足りないときは、行全体が収まるように縮む。 */
 const TileBox: FC<{ tile: Tile; hora?: boolean }> = ({
@@ -101,6 +104,13 @@ const useHanText = () => {
   };
 };
 
+/** 役の名前。日本語のときは、漢字の上にカタカナのルビを付ける。 */
+// 仕様: docs/spec/yaku-list.md#役名の読み方ルビ
+const YakuName: FC<{ id: string }> = ({ id }) => {
+  const { t } = useTranslation();
+  return <RubyText name={t(yakuNameKey(id))} reading={yakuReading(id)} />;
+};
+
 const YakuCard: FC<{ entry: YakuListEntry; rule: Rule }> = ({
   entry,
   rule
@@ -114,7 +124,9 @@ const YakuCard: FC<{ entry: YakuListEntry; rule: Rule }> = ({
       className="flex flex-col gap-2 rounded-md bg-neutral-50 p-3 dark:bg-neutral-800"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <h3 className="text-lg font-bold">{t(yakuNameKey(entry.id))}</h3>
+        <h3 className="text-lg font-bold">
+          <YakuName id={entry.id} />
+        </h3>
         <div
           className={
             yakuman
@@ -187,44 +199,6 @@ const RuleSummary: FC<{ rule: Rule }> = ({ rule }) => {
 /** 飜数ボタンを押したときの移動先の見出しの id */
 const sectionId = (section: YakuListSection) => `yaku-section-${section}`;
 
-/** 見出しへ移動する。動きを減らす設定のときは、アニメーションなしで移動する。 */
-// 仕様: docs/spec/yaku-list.md#飜数ボタン見出しへの移動
-const scrollToSection = (section: YakuListSection) => {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document
-    .getElementById(sectionId(section))
-    ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-};
-
-/** 画面の下端（幅 640px 未満では、ツールバーの真上）に固定する、見出しへ移動するボタンの行。 */
-// 仕様: docs/spec/yaku-list.md#飜数ボタン見出しへの移動
-const SectionNav: FC<{ sections: YakuListSection[] }> = ({ sections }) => {
-  const { t } = useTranslation();
-  return (
-    <nav
-      data-yaku-nav
-      aria-label={t('header.yaku-list')}
-      className="pointer-events-none fixed right-[max(var(--toolbar-gap),env(safe-area-inset-right))] bottom-[calc(var(--toolbar-gap)+var(--toolbar-height)+0.5rem)] left-[max(var(--toolbar-gap),env(safe-area-inset-left))] z-20 mx-auto max-w-md sm:right-0 sm:bottom-[max(0.5rem,env(safe-area-inset-bottom))] sm:left-0 sm:max-w-none"
-    >
-      {/* 板の背景。ボタンは、板の中で左右の中央に寄せる。収まらないときだけ、左端から並べて横にスクロールする。 */}
-      <div className="pointer-events-auto mx-auto w-full rounded-full border border-white/60 bg-white/70 p-1.5 shadow-[0_8px_32px_rgba(2,11,24,0.22)] backdrop-blur-xl sm:w-fit sm:max-w-[calc(100%-2rem)] dark:border-white/15 dark:bg-neutral-900/70 dark:shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
-        <div className="mx-auto flex w-fit max-w-full gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {sections.map(section => (
-            <button
-              key={section}
-              type="button"
-              className="h-8 shrink-0 rounded-full bg-neutral-200 px-3 text-sm font-semibold transition hover:bg-neutral-300 active:bg-neutral-400 dark:bg-neutral-700 dark:hover:bg-neutral-600 dark:active:bg-neutral-500"
-              onClick={() => scrollToSection(section)}
-            >
-              <SectionTitle section={section} />
-            </button>
-          ))}
-        </div>
-      </div>
-    </nav>
-  );
-};
-
 /** 役一覧の画面。現在のルールに合わせた、役の名前・飜数・説明・牌の例。 */
 // 仕様: docs/spec/yaku-list.md
 export const YakuReference: FC = () => {
@@ -234,7 +208,14 @@ export const YakuReference: FC = () => {
   return (
     <div className="pb-20">
       <SectionNav
-        sections={list.filter(s => s.entries.length > 0).map(s => s.section)}
+        label={t('header.yaku-list')}
+        anchorPrefix="yaku-section-"
+        items={list
+          .filter(s => s.entries.length > 0)
+          .map(s => ({
+            id: s.section,
+            label: <SectionTitle section={s.section} />
+          }))}
       />
       <div className="flex flex-col gap-4 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:container sm:mx-auto">
         <div className="flex flex-col gap-1">

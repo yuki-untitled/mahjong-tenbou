@@ -1,12 +1,6 @@
 import { type FC, useLayoutEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  MdCalculate,
-  MdGroups,
-  MdListAlt,
-  MdSettings,
-  MdTableView
-} from 'react-icons/md';
+import { MdCalculate, MdGroups, MdMenuBook, MdSettings } from 'react-icons/md';
 import { useStore } from '../contexts/store';
 import { useUpdateAvailable } from '../hooks/update';
 import type { AppState } from '../lib/store/state';
@@ -15,8 +9,7 @@ type Screen = AppState['currentScreen'];
 
 const items = [
   { screen: 'main', Icon: MdCalculate, label: 'header.calculator' },
-  { screen: 'scoring-table', Icon: MdTableView, label: 'header.scoring-table' },
-  { screen: 'yaku-list', Icon: MdListAlt, label: 'header.yaku-list' },
+  { screen: 'rulebook', Icon: MdMenuBook, label: 'header.rulebook' },
   { screen: 'room', Icon: MdGroups, label: 'header.room' },
   { screen: 'settings', Icon: MdSettings, label: 'header.settings' }
 ] as const satisfies readonly {

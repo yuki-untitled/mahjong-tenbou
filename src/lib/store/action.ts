@@ -12,6 +12,7 @@ interface A<T extends string, P> {
 
 export type Action =
   | A<'set-current-screen', AppState['currentScreen']>
+  | A<'set-current-rulebook-tab', AppState['currentRulebookTab']>
   | A<'set-current-scoring-table-tab', AppState['currentScoringTableTab']>
   | A<'set-current-settings-tab', AppState['currentSettingsTab']>
   | A<'set-app-config', AppConfig>
