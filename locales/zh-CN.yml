@@ -319,6 +319,11 @@ translation:
     default-3: "3 人麻将的默认规则"
     default-badge: "默认"
     set-default: "设为默认"
+    group-room: "对局"
+    room-rule: "规则"
+    room-players: "人数"
+    uma-sum: "顺位点的合计必须为 0"
+    invalid-value: "数值不正确"
     on: 开启
     off: 关闭
     red-m: 赤五萬

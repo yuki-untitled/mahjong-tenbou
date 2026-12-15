@@ -19,8 +19,9 @@ import { maxLogEntries } from './types';
 
 const now = 1_700_000_000_000;
 
+// 順位とポイントの例は、ウマ +20 +10 −10 −20 で書いてある。
 const startedRoom = (
-  rule = createRule(),
+  rule = createRule({ uma: [20, 10, -10, -20] }),
   patch: Partial<ReturnType<typeof defaultRoomConfig>> = {}
 ): RoomState => {
   const config = { ...defaultRoomConfig(rule), ...patch };
@@ -65,13 +66,14 @@ const tsumo = (
 });
 
 describe('設定', () => {
-  test('標準の設定は仕様の表と同じ', () => {
+  // 仕様: docs/spec/room-rule.md#受入基準
+  test('設定の値は、ルールの値（標準は Mリーグ / 3 人は 3 人の標準）と同じ', () => {
     const four = defaultRoomConfig(createRule());
     expect(four).toMatchObject({
       length: 'tonnan',
       startPoints: 25000,
       returnPoints: 30000,
-      uma: [20, 10, -10, -20],
+      uma: [30, 10, -10, -30],
       notenPenalty: 3000,
       bustEnds: true
     });
@@ -81,6 +83,25 @@ describe('設定', () => {
       returnPoints: 40000,
       uma: [15, 0, -15],
       notenPenalty: 2000
+    });
+  });
+
+  test('ルールを変えると、設定の値も変わる（受入基準 11）', () => {
+    const c = defaultRoomConfig(
+      createRule({
+        startPoints: 30000,
+        returnPoints: 30000,
+        uma: [10, 5, -5, -10],
+        notenPenalty: 1000,
+        bustEnds: false
+      })
+    );
+    expect(c).toMatchObject({
+      startPoints: 30000,
+      returnPoints: 30000,
+      uma: [10, 5, -5, -10],
+      notenPenalty: 1000,
+      bustEnds: false
     });
   });
 

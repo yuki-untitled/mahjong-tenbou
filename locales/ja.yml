@@ -319,6 +319,11 @@ translation:
     default-3: "3 麻のデフォルト"
     default-badge: "デフォルト"
     set-default: "デフォルトにする"
+    group-room: "対局"
+    room-rule: "ルール"
+    room-players: "人数"
+    uma-sum: "ウマの合計を 0 にしてください"
+    invalid-value: "値が正しくありません"
     on: オン
     off: オフ
     red-m: 赤五萬

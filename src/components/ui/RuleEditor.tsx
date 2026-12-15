@@ -1,11 +1,19 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../../contexts/store';
-import { type Rule, isSanma } from '../../lib/rule';
+import {
+  type Rule,
+  isSanma,
+  isValidNotenPenalty,
+  isValidStartPoints,
+  isValidUma
+} from '../../lib/rule';
 import {
   SettingsGroup,
+  SettingsNumberRow,
   SettingsSegmentRow,
-  SettingsSwitchRow
+  SettingsSwitchRow,
+  SettingsUmaRow
 } from './SettingsList';
 
 interface RuleEditorProps {
@@ -139,6 +147,40 @@ export const RuleEditor: FC<RuleEditorProps> = ({
             onChange={i => set({ [key]: i === 1 })}
           />
         ))}
+      </SettingsGroup>
+      {/* 対局ルームの精算と終局に使う項目。仕様: docs/spec/room-rule.md#設定画面での編集 */}
+      <SettingsGroup heading={t('settings.group-room')}>
+        <SettingsNumberRow
+          label={t('room.start-points')}
+          value={rule.startPoints}
+          valid={isValidStartPoints}
+          onChange={startPoints => set({ startPoints })}
+        />
+        <SettingsNumberRow
+          label={t('room.return-points')}
+          value={rule.returnPoints}
+          valid={isValidStartPoints}
+          onChange={returnPoints => set({ returnPoints })}
+        />
+        <SettingsUmaRow
+          label={t('room.uma')}
+          rankLabel={rank => t('room.uma-rank', { count: rank })}
+          sumHint={t('settings.uma-sum')}
+          values={rule.uma}
+          valid={uma => isValidUma(uma, rule.players)}
+          onChange={uma => set({ uma })}
+        />
+        <SettingsNumberRow
+          label={t('room.noten-penalty')}
+          value={rule.notenPenalty}
+          valid={isValidNotenPenalty}
+          onChange={notenPenalty => set({ notenPenalty })}
+        />
+        <SettingsSwitchRow
+          label={t('room.bust-ends')}
+          checked={rule.bustEnds}
+          onChange={bustEnds => set({ bustEnds })}
+        />
       </SettingsGroup>
       <SettingsGroup heading={t('settings.group-local')}>
         <SettingsSwitchRow

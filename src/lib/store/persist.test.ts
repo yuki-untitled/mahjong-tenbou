@@ -186,6 +186,48 @@ describe('sanitizeState', () => {
     expect(s.currentSettingsPage).toBe('list');
   });
 
+  // 仕様: docs/spec/room-rule.md#受入基準（5）
+  describe('対局の項目がない、この版より前の保存データ', () => {
+    const roomKeys = [
+      'startPoints',
+      'returnPoints',
+      'uma',
+      'notenPenalty',
+      'bustEnds'
+    ];
+    const legacy = (rule: Record<string, unknown>) =>
+      Object.fromEntries(
+        Object.entries(rule).filter(([k]) => !roomKeys.includes(k))
+      );
+    const mleague = initialState.savedRules['Mリーグ (M.LEAGUE)'];
+    const tenhou3 = initialState.savedRules['天鳳 三麻 (Tenhou 3-player)'];
+
+    test('名前が標準のプリセットと同じ保存済みルールは、そのプリセットの値で補う', () => {
+      const s = sanitizeState({
+        savedRules: {
+          '天鳳 三麻 (Tenhou 3-player)': legacy(tenhou3 as never),
+          自作: legacy(createRule({ honbaBonus: 500 }) as never)
+        }
+      });
+      expect(s.savedRules['天鳳 三麻 (Tenhou 3-player)']?.uma).toEqual([
+        20, 0, -20
+      ]);
+      // 名前がプリセットでないルールは、その人数の標準値
+      expect(s.savedRules.自作?.uma).toEqual([30, 10, -10, -30]);
+    });
+
+    test('現在のルールが Mリーグと同じ内容なら、補ったあとも Mリーグと一致する', () => {
+      const s = sanitizeState({ currentRule: legacy(mleague as never) });
+      expect(s.currentRule).toEqual(mleague);
+    });
+
+    test('現在のルールが 天鳳 赤あり と同じ内容なら、天鳳のウマで補う', () => {
+      const tenhou = initialState.savedRules['天鳳 赤あり (Tenhou with red)'];
+      const s = sanitizeState({ currentRule: legacy(tenhou as never) });
+      expect(s.currentRule.uma).toEqual([20, 10, -10, -20]);
+    });
+  });
+
   // 仕様: docs/spec/default-rules.md#受入基準
   test('デフォルトのルールの指定は復元する。型が違う・空の値は指定なし', () => {
     expect(

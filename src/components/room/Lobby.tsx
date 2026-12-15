@@ -13,11 +13,13 @@ import {
   normalizeCode,
   randomPass
 } from '../../lib/room/view';
-import { findRuleName } from '../../lib/rule';
+import { type Rule, resolveDefaultRule } from '../../lib/rule';
 import { windsOf } from '../../lib/table';
 import { Button } from '../ui/Button';
 import { ConfigItem } from '../ui/ConfigItem';
+import { RulePicker } from '../ui/RulePicker';
 import { Segment } from '../ui/Segment';
+import { Switch } from '../ui/Switch';
 import { Confirm } from './Modal';
 import { rememberPass } from './pass';
 import { ErrorText, inputBaseClasses, inputClasses } from './ui';
@@ -45,65 +47,30 @@ export const Lobby: FC = () => {
   );
 };
 
-const NumberField: FC<{
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  step?: number;
-}> = ({ label, value, onChange, step = 100 }) => (
-  <ConfigItem label={label}>
-    <input
-      type="number"
-      inputMode="numeric"
-      className={inputClasses}
-      value={value}
-      step={step}
-      onChange={e => onChange(e.target.value)}
-    />
-  </ConfigItem>
-);
-
 const CreateForm: FC = () => {
   const { t } = useTranslation();
   const { client } = useRoom();
-  const [{ currentRule, savedRules }] = useStore();
-  const defaults = defaultRoomConfig(currentRule);
-  const players = currentRule.players;
-  const ruleName =
-    findRuleName(savedRules, currentRule) ?? t('settings.untitled-rule');
+  const [{ currentRule, savedRules, defaultRuleNames }] = useStore();
+  // ルームのルールと人数は、ここで選ぶ。計算画面のルールは変わらない。
+  // 仕様: docs/spec/room-rule.md#ルーム作成画面
+  const [rule, setRule] = useState<Rule>(currentRule);
+  const players = rule.players;
 
   const [name, setName] = useState('');
   const [seat, setSeat] = useState(0);
   const [pass, setPass] = useState(randomPass);
-  const [length, setLength] = useState(defaults.length);
-  const [start, setStart] = useState(String(defaults.startPoints));
-  const [ret, setRet] = useState(String(defaults.returnPoints));
-  const [uma, setUma] = useState(defaults.uma.map(String));
-  const [noten, setNoten] = useState(String(defaults.notenPenalty));
-  const [bustEnds, setBustEnds] = useState(defaults.bustEnds);
+  const [length, setLength] = useState(defaultRoomConfig(rule).length);
+  const [bustEnds, setBustEnds] = useState(rule.bustEnds);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // メイン画面で選んでいる人数が変わったら、標準の設定に戻す。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 人数が変わったときだけ
-  useEffect(() => {
-    const d = defaultRoomConfig(currentRule);
-    setStart(String(d.startPoints));
-    setRet(String(d.returnPoints));
-    setUma(d.uma.map(String));
-    setNoten(String(d.notenPenalty));
-    setSeat(0);
-  }, [players]);
-
-  const config = {
-    rule: currentRule,
-    length,
-    startPoints: Number(start),
-    returnPoints: Number(ret),
-    uma: uma.map(Number),
-    notenPenalty: Number(noten),
-    bustEnds
+  const chooseRule = (next: Rule) => {
+    setRule(next);
+    setBustEnds(next.bustEnds);
+    if (next.players !== players) setSeat(0);
   };
+
+  const config = { ...defaultRoomConfig(rule), length, bustEnds };
   const validConfig = validateRoomConfig(config) !== null;
   const trimmed = name.trim();
   const validName = trimmed.length >= 1 && [...trimmed].length <= nameMaxLength;
@@ -120,11 +87,6 @@ const CreateForm: FC = () => {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="text-sm text-neutral-600 dark:text-neutral-400">
-        {t('room.rule-fixed', { rule: ruleName })}
-        {' · '}
-        {t('settings.players-count', { count: players })}
-      </div>
       <ConfigItem label={t('room.your-name')}>
         <input
           className={inputClasses}
@@ -133,6 +95,53 @@ const CreateForm: FC = () => {
           onChange={e => setName(e.target.value)}
         />
       </ConfigItem>
+      <ConfigItem label={t('settings.room-players')}>
+        <Segment
+          items={([4, 3] as const).map(count =>
+            t('settings.players-count', { count })
+          )}
+          index={players === 4 ? 0 : 1}
+          onChange={i => {
+            const next = i === 0 ? 4 : 3;
+            if (next !== players)
+              chooseRule(
+                resolveDefaultRule(savedRules, defaultRuleNames, next).rule
+              );
+          }}
+        />
+      </ConfigItem>
+      <ConfigItem label={t('settings.room-rule')}>
+        <RulePicker
+          rule={rule}
+          savedRules={savedRules}
+          defaultRuleNames={defaultRuleNames}
+          onSelect={chooseRule}
+        />
+      </ConfigItem>
+      {/* 選んだルールの値。ここでは変えられない（設定のルールで編集する）。 */}
+      <dl
+        data-room-rule-summary
+        className="grid grid-cols-2 gap-x-3 gap-y-0.5 text-sm text-neutral-700 dark:text-neutral-300"
+      >
+        <dt>{t('room.start-points')}</dt>
+        <dd className="text-right">{rule.startPoints}</dd>
+        <dt>{t('room.return-points')}</dt>
+        <dd className="text-right">{rule.returnPoints}</dd>
+        <dt>{t('room.uma')}</dt>
+        <dd className="text-right">
+          {rule.uma.map(u => (u > 0 ? `+${u}` : String(u))).join(' ')}
+        </dd>
+        <dt>{t('room.noten-penalty')}</dt>
+        <dd className="text-right">{rule.notenPenalty}</dd>
+      </dl>
+      <div className="flex min-h-11 items-center gap-3">
+        <span className="flex-1">{t('room.bust-ends')}</span>
+        <Switch
+          checked={bustEnds}
+          label={t('room.bust-ends')}
+          onChange={setBustEnds}
+        />
+      </div>
       <ConfigItem label={t('room.your-seat')}>
         <Segment
           items={windsOf(players).map(w => t(`table-settings.${w}`))}
@@ -145,51 +154,6 @@ const CreateForm: FC = () => {
           items={[t('room.tonpu'), t('room.tonnan')]}
           index={length === 'tonpu' ? 0 : 1}
           onChange={i => setLength(i === 0 ? 'tonpu' : 'tonnan')}
-        />
-      </ConfigItem>
-      <div className="flex gap-2">
-        <div className="flex-1">
-          <NumberField
-            label={t('room.start-points')}
-            value={start}
-            onChange={setStart}
-          />
-        </div>
-        <div className="flex-1">
-          <NumberField
-            label={t('room.return-points')}
-            value={ret}
-            onChange={setRet}
-          />
-        </div>
-      </div>
-      <ConfigItem label={t('room.uma')}>
-        <div className="flex gap-2">
-          {uma.map((u, i) => (
-            <input
-              key={i}
-              type="number"
-              inputMode="numeric"
-              className={inputClasses}
-              value={u}
-              aria-label={t('room.uma-rank', { count: i + 1 })}
-              onChange={e =>
-                setUma(uma.map((x, j) => (j === i ? e.target.value : x)))
-              }
-            />
-          ))}
-        </div>
-      </ConfigItem>
-      <NumberField
-        label={t('room.noten-penalty')}
-        value={noten}
-        onChange={setNoten}
-      />
-      <ConfigItem label={t('room.bust-ends')}>
-        <Segment
-          items={[t('settings.off'), t('settings.on')]}
-          index={bustEnds ? 1 : 0}
-          onChange={i => setBustEnds(i === 1)}
         />
       </ConfigItem>
       <ConfigItem label={t('room.passphrase')}>

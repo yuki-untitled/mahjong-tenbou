@@ -28,6 +28,10 @@ describe('compareRules', () => {
       else if (key === 'doubleWindFu') other.doubleWindFu = 4;
       else if (key === 'players') other.players = 3;
       else if (key === 'tsumoSettlement') other.tsumoSettlement = 'north-split';
+      else if (key === 'startPoints') other.startPoints = 26000;
+      else if (key === 'returnPoints') other.returnPoints = 35000;
+      else if (key === 'uma') other.uma = [20, 10, -10, -20];
+      else if (key === 'notenPenalty') other.notenPenalty = 1000;
       else throw new Error(`Unhandled key in test: ${key}`);
       expect(compareRules(defaultRule, other)).toBe(false);
     }
@@ -105,6 +109,13 @@ describe('プリセット', () => {
       pureChurenDoubleYakuman: true
     }
   };
+  // 仕様: docs/spec/room-rule.md#標準値とプリセットの値
+  const fourPlayerUma: Record<string, number[]> = {
+    'Mリーグ (M.LEAGUE)': [30, 10, -10, -30],
+    '天鳳 赤あり (Tenhou with red)': [20, 10, -10, -20],
+    '天鳳 赤なし (Tenhou without red)': [20, 10, -10, -20],
+    '雀魂 -じゃんたま- (Mahjong Soul)': [15, 5, -5, -15]
+  };
   test('標準のプリセットは、変更前と同じ値（のちに足した項目は標準値）', () => {
     const withAdded = Object.fromEntries(
       Object.entries(original).map(([name, r]) => [
@@ -116,7 +127,12 @@ describe('プリセット', () => {
           players: 4,
           tsumoSettlement: 'tsumo-loss',
           noHatsuRyuisoDoubleYakuman: false,
-          sukantsuDoubleYakuman: false
+          sukantsuDoubleYakuman: false,
+          startPoints: 25000,
+          returnPoints: 30000,
+          notenPenalty: 3000,
+          bustEnds: true,
+          uma: fourPlayerUma[name]
         }
       ])
     );
@@ -133,6 +149,53 @@ describe('プリセット', () => {
     expect(
       findRuleName(initialState.savedRules, createRule({ honbaBonus: 500 }))
     ).toBeUndefined();
+  });
+});
+
+describe('対局の項目', () => {
+  // 仕様: docs/spec/room-rule.md#ルールの新しい項目
+  test('3 人のプリセットの値', () => {
+    const t = initialState.savedRules['天鳳 三麻 (Tenhou 3-player)'];
+    const m = initialState.savedRules['雀魂 三麻 (Mahjong Soul 3-player)'];
+    for (const r of [t, m]) {
+      expect(r).toMatchObject({
+        startPoints: 35000,
+        returnPoints: 40000,
+        notenPenalty: 2000,
+        bustEnds: true
+      });
+    }
+    expect(t?.uma).toEqual([20, 0, -20]);
+    expect(m?.uma).toEqual([15, 0, -15]);
+  });
+
+  test('人数が 3 人のルールを作ると、3 人の標準値（ウマは 3 つ）', () => {
+    expect(createRule({ players: 3 })).toMatchObject({
+      startPoints: 35000,
+      uma: [15, 0, -15]
+    });
+    expect(withPlayers(createRule(), 3).uma).toHaveLength(3);
+    expect(withPlayers(createRule({ players: 3 }), 4).uma).toHaveLength(4);
+  });
+
+  test('保存データの不正な値は、その人数の標準値で補う', () => {
+    const raw = {
+      startPoints: 150,
+      returnPoints: 31000,
+      uma: [20, 10, -10, -10],
+      notenPenalty: 20000,
+      bustEnds: 'yes'
+    };
+    expect(sanitizeRule(raw)).toMatchObject({
+      startPoints: 25000,
+      returnPoints: 31000,
+      uma: [30, 10, -10, -30],
+      notenPenalty: 3000,
+      bustEnds: true
+    });
+    expect(sanitizeRule({ players: 3, uma: [20, 10, -10, -20] }).uma).toEqual([
+      15, 0, -15
+    ]);
   });
 });
 

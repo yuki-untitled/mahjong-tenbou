@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { FC } from 'react';
+import { type FC, useEffect, useState } from 'react';
 import { MdChevronRight } from 'react-icons/md';
 import { Segment } from './Segment';
 import { Switch } from './Switch';
@@ -140,3 +140,113 @@ export const SettingsSegmentRow: FC<{
     />
   </div>
 );
+
+const inputClasses =
+  'min-h-9 rounded-md border bg-white px-2 text-right transition focus:outline-none focus:ring-2 dark:bg-black';
+const okBorder = 'border-neutral-300 dark:border-neutral-700';
+const badBorder =
+  'border-red-500 text-red-700 dark:border-red-400 dark:text-red-300';
+
+const parseInteger = (text: string): number | undefined =>
+  /^[+-]?\d+$/.test(text.trim()) ? Number(text) : undefined;
+
+/**
+ * 数字を入力する行。正しい値のときだけ onChange を呼び、正しくない間は欄を赤くして、直前の値を保つ。
+ * 仕様: docs/spec/room-rule.md#設定画面での編集
+ */
+export const SettingsNumberRow: FC<{
+  label: string;
+  value: number;
+  step?: number;
+  /** 入力した値が正しいか */
+  valid: (n: number) => boolean;
+  onChange: (n: number) => void;
+}> = ({ label, value, step = 100, valid, onChange }) => {
+  const [text, setText] = useState(String(value));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 外から値が変わったときだけ、欄を合わせる
+  useEffect(() => {
+    if (parseInteger(text) !== value) setText(String(value));
+  }, [value]);
+  const n = parseInteger(text);
+  const ok = n !== undefined && valid(n);
+  return (
+    <label className={`${rowClasses} cursor-text`} data-settings-row="number">
+      <span className="flex-1">{label}</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        step={step}
+        className={`${inputClasses} w-28 ${ok ? okBorder : badBorder}`}
+        aria-invalid={!ok}
+        value={text}
+        onChange={e => {
+          setText(e.target.value);
+          const v = parseInteger(e.target.value);
+          if (v !== undefined && valid(v)) onChange(v);
+        }}
+      />
+    </label>
+  );
+};
+
+/** ウマの行。順位ごとの欄を並べる。合計が 0 でないときは、行を赤くしてルールには反映しない。 */
+export const SettingsUmaRow: FC<{
+  label: string;
+  rankLabel: (rank: number) => string;
+  sumHint: string;
+  values: number[];
+  valid: (uma: number[]) => boolean;
+  onChange: (uma: number[]) => void;
+}> = ({ label, rankLabel, sumHint, values, valid, onChange }) => {
+  const [texts, setTexts] = useState(values.map(String));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 外から値が変わったときだけ、欄を合わせる
+  useEffect(() => {
+    const parsed = texts.map(parseInteger);
+    if (
+      parsed.length !== values.length ||
+      parsed.some((v, i) => v !== values[i])
+    )
+      setTexts(values.map(String));
+  }, [values.join(',')]);
+  const parsed = texts.map(parseInteger);
+  const ok =
+    parsed.length === values.length &&
+    parsed.every((v): v is number => v !== undefined) &&
+    valid(parsed as number[]);
+  return (
+    <div
+      className="flex min-h-11 flex-col gap-1.5 px-3 py-2"
+      data-settings-row="uma"
+    >
+      <span>{label}</span>
+      <div className="flex gap-2">
+        {texts.map((text, i) => (
+          <input
+            key={i}
+            type="text"
+            inputMode="numeric"
+            className={`${inputClasses} w-0 flex-1 ${ok ? okBorder : badBorder}`}
+            aria-label={rankLabel(i + 1)}
+            aria-invalid={!ok}
+            value={text}
+            onChange={e => {
+              const next = texts.map((x, j) => (j === i ? e.target.value : x));
+              setTexts(next);
+              const nums = next.map(parseInteger);
+              if (
+                nums.every((v): v is number => v !== undefined) &&
+                valid(nums as number[])
+              )
+                onChange(nums as number[]);
+            }}
+          />
+        ))}
+      </div>
+      {!ok && (
+        <span className="text-xs text-red-700 dark:text-red-300">
+          {sumHint}
+        </span>
+      )}
+    </div>
+  );
+};

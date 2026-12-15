@@ -321,6 +321,11 @@ translation:
     default-3: "Default for 3-player"
     default-badge: "Default"
     set-default: "Set as default"
+    group-room: "Game room"
+    room-rule: "Rule"
+    room-players: "Players"
+    uma-sum: "Uma must add up to 0"
+    invalid-value: "Invalid value"
     on: On
     off: Off
     red-m: Red 5m

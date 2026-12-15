@@ -30,7 +30,58 @@ export interface Rule {
   players: 3 | 4;
   /** 3 人麻雀のツモ精算。ツモ損: 欠けた 1 人分は受け取れない。北家折半: 欠けた 1 人分を支払者 2 人で折半する。 */
   tsumoSettlement: 'tsumo-loss' | 'north-split';
+  // 対局ルームの精算と終局に使う項目。点数計算には影響しない。
+  // 仕様: docs/spec/room-rule.md#ルールの新しい項目
+  /** 開始点 */
+  startPoints: number;
+  /** 返し点 */
+  returnPoints: number;
+  /** 順位ごとのウマ（1 位から。単位は 1000 点）。人数分で、合計 0。 */
+  uma: number[];
+  /** ノーテン罰符（場の合計） */
+  notenPenalty: number;
+  /** トビ終了（持ち点が 0 点未満の人が出たら終局にするか） */
+  bustEnds: boolean;
 }
+
+/** 対局の項目。 */
+export type RoomFields = Pick<
+  Rule,
+  'startPoints' | 'returnPoints' | 'uma' | 'notenPenalty' | 'bustEnds'
+>;
+
+/** 人数ごとの、対局の項目の標準値。 */
+// 仕様: docs/spec/room-rule.md#標準値とプリセットの値
+export const standardRoomFields: Record<Rule['players'], RoomFields> = {
+  4: {
+    startPoints: 25000,
+    returnPoints: 30000,
+    uma: [30, 10, -10, -30],
+    notenPenalty: 3000,
+    bustEnds: true
+  },
+  3: {
+    startPoints: 35000,
+    returnPoints: 40000,
+    uma: [15, 0, -15],
+    notenPenalty: 2000,
+    bustEnds: true
+  }
+};
+
+const isInt = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isInteger(v);
+/** 100 点単位で、min 以上 max 以下か。 */
+export const isValidPoints = (v: unknown, min: number, max: number): boolean =>
+  isInt(v) && v >= min && v <= max && v % 100 === 0;
+export const isValidStartPoints = (v: unknown) => isValidPoints(v, 100, 200000);
+export const isValidNotenPenalty = (v: unknown) => isValidPoints(v, 0, 10000);
+/** 人数分の整数（各 −100〜100）で、合計 0 か。 */
+export const isValidUma = (v: unknown, players: Rule['players']): boolean =>
+  Array.isArray(v) &&
+  v.length === players &&
+  v.every(u => isInt(u) && u >= -100 && u <= 100) &&
+  v.reduce((a: number, b: number) => a + b, 0) === 0;
 
 /** 標準のルール（M リーグ）。 */
 export const defaultRule: Rule = {
@@ -49,7 +100,8 @@ export const defaultRule: Rule = {
   openRiichi: false,
   openRiichiExemptsRiichiDiscarder: false,
   players: 4,
-  tsumoSettlement: 'tsumo-loss'
+  tsumoSettlement: 'tsumo-loss',
+  ...standardRoomFields[4]
 };
 
 type DeepPartial<T> = {
@@ -65,25 +117,32 @@ export const normalizeRule = (rule: Rule): Rule =>
     ? { ...rule, red: { ...rule.red, m: 0 } }
     : rule;
 
-/** 人数を切り替えたルールを返す。4 人に戻すとき、赤五萬が 0 枚なら標準の枚数に戻す。 */
+/**
+ * 人数を切り替えたルールを返す。4 人に戻すとき、赤五萬が 0 枚なら標準の枚数に戻す。
+ * 対局の項目（ウマの数など）は、新しい人数の標準値にする。
+ */
 // 仕様: docs/spec/sanma.md#人数の切り替え
 export const withPlayers = (rule: Rule, players: Rule['players']): Rule =>
   normalizeRule({
     ...rule,
     players,
+    ...standardRoomFields[players],
     red: {
       ...rule.red,
       m: players === 4 && rule.red.m === 0 ? defaultRule.red.m : rule.red.m
     }
   });
 
-/** 標準のルールとの差分から、ルールを作る。 */
-export const createRule = (diff: DeepPartial<Rule> = {}): Rule =>
+/** 標準のルールとの差分から、ルールを作る。人数が 3 人のときの対局の項目は、3 人の標準値。 */
+export const createRule = (
+  diff: DeepPartial<Omit<Rule, 'uma'>> & { uma?: number[] } = {}
+): Rule =>
   normalizeRule({
     ...defaultRule,
+    ...(diff.players === 3 ? standardRoomFields[3] : {}),
     ...diff,
     red: { ...defaultRule.red, ...diff.red }
-  });
+  } as Rule);
 
 /** 選択肢が決まっている数値の項目の、取りうる値。ここに無い項目は、型だけを検査する。 */
 const allowedValues: { [K in keyof Rule]?: readonly unknown[] } = {
@@ -94,6 +153,23 @@ const allowedValues: { [K in keyof Rule]?: readonly unknown[] } = {
 };
 const redCounts = [0, 1, 2, 3, 4];
 
+export const roomFieldKeys: (keyof RoomFields)[] = [
+  'startPoints',
+  'returnPoints',
+  'uma',
+  'notenPenalty',
+  'bustEnds'
+];
+
+/** ルールから、対局の項目だけを取り出す。 */
+export const roomFieldsOf = (rule: Rule): RoomFields => ({
+  startPoints: rule.startPoints,
+  returnPoints: rule.returnPoints,
+  uma: [...rule.uma],
+  notenPenalty: rule.notenPenalty,
+  bustEnds: rule.bustEnds
+});
+
 /** 保存データなど、信頼できない値から、ルールを復元する。欠けた項目・不正な値は、標準のルールで補う。 */
 export const sanitizeRule = (
   raw: unknown,
@@ -101,8 +177,18 @@ export const sanitizeRule = (
 ): Rule => {
   if (!isRecord(raw)) return fallback;
   const ret: Record<string, unknown> = {};
+  const players = allowedValues.players?.includes(raw.players)
+    ? (raw.players as Rule['players'])
+    : fallback.players;
+  // 対局の項目が欠けているとき・不正なときは、そのルールの人数の標準値で補う。
+  // 仕様: docs/spec/room-rule.md#ルールの新しい項目
+  const roomFallback: RoomFields =
+    players === fallback.players ? fallback : standardRoomFields[players];
   for (const [key, def] of Object.entries(fallback)) {
     const v = raw[key];
+    if (roomFieldKeys.includes(key as keyof RoomFields)) {
+      continue;
+    }
     if (key === 'red') {
       const r = isRecord(v) ? v : {};
       ret[key] = Object.fromEntries(
@@ -119,6 +205,16 @@ export const sanitizeRule = (
         typeof allowed === 'undefined' || allowed.includes(v) ? v : def;
     }
   }
+  const pick = <K extends keyof RoomFields>(
+    key: K,
+    valid: (v: unknown) => boolean
+  ): RoomFields[K] =>
+    valid(raw[key]) ? (raw[key] as RoomFields[K]) : roomFallback[key];
+  ret.startPoints = pick('startPoints', isValidStartPoints);
+  ret.returnPoints = pick('returnPoints', isValidStartPoints);
+  ret.uma = pick('uma', v => isValidUma(v, players));
+  ret.notenPenalty = pick('notenPenalty', isValidNotenPenalty);
+  ret.bustEnds = pick('bustEnds', v => typeof v === 'boolean');
   return normalizeRule(ret as unknown as Rule);
 };
 
@@ -127,7 +223,9 @@ export const compareRules = (a: Rule, b: Rule): boolean =>
   (Object.keys(defaultRule) as (keyof Rule)[]).every(key =>
     key === 'red'
       ? a.red.m === b.red.m && a.red.p === b.red.p && a.red.s === b.red.s
-      : a[key] === b[key]
+      : key === 'uma'
+        ? a.uma.length === b.uma.length && a.uma.every((u, i) => u === b.uma[i])
+        : a[key] === b[key]
   );
 
 /** 保存済みルールの中から、現在のルールと同じものの名前を返す。無ければ undefined。 */
@@ -152,17 +250,20 @@ export const rulesForPlayers = (
 export const presetRules: { [name: string]: Rule } = {
   'Mリーグ (M.LEAGUE)': createRule(),
   '天鳳 赤あり (Tenhou with red)': createRule({
+    uma: [20, 10, -10, -20],
     roundedMangan: false,
     doubleWindFu: 4,
     accumlatedYakuman: true
   }),
   '天鳳 赤なし (Tenhou without red)': createRule({
+    uma: [20, 10, -10, -20],
     red: { m: 0, p: 0, s: 0 },
     roundedMangan: false,
     doubleWindFu: 4,
     accumlatedYakuman: true
   }),
   '雀魂 -じゃんたま- (Mahjong Soul)': createRule({
+    uma: [15, 5, -5, -15],
     roundedMangan: false,
     doubleWindFu: 4,
     accumlatedYakuman: true,
@@ -173,6 +274,7 @@ export const presetRules: { [name: string]: Rule } = {
   }),
   '天鳳 三麻 (Tenhou 3-player)': createRule({
     players: 3,
+    uma: [20, 0, -20],
     red: { m: 0, p: 2, s: 1 },
     roundedMangan: false,
     doubleWindFu: 4,

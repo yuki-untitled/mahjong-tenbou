@@ -14,8 +14,13 @@ import {
 } from '../input';
 import {
   type DefaultRuleNames,
+  type Rule,
+  compareRules,
   defaultRule,
   isSanma,
+  presetRules,
+  roomFieldKeys,
+  roomFieldsOf,
   sanitizeRule
 } from '../rule';
 import { type Table, type Wind, winds } from '../table';
@@ -216,6 +221,26 @@ const sanitizeScreen = (
   };
 };
 
+/** 保存データのルールが、対局の項目（開始点など）を 1 つも持たない（この版より前に保存した）か。 */
+const isLegacyRule = (raw: unknown): boolean =>
+  isRecord(raw) && roomFieldKeys.every(k => !(k in raw));
+
+/**
+ * この版より前に保存したルールに、標準のプリセットの対局の項目を補う。
+ * 保存済みルールは、名前が標準のプリセットと同じとき。現在のルールは、ほかの項目が標準のプリセットと同じとき。
+ */
+// 仕様: docs/spec/room-rule.md#ルールの新しい項目
+const adoptPresetRoomFields = (rule: Rule, name?: string): Rule => {
+  const candidates =
+    name === undefined
+      ? Object.values(presetRules)
+      : [presetRules[name]].filter((p): p is Rule => p !== undefined);
+  const preset = candidates.find(p =>
+    compareRules({ ...rule, ...roomFieldsOf(p) }, p)
+  );
+  return preset === undefined ? rule : { ...rule, ...roomFieldsOf(preset) };
+};
+
 /** 人数ごとのデフォルトのルールの名前を復元する。文字列でない・空の値は、指定なしにする。 */
 // 仕様: docs/spec/default-rules.md#受入基準
 const sanitizeDefaultRuleNames = (raw: unknown): DefaultRuleNames => {
@@ -234,7 +259,9 @@ const sanitizeDefaultRuleNames = (raw: unknown): DefaultRuleNames => {
 export const sanitizeState = (raw: unknown): AppState => {
   if (!isRecord(raw)) return initialState;
   const d = initialState;
-  const currentRule = sanitizeRule(raw.currentRule);
+  const currentRule = isLegacyRule(raw.currentRule)
+    ? adoptPresetRoomFields(sanitizeRule(raw.currentRule))
+    : sanitizeRule(raw.currentRule);
   const input = sanitizeInput(raw.input, currentRule);
   return {
     ...sanitizeScreen(raw.currentScreen, raw.currentRulebookTab),
@@ -250,7 +277,12 @@ export const sanitizeState = (raw: unknown): AppState => {
       ? Object.fromEntries(
           Object.entries(raw.savedRules)
             .filter(([, v]) => isRecord(v))
-            .map(([name, v]) => [name, sanitizeRule(v, defaultRule)])
+            .map(([name, v]) => [
+              name,
+              isLegacyRule(v)
+                ? adoptPresetRoomFields(sanitizeRule(v, defaultRule), name)
+                : sanitizeRule(v, defaultRule)
+            ])
         )
       : d.savedRules,
     defaultRuleNames: sanitizeDefaultRuleNames(raw.defaultRuleNames),

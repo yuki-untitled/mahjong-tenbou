@@ -319,6 +319,11 @@ translation:
     default-3: "3인 기본 룰"
     default-badge: "기본"
     set-default: "기본 룰로 지정"
+    group-room: "대국"
+    room-rule: "룰"
+    room-players: "인원"
+    uma-sum: "마작 점수(우마)의 합을 0으로 하세요"
+    invalid-value: "값이 올바르지 않습니다"
     on: On
     off: Off
     red-m: 적 5만

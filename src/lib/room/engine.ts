@@ -35,27 +35,17 @@ export type ApplyResult =
 
 const fail = (error: RoomErrorCode): ApplyResult => ({ ok: false, error });
 
-/** ルールの標準値（仕様の「ルームの作成」の表）。 */
-export const defaultRoomConfig = (rule: Rule): RoomConfig =>
-  rule.players === 3
-    ? {
-        rule,
-        length: 'tonnan',
-        startPoints: 35000,
-        returnPoints: 40000,
-        uma: [15, 0, -15],
-        notenPenalty: 2000,
-        bustEnds: true
-      }
-    : {
-        rule,
-        length: 'tonnan',
-        startPoints: 25000,
-        returnPoints: 30000,
-        uma: [20, 10, -10, -20],
-        notenPenalty: 3000,
-        bustEnds: true
-      };
+/** ルールの値から作る、ルームの設定の初期値。長さは東南戦。 */
+// 仕様: docs/spec/room-rule.md#ルーム作成画面
+export const defaultRoomConfig = (rule: Rule): RoomConfig => ({
+  rule,
+  length: 'tonnan',
+  startPoints: rule.startPoints,
+  returnPoints: rule.returnPoints,
+  uma: [...rule.uma],
+  notenPenalty: rule.notenPenalty,
+  bustEnds: rule.bustEnds
+});
 
 const isInt = (v: unknown): v is number =>
   typeof v === 'number' && Number.isInteger(v);
