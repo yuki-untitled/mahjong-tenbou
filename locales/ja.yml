@@ -373,6 +373,8 @@ translation:
     score: 点数
     show-bazoro: 場ゾロを表示
     about: 情報
+    changelog: "更新履歴"
+    changelog-note: "各版の更新内容です。内容は日本語で表示します。"
   about:
     license: この Web アプリケーションは <1>The MIT License</1> の下でライセンスされています。本アプリケーションの作者は、本アプリケーションに関しての責任を負わないものとします。
     credit: 麻雀牌の画像は <1>FluffyStuff/riichi-mahjong-tiles</1> のものを使用しています (<2>CC BY</2>) 。
@@ -405,6 +407,10 @@ translation:
     regenerate: 再生成
     invalid-config: 設定に誤りがあります。点数は 100 点単位、ウマの合計は 0 にしてください。
     room-code: ルームコード
+    paste-hint: "招待文を貼り付けると、ルームコードと合言葉が入ります"
+    invite-switch-title: "別のルームの招待"
+    invite-switch-message: "別のルームの招待が届きました。今のルームから出て参加しますか?"
+    invite-switch-confirm: "出て参加する"
     check-room: ルームを確認
     choose-seat: 席を選んでください
     empty-seat: 空席

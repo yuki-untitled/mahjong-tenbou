@@ -12,12 +12,13 @@ import type { Table } from '../table';
 export const rulebookTabs = ['rules', 'scoring-table', 'yaku-list'] as const;
 export type RulebookTab = (typeof rulebookTabs)[number];
 
-/** 設定画面の画面。一覧・詳細 3 つ・デフォルトのルールの選択 2 つ。仕様: docs/spec/settings.md#構成 */
+/** 設定画面の画面。一覧・詳細 4 つ・デフォルトのルールの選択 2 つ。仕様: docs/spec/settings.md#構成 */
 export const settingsPages = [
   'list',
   'rule',
   'appearance',
   'about',
+  'changelog',
   'default-4',
   'default-3'
 ] as const;

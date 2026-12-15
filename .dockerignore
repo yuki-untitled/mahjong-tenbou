@@ -14,3 +14,4 @@ wasm/decomposer/pkg
 Dockerfile
 compose.yml
 .dockerignore
+!CHANGELOG.md

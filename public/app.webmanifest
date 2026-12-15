@@ -6,6 +6,12 @@
   "dir": "ltr",
   "lang": "ja-JP",
   "start_url": ".",
+  "id": "/",
+  "scope": "/",
+  "handle_links": "preferred",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "theme_color": "#0b7a90",
   "background_color": "#020b18",
   "orientation": "portrait",

@@ -45,6 +45,24 @@ export const parseInviteHash = (
   return { code: m[1] as string, pass: m[2] ?? '' };
 };
 
+const inviteTextPattern = new RegExp(
+  `#/room/([${roomCodeAlphabet}]{${roomCodeLength}})(?![${roomCodeAlphabet}])(?:\\?pass=([0-9]{${passphraseLength}})(?![0-9]))?`,
+  'i'
+);
+
+/**
+ * 貼り付けた文（招待文全体・リンクだけ）から、招待リンクのルームコードと合言葉を取り出す。
+ * リンクを含まない文は null。
+ */
+// 仕様: docs/spec/pwa-invite-link.md#招待文の貼り付けで入力する
+export const extractInvite = (
+  text: string
+): { code: string; pass: string } | null => {
+  const m = inviteTextPattern.exec(text);
+  if (m === null) return null;
+  return { code: (m[1] as string).toUpperCase(), pass: m[2] ?? '' };
+};
+
 /** 入力されたルームコードを、検索しやすい形（大文字・空白なし）にそろえる。 */
 export const normalizeCode = (s: string): string =>
   s.replace(/\s/g, '').toUpperCase();

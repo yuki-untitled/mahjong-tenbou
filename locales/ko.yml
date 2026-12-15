@@ -373,6 +373,8 @@ translation:
     score: 점수
     show-bazoro: 바조로 표시
     about: About
+    changelog: "업데이트 내역"
+    changelog-note: "버전별 업데이트 내용입니다. 내용은 일본어로 표시됩니다."
   about:
     license: 이 앱은 <1>The MIT License</1>에 따라 라이센스가 부여되며, 우리는 이 앱에 대해 어떠한 책임도 지지 않습니다.
     credit: 마작 타일 이미지는 <1>FluffyStuff/riichi-mahjong-tiles</1>에서 가져온 것입니다. (<2>CC BY</2>).
@@ -405,6 +407,10 @@ translation:
     regenerate: 다시 생성
     invalid-config: 설정이 올바르지 않습니다. 점수는 100점 단위, 우마의 합계는 0이어야 합니다.
     room-code: 방 코드
+    paste-hint: "초대 문구를 붙여넣으면 방 코드와 비밀번호가 입력됩니다"
+    invite-switch-title: "다른 방의 초대"
+    invite-switch-message: "다른 방의 초대가 도착했습니다. 지금 방에서 나가 참가할까요?"
+    invite-switch-confirm: "나가서 참가"
     check-room: 방 확인
     choose-seat: 자리를 선택하세요
     empty-seat: 빈 자리

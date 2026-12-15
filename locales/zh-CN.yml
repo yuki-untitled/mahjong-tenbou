@@ -373,6 +373,8 @@ translation:
     score: 分数
     show-bazoro: 顯示場ゾロ
     about: 关于
+    changelog: "更新记录"
+    changelog-note: "各版本的更新内容。内容以日语显示。"
   about:
     license: 这个 APP 使用了 <1>The MIT License</1>。由这个 APP 引起的纠纷和造成的一切后果，其责任与本作者无关。
     credit: 麻将牌的图像属于 <1>FluffyStuff/riichi-mahjong-tiles</1> (<2>CC BY</2>) 。
@@ -405,6 +407,10 @@ translation:
     regenerate: 重新生成
     invalid-config: 设置有误。点数须为 100 的倍数，马点之和须为 0。
     room-code: 房间代码
+    paste-hint: "粘贴邀请文字，即可填入房间代码和口令"
+    invite-switch-title: "另一个房间的邀请"
+    invite-switch-message: "收到了另一个房间的邀请。要退出当前房间并加入吗？"
+    invite-switch-confirm: "退出并加入"
     check-room: 确认房间
     choose-seat: 请选择座位
     empty-seat: 空位

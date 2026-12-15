@@ -2,22 +2,30 @@ import type { FC, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import { IoMdDesktop } from 'react-icons/io';
-import { MdArrowBackIosNew, MdChecklist, MdInfo } from 'react-icons/md';
+import {
+  MdArrowBackIosNew,
+  MdChecklist,
+  MdHistory,
+  MdInfo
+} from 'react-icons/md';
+import packageJSON from '../../package.json';
 import { useStore } from '../contexts/store';
 import { useUpdateAvailable } from '../hooks/update';
 import { findRuleName } from '../lib/rule';
 import type { SettingsPage } from '../lib/store/state';
 import { About } from './About';
 import { AppearanceSettings } from './AppearanceSettings';
+import { Changelog } from './Changelog';
 import { DefaultRulePage } from './DefaultRulePage';
 import { RuleSettings } from './RuleSettings';
 import { SettingsGroup, SettingsRow } from './ui/SettingsList';
 
-type Section = 'rule' | 'appearance' | 'about';
+type Section = 'rule' | 'appearance' | 'about' | 'changelog';
 const sections: { id: Section; icon: IconType }[] = [
   { id: 'rule', icon: MdChecklist },
   { id: 'appearance', icon: IoMdDesktop },
-  { id: 'about', icon: MdInfo }
+  { id: 'about', icon: MdInfo },
+  { id: 'changelog', icon: MdHistory }
 ];
 
 /** 開いている画面が属する、一覧の行。 */
@@ -49,7 +57,8 @@ export const Settings: FC = () => {
         data-update-dot
         className="size-2.5 rounded-full bg-emerald-500"
       />
-    ) : undefined
+    ) : undefined,
+    changelog: packageJSON.version
   };
   const go = (payload: SettingsPage) =>
     dispatch({ type: 'set-current-settings-page', payload });
@@ -102,6 +111,7 @@ export const Settings: FC = () => {
         {page === 'default-3' && <DefaultRulePage players={3} />}
         {page === 'appearance' && <AppearanceSettings />}
         {page === 'about' && <About />}
+        {page === 'changelog' && <Changelog />}
       </div>
     </div>
   );

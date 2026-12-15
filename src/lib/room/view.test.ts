@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import {
   diffFrom,
   displaySeats,
+  extractInvite,
   formatDiff,
   formatPoints,
   inviteLink,
@@ -170,5 +171,43 @@ describe('点数の見せ方', () => {
     expect(nextScoreView('from-top')).toBe('actual');
     expect(isScoreView('from-me')).toBe(true);
     expect(isScoreView('x')).toBe(false);
+  });
+});
+
+// 仕様: docs/spec/pwa-invite-link.md#招待文の貼り付けで入力する
+describe('招待文からの取り出し', () => {
+  const link = 'https://example.com/#/room/ABC234?pass=1234';
+  test('リンクだけ・招待文全体から、コードと合言葉を取り出す', () => {
+    const expected = { code: 'ABC234', pass: '1234' };
+    expect(extractInvite(link)).toEqual(expected);
+    for (const text of [
+      `麻雀の対局ルームに参加してください。\n参加リンク: ${link}\nルームコード: ABC234\n合言葉: 1234`,
+      `Please join my mahjong room.\nLink: ${link}\nRoom code: ABC234\nPassphrase: 1234`,
+      `마작 대국방에 참가해 주세요.\n링크: ${link}\n방 코드: ABC234`,
+      `请加入我的麻将房间。\n链接：${link}\n房间代码：ABC234`
+    ])
+      expect(extractInvite(text)).toEqual(expected);
+  });
+
+  test('合言葉のないリンクは、合言葉が空', () => {
+    expect(extractInvite('https://example.com/#/room/ABC234')).toEqual({
+      code: 'ABC234',
+      pass: ''
+    });
+  });
+
+  test('リンクを含まない文は null', () => {
+    for (const t of [
+      'ab c d',
+      'ABC234',
+      'ルームコード: ABC234 合言葉: 1234',
+      ''
+    ])
+      expect(extractInvite(t)).toBeNull();
+  });
+
+  test('コードが長すぎる・合言葉が 5 桁のときは、取り出さない部分がある', () => {
+    expect(extractInvite('https://x/#/room/ABC2345?pass=1234')).toBeNull();
+    expect(extractInvite('https://x/#/room/ABC234?pass=12345')?.pass).toBe('');
   });
 });

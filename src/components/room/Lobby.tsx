@@ -8,6 +8,7 @@ import { useStore } from '../../contexts/store';
 import { defaultRoomConfig, validateRoomConfig } from '../../lib/room/engine';
 import { nameMaxLength } from '../../lib/room/types';
 import {
+  extractInvite,
   isValidCode,
   isValidPass,
   normalizeCode,
@@ -30,6 +31,11 @@ export const Lobby: FC = () => {
   const [mode, setMode] = useState<'create' | 'join'>(
     invite === null ? 'create' : 'join'
   );
+  // 招待を受け取ったら、参加の画面にする。仕様: docs/spec/pwa-invite-link.md
+  const nonce = invite?.nonce ?? 0;
+  useEffect(() => {
+    if (nonce > 0) setMode('join');
+  }, [nonce]);
   return (
     <div className="mx-auto flex max-w-md flex-col gap-4 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))]">
       {state.lost !== null && (
@@ -42,7 +48,7 @@ export const Lobby: FC = () => {
         index={mode === 'create' ? 0 : 1}
         onChange={i => setMode(i === 0 ? 'create' : 'join')}
       />
-      {mode === 'create' ? <CreateForm /> : <JoinForm />}
+      {mode === 'create' ? <CreateForm /> : <JoinForm key={nonce} />}
     </div>
   );
 };
@@ -294,13 +300,27 @@ const JoinForm: FC = () => {
         <input
           className={`${inputClasses} font-mono uppercase`}
           value={rawCode}
-          maxLength={16}
+          maxLength={500}
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck={false}
           disabled={preview !== null}
           onChange={e => setRawCode(e.target.value)}
+          onPaste={e => {
+            // 招待リンクを含む文を貼り付けたときだけ、コードと合言葉を取り出す。
+            // 仕様: docs/spec/pwa-invite-link.md#招待文の貼り付けで入力する
+            const v = extractInvite(e.clipboardData.getData('text'));
+            if (v === null) return;
+            e.preventDefault();
+            setRawCode(v.code);
+            if (v.pass !== '') setPass(v.pass);
+          }}
         />
+        {preview === null && (
+          <div data-paste-hint className="mt-1 text-sm opacity-70">
+            {t('room.paste-hint')}
+          </div>
+        )}
       </ConfigItem>
       <ConfigItem label={t('room.passphrase')}>
         <input

@@ -375,6 +375,8 @@ translation:
     score: Score
     show-bazoro: Show Bazoro
     about: About
+    changelog: "Release notes"
+    changelog-note: "What changed in each version. The notes are in Japanese."
   about:
     license: This app is licensed under <1>The MIT License</1>. We assume no liability for this app.
     credit: The mahjong tile images are from <1>FluffyStuff/riichi-mahjong-tiles</1> (<2>CC BY</2>).
@@ -407,6 +409,10 @@ translation:
     regenerate: Regenerate
     invalid-config: The settings are invalid. Points must be multiples of 100 and the uma must sum to 0.
     room-code: Room Code
+    paste-hint: "Paste an invitation to fill in the room code and passphrase"
+    invite-switch-title: "Invitation to another room"
+    invite-switch-message: "You received an invitation to another room. Leave the current room and join it?"
+    invite-switch-confirm: "Leave and join"
     check-room: Check Room
     choose-seat: Choose a seat
     empty-seat: Empty
