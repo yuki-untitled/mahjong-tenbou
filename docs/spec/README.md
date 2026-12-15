@@ -30,6 +30,9 @@
 |---|---|
 | [bugs/fast-tap-wrong-tile.md](bugs/fast-tap-wrong-tile.md) | 素早いタップで、前の牌がもう一度入る |
 | [bugs/tap-handled-twice.md](bugs/tap-handled-twice.md) | 1 回のタップが 2 回処理される（抜きドラが 0 枚に戻らない・4 枚にできない） |
+| [bugs/room-invite-missing.md](bugs/room-invite-missing.md) | 対局ルームの待機画面に、招待（参加リンク）が表示されない |
+| [bugs/room-passphrase-field.md](bugs/room-passphrase-field.md) | 合言葉の欄が太く、「再生成」が 2 行になる |
+| [bugs/room-code-duplicate-input.md](bugs/room-code-duplicate-input.md) | ルームコードを英字で入力すると、文字が重複する |
 
 ## 書き方
 

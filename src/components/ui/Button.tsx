@@ -13,6 +13,8 @@ interface ButtonProps {
   color?: 'none' | 'danger' | undefined;
   disabled?: boolean | undefined;
   title?: string | undefined;
+  /** 文字がないボタンの名前（読み上げ用） */
+  label?: string | undefined;
   onClick?: (() => void) | undefined;
 }
 export const Button: FC<ButtonProps> = ({
@@ -21,6 +23,7 @@ export const Button: FC<ButtonProps> = ({
   color = 'none',
   disabled,
   title,
+  label,
   onClick = () => void 0
 }) => (
   <button
@@ -29,6 +32,7 @@ export const Button: FC<ButtonProps> = ({
     className={buttonClasses[color]}
     disabled={disabled}
     title={title}
+    aria-label={label}
     onClick={onClick}
   >
     {children}

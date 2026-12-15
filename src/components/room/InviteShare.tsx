@@ -1,5 +1,5 @@
 // 招待文のコピー・共有。
-// 仕様: docs/spec/game-room.md#ルームの作成
+// 仕様: docs/spec/game-room.md#ルームの作成, docs/spec/bugs/room-invite-missing.md
 import copy from 'copy-to-clipboard';
 import { type FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,12 +7,12 @@ import { IoMdCopy } from 'react-icons/io';
 import { MdIosShare } from 'react-icons/md';
 import { inviteLink } from '../../lib/room/view';
 import { Button } from '../ui/Button';
-import { recallPass } from './pass';
+import { usePass } from './pass';
 
 export const InviteShare: FC<{ code: string }> = ({ code }) => {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const pass = recallPass(code);
+  const pass = usePass(code);
   if (pass === null) return null;
   const base = `${location.origin}${location.pathname}`;
   const link = inviteLink(base, code, pass);

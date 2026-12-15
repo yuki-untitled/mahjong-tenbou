@@ -2,6 +2,7 @@
 // 仕様: docs/spec/game-room.md#ルームの作成, #参加
 import { type FC, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MdRefresh } from 'react-icons/md';
 import { useRoom } from '../../contexts/room';
 import { useStore } from '../../contexts/store';
 import { defaultRoomConfig, validateRoomConfig } from '../../lib/room/engine';
@@ -19,7 +20,7 @@ import { ConfigItem } from '../ui/ConfigItem';
 import { Segment } from '../ui/Segment';
 import { Confirm } from './Modal';
 import { rememberPass } from './pass';
-import { ErrorText, inputClasses } from './ui';
+import { ErrorText, inputBaseClasses, inputClasses } from './ui';
 
 export const Lobby: FC = () => {
   const { t } = useTranslation();
@@ -192,16 +193,21 @@ const CreateForm: FC = () => {
         />
       </ConfigItem>
       <ConfigItem label={t('room.passphrase')}>
-        <div className="flex gap-2">
+        {/* 仕様: docs/spec/bugs/room-passphrase-field.md */}
+        <div className="flex items-stretch gap-2">
           <input
-            className={inputClasses}
+            className={`${inputBaseClasses} w-28 text-center font-mono tracking-widest`}
             inputMode="numeric"
             maxLength={4}
             value={pass}
             onChange={e => setPass(e.target.value.replace(/\D/g, ''))}
           />
-          <Button onClick={() => setPass(randomPass())}>
-            {t('room.regenerate')}
+          <Button
+            title={t('room.regenerate')}
+            label={t('room.regenerate')}
+            onClick={() => setPass(randomPass())}
+          >
+            <MdRefresh size="1.25rem" />
           </Button>
         </div>
       </ConfigItem>
@@ -227,7 +233,11 @@ interface Preview {
 const JoinForm: FC = () => {
   const { t } = useTranslation();
   const { client, invite, clearInvite } = useRoom();
-  const [code, setCode] = useState(invite?.code ?? '');
+  // 入力の途中では、入力欄の中身を書き換えない（変換中の文字が重複するため）。
+  // 大文字にそろえた値は、確認・参加のときに使う。
+  // 仕様: docs/spec/bugs/room-code-duplicate-input.md
+  const [rawCode, setRawCode] = useState(invite?.code ?? '');
+  const code = normalizeCode(rawCode);
   const [pass, setPass] = useState(invite?.pass ?? '');
   const [preview, setPreview] = useState<Preview | null>(null);
   const [name, setName] = useState('');
@@ -282,11 +292,13 @@ const JoinForm: FC = () => {
       <ConfigItem label={t('room.room-code')}>
         <input
           className={`${inputClasses} font-mono uppercase`}
-          value={code}
-          maxLength={8}
+          value={rawCode}
+          maxLength={16}
           autoCapitalize="characters"
+          autoCorrect="off"
+          spellCheck={false}
           disabled={preview !== null}
-          onChange={e => setCode(normalizeCode(e.target.value))}
+          onChange={e => setRawCode(e.target.value)}
         />
       </ConfigItem>
       <ConfigItem label={t('room.passphrase')}>
