@@ -1,10 +1,16 @@
 // 仕様: docs/spec/yaku-hints.md
 import { describe, expect, test } from 'vitest';
 import type { Input, Meld } from './input';
+import type { Result } from './result';
 import { createRule } from './rule';
 import { type Tile, parseTiles, tilesToCounts } from './tile';
 import { minShanten } from './tile/shanten';
-import { maxYakuHints, shapeShanten, yakuHints } from './yaku-hints';
+import {
+  maxYakuHints,
+  shapeShanten,
+  showsYakuHints,
+  yakuHints
+} from './yaku-hints';
 
 const table = { round: 'east', seat: 'south' } as const;
 const input = (hand: string, melds: Meld[] = []): Input => ({
@@ -49,7 +55,8 @@ describe('狙える役', () => {
     expect(h.find(x => x.id === 'chitoitsu')).toEqual({
       id: 'chitoitsu',
       shanten: 0,
-      han: 2
+      han: 2,
+      yakuman: false
     });
     const names = h.map(x => x.id);
     for (const id of ['tanyao', 'toitoi', 'chinitsu'])
@@ -59,8 +66,8 @@ describe('狙える役', () => {
   test('2. 断么九と平和の聴牌（1 飜）。役一覧の並び順。混一色・清一色は出ない', () => {
     const h = hints('234m56788p34567s');
     expect(h.slice(0, 2)).toEqual([
-      { id: 'tanyao', shanten: 0, han: 1 },
-      { id: 'pinfu', shanten: 0, han: 1 }
+      { id: 'tanyao', shanten: 0, han: 1, yakuman: false },
+      { id: 'pinfu', shanten: 0, han: 1, yakuman: false }
     ]);
     const names = h.map(x => x.id);
     expect(names).not.toContain('honitsu');
@@ -72,13 +79,15 @@ describe('狙える役', () => {
     expect(h.find(x => x.id === 'chinitsu')).toEqual({
       id: 'chinitsu',
       shanten: 2,
-      han: 6
+      han: 6,
+      yakuman: false
     });
     expect(h.map(x => x.id)).not.toContain('honitsu');
     expect(h.find(x => x.id === 'white')).toEqual({
       id: 'white',
       shanten: 2,
-      han: 1
+      han: 1,
+      yakuman: false
     });
   });
 
@@ -156,5 +165,50 @@ describe('shapeShanten の形の指定', () => {
         jantou: () => true
       })
     ).toBeGreaterThanOrEqual(1);
+  });
+});
+
+describe('役満', () => {
+  // 仕様: docs/spec/yaku-hints.md#1-つの役の表示
+  test('国士無双は役満として出る（飜数の 0 ではない）。ほかの役より上に並ぶ', () => {
+    const h = hints('19m19p19s1234567z');
+    const kokushi = h.find(x => x.id === 'kokushi');
+    expect(kokushi).toMatchObject({ shanten: 0, yakuman: true });
+    expect(kokushi?.han).toBeGreaterThan(0);
+    expect(h[0]?.id).toBe('kokushi');
+  });
+
+  test('役満でない役は、yakuman が false', () => {
+    for (const x of hints('234m56788p34567s')) expect(x.yakuman).toBe(false);
+  });
+});
+
+describe('出す結果', () => {
+  // 仕様: docs/spec/yaku-hints.md#出す場所と条件
+  const shanten: Result = {
+    type: 'hora-shanten',
+    info: { type: 'shanten', shanten: 2, tileAvailabilities: [] }
+  };
+  const hora: Result = {
+    type: 'hora-shanten',
+    info: { type: 'hora', hora: [] }
+  };
+
+  test('向聴数・聴牌・打牌候補では出す', () => {
+    expect(showsYakuHints(shanten, 13)).toBe(true);
+    expect(showsYakuHints({ type: 'tempai', tileAvailabilities: [] }, 13)).toBe(
+      true
+    );
+    expect(showsYakuHints({ type: 'discard-shanten', discards: [] }, 14)).toBe(
+      true
+    );
+    // 13 枚相当の聴牌（和了牌ごとの結果）
+    expect(showsYakuHints(hora, 13)).toBe(true);
+  });
+
+  test('空・和了形（14 枚相当）では出さない', () => {
+    expect(showsYakuHints(null, 0)).toBe(false);
+    expect(showsYakuHints({ type: 'just-hora' }, 14)).toBe(false);
+    expect(showsYakuHints(hora, 14)).toBe(false);
   });
 });

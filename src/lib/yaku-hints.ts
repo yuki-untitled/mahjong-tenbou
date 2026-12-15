@@ -1,6 +1,7 @@
 // 狙える役: 今の手牌の形から、近い役を近い順に出す。
 // 仕様: docs/spec/yaku-hints.md
 import { type Input, instantiateMeld } from './input';
+import type { Result } from './result';
 import type { Rule } from './rule';
 import type { Table } from './table';
 import {
@@ -12,17 +13,35 @@ import {
 import { countChitoitsuShanten, countKokushiShanten } from './tile/shanten';
 import { type YakuListEntry, isYakuListed, yakuListEntries } from './yaku-list';
 
+/**
+ * 狙える役を出す結果か。向聴数・聴牌・打牌候補のときに出す。
+ * 和了形・牌がない状態・14 枚相当の和了は、出さない。
+ */
+// 仕様: docs/spec/yaku-hints.md#出す場所と条件
+export const showsYakuHints = (result: Result, handLength: number): boolean => {
+  if (result === null) return false;
+  if (result.type === 'just-hora') return false;
+  if (result.type === 'hora-shanten' && result.info.type === 'hora')
+    return handLength % 3 === 1;
+  return true;
+};
+
 export interface YakuHint {
   /** 役の名前（`yaku.<id>`）。役一覧の id と同じ。 */
   id: string;
   /** 役ごとの向聴数。0 は聴牌。 */
   shanten: number;
-  /** 今の状態（門前・鳴き）で成立したときの飜数 */
+  /** 今の状態（門前・鳴き）で成立したときの飜数。役満は、並び順のために 13 とする（表示は yakuman で決める）。 */
   han: number;
+  /** 役満か。役満は、飜数の代わりに「役満」と表示する。 */
+  yakuman: boolean;
 }
 
 /** 出す件数の上限。 */
 export const maxYakuHints = 5;
+
+/** 結果が隠れているときの帯に、チップで出す件数。 */
+export const maxGlanceYakuHints = 3;
 
 const zFirst = tileCountsFirstIndex.z;
 const suitBase = { m: 0, p: 9, s: 18 } as const;
@@ -175,6 +194,9 @@ const addNeed = (
   return need;
 };
 
+/** 役満を、飜数の並び順の中で、どの飜数の役よりも上に置くための値。 */
+const yakumanSortHan = 13;
+
 const hanOf = (entry: YakuListEntry, menzen: boolean): number => {
   switch (entry.han.kind) {
     case 'fixed':
@@ -182,6 +204,8 @@ const hanOf = (entry: YakuListEntry, menzen: boolean): number => {
       return entry.han.han;
     case 'kui':
       return menzen ? entry.han.menzen : entry.han.open;
+    case 'yakuman':
+      return yakumanSortHan;
     default:
       return 0;
   }
@@ -216,10 +240,16 @@ export const yakuHints = (
   const players = rule.players;
   const allowedSuits = suits.filter(s => s !== 'm' || players === 4);
 
-  const found: { id: string; shanten: number; han: number }[] = [];
+  const found: YakuHint[] = [];
   const push = (id: string, shanten: number | null, han?: number) => {
     if (shanten === null) return;
-    found.push({ id, shanten, han: han ?? hanOf(entryOf(id), menzen) });
+    const entry = entryOf(id);
+    found.push({
+      id,
+      shanten,
+      han: han ?? hanOf(entry, menzen),
+      yakuman: entry.han.kind === 'yakuman'
+    });
   };
 
   // 通常の向聴数（七対子・国士無双を含む）。

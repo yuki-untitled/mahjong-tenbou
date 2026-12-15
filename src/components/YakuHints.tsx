@@ -3,7 +3,7 @@
 import { type FC, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
-import { yakuHints } from '../lib/yaku-hints';
+import { maxGlanceYakuHints, yakuHints } from '../lib/yaku-hints';
 
 export const YakuHints: FC = () => {
   const { t } = useTranslation();
@@ -29,7 +29,11 @@ export const YakuHints: FC = () => {
             >
               <div className="font-bold">{t(`yaku.${h.id}`)}</div>
               <div className="flex items-center gap-2 text-sm">
-                <span>{t('result.han', { count: h.han })}</span>
+                <span>
+                  {h.yakuman
+                    ? t('result.yakuman')
+                    : t('result.han', { count: h.han })}
+                </span>
                 <span
                   className={`rounded-full px-2 ${
                     h.shanten === 0
@@ -46,6 +50,47 @@ export const YakuHints: FC = () => {
           ))}
         </div>
       )}
+    </div>
+  );
+};
+
+/** 結果が隠れているときの帯に出す、狙える役のチップ（上位 3 件）。 */
+// 仕様: docs/spec/yaku-hints.md#結果が隠れているときの帯
+export const YakuHintChips: FC = () => {
+  const { t } = useTranslation();
+  const [{ currentRule, table, input }] = useStore();
+  const hints = useMemo(
+    () => yakuHints(input, table, currentRule).slice(0, maxGlanceYakuHints),
+    [input, table, currentRule]
+  );
+  if (hints.length === 0) return null;
+  return (
+    <div data-yaku-hint-chips className="flex flex-wrap items-center gap-1">
+      <span className="shrink-0 text-sm font-bold">
+        {t('result.yaku-hints')}
+      </span>
+      {hints.map(h => (
+        <span
+          key={h.id}
+          data-yaku-hint-chip={h.id}
+          className="flex overflow-hidden rounded-full border border-neutral-100 text-sm dark:border-neutral-800"
+        >
+          <span className="bg-neutral-200 px-2 dark:bg-neutral-700">
+            {t(`yaku.${h.id}`)}
+          </span>
+          <span
+            className={`px-2 ${
+              h.shanten === 0
+                ? 'bg-emerald-600 text-white'
+                : 'bg-neutral-300 dark:bg-neutral-600'
+            }`}
+          >
+            {h.shanten === 0
+              ? t('result.tempai')
+              : t('result.shanten', { count: h.shanten })}
+          </span>
+        </span>
+      ))}
     </div>
   );
 };

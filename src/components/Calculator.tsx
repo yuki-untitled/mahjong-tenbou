@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
 import { useBoundingClientRect } from '../hooks/dom';
 import { generateResult } from '../lib/result';
+import { showsYakuHints } from '../lib/yaku-hints';
 import { HandOptions } from './HandOptions';
 import { InputGlance } from './InputGlance';
 import { Result } from './Result';
 import { ResultGlance } from './ResultGlance';
 import { RuleSelect } from './RuleSelect';
 import { TableSettings } from './TableSettings';
+import { YakuHints } from './YakuHints';
 import { ConfigItem } from './ui/ConfigItem';
 import { TileInput } from './ui/TileInput';
 
@@ -42,6 +44,12 @@ export const Calculator: FC = () => {
           <TileInput />
           <div className="border-t border-neutral-300 dark:border-neutral-700" />
           <HandOptions />
+          {showsYakuHints(result, input.hand.length) && (
+            <>
+              <div className="border-t border-neutral-300 dark:border-neutral-700" />
+              <YakuHints />
+            </>
+          )}
         </div>
         <div
           ref={handOptionsRef}

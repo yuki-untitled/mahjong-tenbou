@@ -1,9 +1,12 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useStore } from '../contexts/store';
 import { useWindowSize } from '../hooks/dom';
 import type { Result } from '../lib/result';
 import { compareTiles } from '../lib/tile';
 import { uniqueSorted } from '../lib/util';
+import { showsYakuHints } from '../lib/yaku-hints';
+import { YakuHintChips } from './YakuHints';
 import { Tile } from './tile';
 
 const scrollMargin = 48;
@@ -18,12 +21,14 @@ export const ResultGlance: FC<ResultGlanceProps> = ({
 }) => {
   const { t } = useTranslation();
   const { height } = useWindowSize();
+  const [{ input }] = useStore();
 
   if (handOptionsPosition - height + scrollMargin < 0 || result === null)
     return null;
 
   return (
     <div className="fixed bottom-[calc(var(--toolbar-gap)+var(--toolbar-height)+0.25rem)] z-20 flex w-full flex-col gap-1 bg-white/80 p-2 shadow sm:bottom-0 sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur dark:bg-neutral-800/80 lg:hidden">
+      {showsYakuHints(result, input.hand.length) && <YakuHintChips />}
       {result.type === 'just-hora' && <div>{t('result.hora')}</div>}
       {result.type === 'tempai' &&
         result.tileAvailabilities.every(a => a.count === 0) && (
