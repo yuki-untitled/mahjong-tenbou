@@ -2,18 +2,24 @@ import { type FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdCheck, MdSettings } from 'react-icons/md';
 import { useStore } from '../contexts/store';
-import { findRuleName, rulesForPlayers } from '../lib/rule';
+import { findRuleName, resolveDefaultRule, rulesForPlayers } from '../lib/rule';
+import { DefaultBadge } from './ui/DefaultBadge';
 import { Dropdown } from './ui/Dropdown';
 import { PlayersBadge } from './ui/PlayersBadge';
 
 /** 計算画面の、ルールを選ぶプルダウン。現在の人数のルールだけを並べる。 */
 // 仕様: docs/spec/rule-select.md#計算画面のプルダウン
 export const RuleSelect: FC = () => {
-  const [{ currentRule, savedRules }, dispatch] = useStore();
+  const [{ currentRule, savedRules, defaultRuleNames }, dispatch] = useStore();
   const [open, setOpen] = useState(false);
   const { t } = useTranslation();
   const ruleName = findRuleName(savedRules, currentRule);
   const rules = rulesForPlayers(savedRules, currentRule.players);
+  const defaultName = resolveDefaultRule(
+    savedRules,
+    defaultRuleNames,
+    currentRule.players
+  ).name;
 
   return (
     <Dropdown
@@ -58,6 +64,7 @@ export const RuleSelect: FC = () => {
             <div className="flex-1 truncate text-left" title={name}>
               {name}
             </div>
+            {name === defaultName && <DefaultBadge />}
             <PlayersBadge players={rule.players} />
           </button>
         ))}
@@ -67,8 +74,8 @@ export const RuleSelect: FC = () => {
           className="flex items-center gap-2 p-2 hover:bg-blue-500 hover:text-white"
           onClick={() => {
             setOpen(false);
-            dispatch({ type: 'set-current-settings-tab', payload: 'rule' });
             dispatch({ type: 'set-current-screen', payload: 'settings' });
+            dispatch({ type: 'set-current-settings-page', payload: 'rule' });
           }}
         >
           <MdSettings className="shrink-0" />

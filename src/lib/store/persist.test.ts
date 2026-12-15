@@ -20,7 +20,7 @@ const v1 = {
   store: {
     currentScreen: 'settings',
     currentScoringTableTab: 'diff',
-    currentSettingsTab: 'appearance',
+    currentSettingsTab: 'appearance', // 旧版が保存した項目（読み捨てる）
     appConfig: { theme: 'dark', tileColor: 'auto-inverted', showBazoro: true },
     savedRules: {
       自作: createRule({ honbaBonus: 500, red: { m: 0, p: 2, s: 0 } })
@@ -60,9 +60,12 @@ describe('loadState', () => {
       store: { ...v1.store, input: { ...v1.store.input, hand: tiles('1m') } }
     });
     // 後から足した項目（抜きドラ・人数・ツモ精算・放銃者・ルールブックのタブ）は、標準の値で補われる
+    const { currentSettingsTab: _legacyTab, ...rest } = v1.store;
     expect(loaded).toEqual({
-      ...v1.store,
+      ...rest,
       currentRulebookTab: 'rules',
+      defaultRuleNames: {},
+      currentSettingsPage: 'list',
       handOptions: { ...v1.store.handOptions, discarderRiichi: false },
       currentRule: {
         ...v1.store.currentRule,
@@ -145,7 +148,7 @@ describe('sanitizeState', () => {
     });
     expect(s.currentScreen).toBe('main');
     expect(s.currentScoringTableTab).toBe('score');
-    expect(s.currentSettingsTab).toBe('rule');
+    expect(s.currentSettingsPage).toBe('list');
   });
 
   // 仕様: docs/spec/rulebook.md#再読み込みと保存
@@ -179,7 +182,21 @@ describe('sanitizeState', () => {
     const s = sanitizeState(v1.store);
     expect(s.currentScreen).toBe('settings');
     expect(s.currentScoringTableTab).toBe('diff');
-    expect(s.currentSettingsTab).toBe('appearance');
+    // 開いていた設定の画面は保存せず、一覧から始める（settings.md 受入基準 8）
+    expect(s.currentSettingsPage).toBe('list');
+  });
+
+  // 仕様: docs/spec/default-rules.md#受入基準
+  test('デフォルトのルールの指定は復元する。型が違う・空の値は指定なし', () => {
+    expect(
+      sanitizeState({
+        defaultRuleNames: { 3: '天鳳 三麻 (Tenhou 3-player)', 4: 'x' }
+      }).defaultRuleNames
+    ).toEqual({ 3: '天鳳 三麻 (Tenhou 3-player)', 4: 'x' });
+    expect(
+      sanitizeState({ defaultRuleNames: { 3: 1, 4: '' } }).defaultRuleNames
+    ).toEqual({});
+    expect(sanitizeState({}).defaultRuleNames).toEqual({});
   });
 
   test('型が違う値は初期値', () => {

@@ -1,6 +1,6 @@
 {
   "name": "mahjong-calc",
-  "version": "6.0.0",
+  "version": "6.1.0",
   "description": "Mahjong score calculator",
   "type": "module",
   "scripts": {

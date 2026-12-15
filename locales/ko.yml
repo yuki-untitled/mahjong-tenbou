@@ -306,6 +306,19 @@ translation:
     overwrite-save: 덮어쓰기
     name: 이름
     untitled-rule: 무제-룰
+    back: "뒤로"
+    group-saved: "저장된 룰"
+    group-default: "기본 룰"
+    group-table: "대국"
+    group-red: "적패"
+    group-score: "점수"
+    group-yakuman: "역만 취급"
+    group-local: "로컬 룰"
+    current-rule: "현재 룰"
+    default-4: "4인 기본 룰"
+    default-3: "3인 기본 룰"
+    default-badge: "기본"
+    set-default: "기본 룰로 지정"
     on: On
     off: Off
     red-m: 적 5만

@@ -12,7 +12,12 @@ import {
   riichiKinds,
   usedTiles
 } from '../input';
-import { defaultRule, isSanma, sanitizeRule } from '../rule';
+import {
+  type DefaultRuleNames,
+  defaultRule,
+  isSanma,
+  sanitizeRule
+} from '../rule';
 import { type Table, type Wind, winds } from '../table';
 import { type Tile, isAvailableTiles } from '../tile';
 import { isRecord } from '../util';
@@ -211,6 +216,20 @@ const sanitizeScreen = (
   };
 };
 
+/** 人数ごとのデフォルトのルールの名前を復元する。文字列でない・空の値は、指定なしにする。 */
+// 仕様: docs/spec/default-rules.md#受入基準
+const sanitizeDefaultRuleNames = (raw: unknown): DefaultRuleNames => {
+  const r = isRecord(raw) ? raw : {};
+  const name = (v: unknown) =>
+    typeof v === 'string' && v.length > 0 ? v : undefined;
+  const four = name(r[4]);
+  const three = name(r[3]);
+  return {
+    ...(four === undefined ? {} : { 4: four }),
+    ...(three === undefined ? {} : { 3: three })
+  };
+};
+
 /** 保存されていた状態（または不正な値）から、現在の形の状態を復元する。 */
 export const sanitizeState = (raw: unknown): AppState => {
   if (!isRecord(raw)) return initialState;
@@ -224,11 +243,8 @@ export const sanitizeState = (raw: unknown): AppState => {
       raw.currentScoringTableTab,
       d.currentScoringTableTab
     ),
-    currentSettingsTab: oneOf(
-      ['rule', 'appearance', 'about'] as const,
-      raw.currentSettingsTab,
-      d.currentSettingsTab
-    ),
+    // 開いていた設定の画面は保存しない（一覧から始める）。仕様: docs/spec/settings.md#構成
+    currentSettingsPage: d.currentSettingsPage,
     appConfig: sanitizeAppConfig(raw.appConfig),
     savedRules: isRecord(raw.savedRules)
       ? Object.fromEntries(
@@ -237,6 +253,7 @@ export const sanitizeState = (raw: unknown): AppState => {
             .map(([name, v]) => [name, sanitizeRule(v, defaultRule)])
         )
       : d.savedRules,
+    defaultRuleNames: sanitizeDefaultRuleNames(raw.defaultRuleNames),
     currentRule,
     table: sanitizeTable(raw.table, isSanma(currentRule)),
     input,

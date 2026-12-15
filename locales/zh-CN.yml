@@ -306,6 +306,19 @@ translation:
     overwrite-save: 覆盖保存
     name: 名
     untitled-rule: 无标题规则
+    back: "返回"
+    group-saved: "已保存的规则"
+    group-default: "默认规则"
+    group-table: "牌桌"
+    group-red: "红宝牌"
+    group-score: "点数"
+    group-yakuman: "役满的处理"
+    group-local: "本地规则"
+    current-rule: "当前规则"
+    default-4: "4 人麻将的默认规则"
+    default-3: "3 人麻将的默认规则"
+    default-badge: "默认"
+    set-default: "设为默认"
     on: 开启
     off: 关闭
     red-m: 赤五萬

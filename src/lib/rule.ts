@@ -146,3 +146,82 @@ export const rulesForPlayers = (
   Object.entries(savedRules)
     .filter(([, rule]) => rule.players === players)
     .sort(([a], [b]) => a.localeCompare(b));
+
+/** 標準で保存してあるルール（4 人用 4 つ・3 人用 2 つ）。名前が、保存済みルールの名前になる。 */
+// 仕様: docs/spec/sanma.md#プリセット
+export const presetRules: { [name: string]: Rule } = {
+  'Mリーグ (M.LEAGUE)': createRule(),
+  '天鳳 赤あり (Tenhou with red)': createRule({
+    roundedMangan: false,
+    doubleWindFu: 4,
+    accumlatedYakuman: true
+  }),
+  '天鳳 赤なし (Tenhou without red)': createRule({
+    red: { m: 0, p: 0, s: 0 },
+    roundedMangan: false,
+    doubleWindFu: 4,
+    accumlatedYakuman: true
+  }),
+  '雀魂 -じゃんたま- (Mahjong Soul)': createRule({
+    roundedMangan: false,
+    doubleWindFu: 4,
+    accumlatedYakuman: true,
+    kokushi13DoubleYakuman: true,
+    suankoTankiDoubleYakuman: true,
+    daisushiDoubleYakuman: true,
+    pureChurenDoubleYakuman: true
+  }),
+  '天鳳 三麻 (Tenhou 3-player)': createRule({
+    players: 3,
+    red: { m: 0, p: 2, s: 1 },
+    roundedMangan: false,
+    doubleWindFu: 4,
+    accumlatedYakuman: true,
+    tsumoSettlement: 'tsumo-loss'
+  }),
+  '雀魂 三麻 (Mahjong Soul 3-player)': createRule({
+    players: 3,
+    red: { m: 0, p: 2, s: 1 },
+    roundedMangan: false,
+    doubleWindFu: 4,
+    accumlatedYakuman: true,
+    kokushi13DoubleYakuman: true,
+    suankoTankiDoubleYakuman: true,
+    daisushiDoubleYakuman: true,
+    pureChurenDoubleYakuman: true,
+    tsumoSettlement: 'north-split'
+  })
+};
+
+/** 人数ごとのデフォルトのルールの名前（保存済みルールの名前）。指定がないときは、標準を使う。 */
+// 仕様: docs/spec/default-rules.md
+export interface DefaultRuleNames {
+  4?: string;
+  3?: string;
+}
+
+/** 何も指定していないときの、人数ごとのデフォルトのルールの名前。 */
+export const standardDefaultRuleNames: Record<Rule['players'], string> = {
+  4: 'Mリーグ (M.LEAGUE)',
+  3: '雀魂 三麻 (Mahjong Soul 3-player)'
+};
+
+/**
+ * 人数を切り替えたときに使うルールを決める。
+ * 指定したルール → 無ければ、その人数の保存済みルールのうち名前の昇順で先頭 → 1 つもなければ標準のルールの内容（名前なし）。
+ */
+// 仕様: docs/spec/default-rules.md#指定したルールがないとき
+export const resolveDefaultRule = (
+  savedRules: { [name: string]: Rule },
+  names: DefaultRuleNames,
+  players: Rule['players']
+): { name: string | undefined; rule: Rule } => {
+  const candidates = rulesForPlayers(savedRules, players);
+  const wanted = names[players] ?? standardDefaultRuleNames[players];
+  const found = candidates.find(([name]) => name === wanted) ?? candidates[0];
+  if (found !== undefined) return { name: found[0], rule: found[1] };
+  return {
+    name: undefined,
+    rule: presetRules[standardDefaultRuleNames[players]] as Rule
+  };
+};

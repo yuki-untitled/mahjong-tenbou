@@ -14,9 +14,11 @@ export type Action =
   | A<'set-current-screen', AppState['currentScreen']>
   | A<'set-current-rulebook-tab', AppState['currentRulebookTab']>
   | A<'set-current-scoring-table-tab', AppState['currentScoringTableTab']>
-  | A<'set-current-settings-tab', AppState['currentSettingsTab']>
+  | A<'set-current-settings-page', AppState['currentSettingsPage']>
   | A<'set-app-config', AppConfig>
   | A<'set-current-rule', Rule>
+  | A<'set-players', Rule['players']>
+  | A<'set-default-rule', { players: Rule['players']; name: string }>
   | A<'set-table', Table>
   | A<'set-input', AppState['input']>
   | A<'set-input-random', 5 | 8 | 11 | 14 | 'chinitsu'>

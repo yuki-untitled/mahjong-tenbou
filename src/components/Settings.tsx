@@ -1,52 +1,107 @@
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { IconType } from 'react-icons';
 import { IoMdDesktop } from 'react-icons/io';
-import { MdChecklist, MdInfo } from 'react-icons/md';
+import { MdArrowBackIosNew, MdChecklist, MdInfo } from 'react-icons/md';
 import { useStore } from '../contexts/store';
-import type { AppState } from '../lib/store/state';
+import { useUpdateAvailable } from '../hooks/update';
+import { findRuleName } from '../lib/rule';
+import type { SettingsPage } from '../lib/store/state';
 import { About } from './About';
 import { AppearanceSettings } from './AppearanceSettings';
+import { DefaultRulePage } from './DefaultRulePage';
 import { RuleSettings } from './RuleSettings';
-import { MenuTab } from './ui/MenuTab';
+import { SettingsGroup, SettingsRow } from './ui/SettingsList';
 
-const tabItems: {
-  id: AppState['currentSettingsTab'];
-  icon: IconType;
-}[] = [
+type Section = 'rule' | 'appearance' | 'about';
+const sections: { id: Section; icon: IconType }[] = [
   { id: 'rule', icon: MdChecklist },
   { id: 'appearance', icon: IoMdDesktop },
   { id: 'about', icon: MdInfo }
 ];
 
+/** 開いている画面が属する、一覧の行。 */
+const sectionOf = (page: SettingsPage): Section =>
+  page === 'list' || page === 'default-4' || page === 'default-3'
+    ? 'rule'
+    : page;
+
+/**
+ * 設定画面。一覧と、その先の詳細の 2 段で構成する。
+ * 幅 640px 未満は 1 画面ずつ切り替え、640px 以上は左に一覧・右に詳細を並べる。
+ */
+// 仕様: docs/spec/settings.md
 export const Settings: FC = () => {
-  const [{ currentSettingsTab }, dispatch] = useStore();
+  const [{ currentSettingsPage: page, currentRule, savedRules }, dispatch] =
+    useStore();
   const { t } = useTranslation();
+  const updateAvailable = useUpdateAvailable();
+  const isList = page === 'list';
+  const section = sectionOf(page);
+  const isChoice = page === 'default-4' || page === 'default-3';
+
+  const values: Record<Section, ReactNode> = {
+    rule: findRuleName(savedRules, currentRule) ?? t('settings.untitled-rule'),
+    appearance: t('locale:name'),
+    about: updateAvailable ? (
+      <span
+        aria-hidden
+        data-update-dot
+        className="size-2.5 rounded-full bg-emerald-500"
+      />
+    ) : undefined
+  };
+  const go = (payload: SettingsPage) =>
+    dispatch({ type: 'set-current-settings-page', payload });
+
   return (
-    <div className="flex flex-col gap-2 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:container sm:mx-auto sm:flex-row sm:gap-8">
-      <div className="sm:basis-1/4">
-        <MenuTab
-          items={tabItems.map(item => (
-            <div key={item.id} className="flex items-center gap-2">
-              <div>
-                <item.icon />
-              </div>
-              <div>{t(`settings.${item.id}`)}</div>
-            </div>
+    <div className="flex flex-col gap-3 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:container sm:mx-auto sm:flex-row sm:gap-8">
+      <div
+        data-settings-pane="list"
+        className={`${isList ? 'block' : 'hidden'} sm:block sm:w-72 sm:shrink-0`}
+      >
+        <SettingsGroup>
+          {sections.map(item => (
+            <SettingsRow
+              key={item.id}
+              id={`section-${item.id}`}
+              icon={<item.icon />}
+              label={t(`settings.${item.id}`)}
+              value={values[item.id]}
+              chevron
+              active={section === item.id}
+              onClick={() => go(item.id)}
+            />
           ))}
-          index={tabItems.findIndex(item => item.id === currentSettingsTab)}
-          onSetIndex={i =>
-            dispatch({
-              type: 'set-current-settings-tab',
-              payload: (tabItems[i] as (typeof tabItems)[number]).id
-            })
-          }
-        />
+        </SettingsGroup>
       </div>
-      <div className="sm:flex-1 sm:basis-3/4">
-        {currentSettingsTab === 'rule' && <RuleSettings />}
-        {currentSettingsTab === 'appearance' && <AppearanceSettings />}
-        {currentSettingsTab === 'about' && <About />}
+      <div
+        data-settings-pane="detail"
+        className={`${isList ? 'hidden' : 'flex'} flex-col gap-3 sm:flex sm:min-w-0 sm:flex-1`}
+      >
+        <div className="flex min-h-11 items-center gap-2">
+          <button
+            type="button"
+            data-settings-back
+            className={`flex min-h-11 items-center gap-1 rounded-lg pr-3 text-blue-700 transition active:opacity-60 dark:text-blue-300 ${isChoice ? '' : 'sm:hidden'}`}
+            onClick={() => go(isChoice ? 'rule' : 'list')}
+          >
+            <MdArrowBackIosNew />
+            {t('settings.back')}
+          </button>
+          <h1 className="flex-1 truncate text-xl font-bold">
+            {isChoice
+              ? t(
+                  `settings.${page === 'default-4' ? 'default-4' : 'default-3'}`
+                )
+              : t(`settings.${section}`)}
+          </h1>
+        </div>
+        {(page === 'rule' || page === 'list') && <RuleSettings />}
+        {page === 'default-4' && <DefaultRulePage players={4} />}
+        {page === 'default-3' && <DefaultRulePage players={3} />}
+        {page === 'appearance' && <AppearanceSettings />}
+        {page === 'about' && <About />}
       </div>
     </div>
   );

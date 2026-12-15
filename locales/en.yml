@@ -308,6 +308,19 @@ translation:
     overwrite-save: Overwrite save
     name: Name
     untitled-rule: Untitled Rule
+    back: "Back"
+    group-saved: "Saved rules"
+    group-default: "Defaults"
+    group-table: "Table"
+    group-red: "Red tiles"
+    group-score: "Scoring"
+    group-yakuman: "Yakuman variations"
+    group-local: "Local rules"
+    current-rule: "Current rule"
+    default-4: "Default for 4-player"
+    default-3: "Default for 3-player"
+    default-badge: "Default"
+    set-default: "Set as default"
     on: On
     off: Off
     red-m: Red 5m

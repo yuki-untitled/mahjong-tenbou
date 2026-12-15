@@ -8,7 +8,7 @@ import {
   northTile,
   usedTiles
 } from '../input';
-import { type Rule, isSanma, normalizeRule } from '../rule';
+import { type Rule, isSanma, normalizeRule, resolveDefaultRule } from '../rule';
 import type { Table } from '../table';
 import { compareTiles, isAvailableTiles, isTileInGame } from '../tile';
 import type { Tile } from '../tile';
@@ -20,13 +20,19 @@ import type { AppState } from './state';
 const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
   switch (type) {
     case 'set-current-screen':
-      return { ...state, currentScreen: payload };
+      // 設定を開くときは、いつも一覧から始める。仕様: docs/spec/settings.md#構成
+      return {
+        ...state,
+        currentScreen: payload,
+        currentSettingsPage:
+          payload === 'settings' ? 'list' : state.currentSettingsPage
+      };
     case 'set-current-rulebook-tab':
       return { ...state, currentRulebookTab: payload };
     case 'set-current-scoring-table-tab':
       return { ...state, currentScoringTableTab: payload };
-    case 'set-current-settings-tab':
-      return { ...state, currentSettingsTab: payload };
+    case 'set-current-settings-page':
+      return { ...state, currentSettingsPage: payload };
     case 'set-app-config':
       return { ...state, appConfig: payload };
     case 'set-current-rule': {
@@ -63,6 +69,26 @@ const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
         handOptions: normalizeHandOptions(prev.handOptions, rule)
       };
     }
+    case 'set-players': {
+      // 人数を切り替えると、新しい人数のデフォルトのルールに置き換える。
+      // 仕様: docs/spec/default-rules.md#人数を切り替えたとき
+      if (state.currentRule.players === payload) return state;
+      const { rule } = resolveDefaultRule(
+        state.savedRules,
+        state.defaultRuleNames,
+        payload
+      );
+      return reducerImpl(state, { type: 'set-current-rule', payload: rule });
+    }
+    case 'set-default-rule':
+      // 仕様: docs/spec/default-rules.md#指定のしかた
+      return {
+        ...state,
+        defaultRuleNames: {
+          ...state.defaultRuleNames,
+          [payload.players]: payload.name
+        }
+      };
     case 'set-table':
       return { ...state, table: payload };
     case 'set-input':

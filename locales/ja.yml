@@ -306,6 +306,19 @@ translation:
     overwrite-save: 上書き保存
     name: 名前
     untitled-rule: 無題のルール
+    back: "戻る"
+    group-saved: "保存済みルール"
+    group-default: "デフォルト"
+    group-table: "卓"
+    group-red: "赤牌"
+    group-score: "点数"
+    group-yakuman: "役満の扱い"
+    group-local: "ローカルルール"
+    current-rule: "現在のルール"
+    default-4: "4 麻のデフォルト"
+    default-3: "3 麻のデフォルト"
+    default-badge: "デフォルト"
+    set-default: "デフォルトにする"
     on: オン
     off: オフ
     red-m: 赤五萬

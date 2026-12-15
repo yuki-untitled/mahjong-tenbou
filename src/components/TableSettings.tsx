@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
 import Stick100 from '../images/point-stick/100.svg?react';
 import Stick1000 from '../images/point-stick/1000.svg?react';
-import { isSanma, withPlayers } from '../lib/rule';
+import { isSanma } from '../lib/rule';
 import { type Wind, windsOf } from '../lib/table';
 import { ConfigItem } from './ui/ConfigItem';
 import { Segment } from './ui/Segment';
@@ -26,8 +26,8 @@ export const TableSettings: FC = () => {
           index={isSanma(currentRule) ? 1 : 0}
           onChange={i =>
             dispatch({
-              type: 'set-current-rule',
-              payload: withPlayers(currentRule, i === 0 ? 4 : 3)
+              type: 'set-players',
+              payload: i === 0 ? 4 : 3
             })
           }
         />
