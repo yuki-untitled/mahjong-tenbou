@@ -345,7 +345,7 @@ translation:
     score: 分数
     show-bazoro: 顯示場ゾロ
     about: 关于
-  footer:
+  about:
     license: 这个 APP 使用了 <1>The MIT License</1>。由这个 APP 引起的纠纷和造成的一切后果，其责任与本作者无关。
     credit: 麻将牌的图像属于 <1>FluffyStuff/riichi-mahjong-tiles</1> (<2>CC BY</2>) 。
   room:

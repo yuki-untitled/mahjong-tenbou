@@ -13,7 +13,7 @@
 | [game-room.md](game-room.md) | 対局ルーム（複数端末で点数を管理） | 実装済み |
 | [room-server.md](room-server.md) | 対局ルームのサーバー（自前運用） | 実装済み |
 | [theme.md](theme.md) | テーマ（昼の深海・夜の深海） | 実装済み |
-| [credits.md](credits.md) | 著作権表示（もとの作者と改変した側） | 実装済み |
+| [credits.md](credits.md) | 著作権表示（もとの作者と改変した側。設定の「情報」にまとめ、フッターは置かない） | 実装済み |
 | [layout.md](layout.md) | 計算画面のレイアウト（1 列と 2 列の切り替え） | 実装済み |
 | [share-meta.md](share-meta.md) | 共有のプレビュー画像（正方形）とマニフェスト | 実装済み |
 | [toolbar.md](toolbar.md) | スマホ向けのツールバー（画面下部、リキッドグラス） | 実装済み |

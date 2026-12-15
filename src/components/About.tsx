@@ -66,17 +66,19 @@ export const About: FC = () => {
           </div>
         </Link>
       </div>
+      {/* 著作権・ライセンス・出典は、フッターではなく、ここに表示する。仕様: docs/spec/credits.md#表示 */}
       <p>
         &copy; <Link href="https://livewing.net/">livewing.net</Link>,{' '}
         <Link href="https://irulog.me/">irulog.me</Link>
       </p>
       <p>
-        <Link href="https://github.com/yuki-untitled/mahjong-tenbou/blob/main/LICENSE">
-          The MIT License
-        </Link>
+        <Trans i18n={i18n} i18nKey="about.license">
+          {''}
+          <Link href="https://github.com/yuki-untitled/mahjong-tenbou/blob/main/LICENSE" />
+        </Trans>
       </p>
       <p>
-        <Trans i18n={i18n} i18nKey="footer.credit">
+        <Trans i18n={i18n} i18nKey="about.credit">
           {''}
           <Link href="https://github.com/FluffyStuff/riichi-mahjong-tiles" />
           <Link href="https://github.com/FluffyStuff/riichi-mahjong-tiles/blob/master/LICENSE.md" />

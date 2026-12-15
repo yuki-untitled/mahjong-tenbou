@@ -347,7 +347,7 @@ translation:
     score: Score
     show-bazoro: Show Bazoro
     about: About
-  footer:
+  about:
     license: This app is licensed under <1>The MIT License</1>. We assume no liability for this app.
     credit: The mahjong tile images are from <1>FluffyStuff/riichi-mahjong-tiles</1> (<2>CC BY</2>).
   room:

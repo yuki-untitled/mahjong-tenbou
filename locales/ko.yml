@@ -345,7 +345,7 @@ translation:
     score: 점수
     show-bazoro: 바조로 표시
     about: About
-  footer:
+  about:
     license: 이 앱은 <1>The MIT License</1>에 따라 라이센스가 부여되며, 우리는 이 앱에 대해 어떠한 책임도 지지 않습니다.
     credit: 마작 타일 이미지는 <1>FluffyStuff/riichi-mahjong-tiles</1>에서 가져온 것입니다. (<2>CC BY</2>).
   room:
