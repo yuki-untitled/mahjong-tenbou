@@ -65,6 +65,14 @@ interface ShantenOptions {
   toitsuTatsu: boolean;
   /** 雀頭にできる牌 */
   jantou: (index: number) => boolean;
+  /** 順子にできる、いちばん小さい牌（省略は、すべて） */
+  shuntsuAt?: (index: number) => boolean;
+  /** 刻子にできる牌（省略は、すべて） */
+  koutsuAt?: (index: number) => boolean;
+  /** 対子を、刻子の塔子にできる牌（省略は、すべて） */
+  toitsuAt?: (index: number) => boolean;
+  /** 順子の塔子にできる、牌と間隔（1 は隣、2 は 1 つ飛ばし）。省略は、すべて */
+  tatsuSeqAt?: (index: number, gap: number) => boolean;
 }
 
 const generalOptions: ShantenOptions = {
@@ -95,7 +103,7 @@ export const shapeShanten = (
       return;
     }
     const n = c[i] as number;
-    if (options.koutsu && n >= 3) {
+    if (options.koutsu && n >= 3 && (options.koutsuAt?.(i) ?? true)) {
       c[i] = n - 3;
       dfs(i, m + 1, t, pair);
       c[i] = n;
@@ -104,6 +112,7 @@ export const shapeShanten = (
       options.shuntsu &&
       i < zFirst &&
       i % 9 <= 6 &&
+      (options.shuntsuAt?.(i) ?? true) &&
       (c[i + 1] as number) > 0 &&
       (c[i + 2] as number) > 0
     ) {
@@ -120,20 +129,28 @@ export const shapeShanten = (
       dfs(i, m, t, 1);
       c[i] = n;
     }
-    if (options.toitsuTatsu && n >= 2) {
+    if (options.toitsuTatsu && n >= 2 && (options.toitsuAt?.(i) ?? true)) {
       c[i] = n - 2;
       dfs(i, m, t + 1, pair);
       c[i] = n;
     }
     if (options.tatsuSeq && i < zFirst) {
-      if (i % 9 <= 7 && (c[i + 1] as number) > 0) {
+      if (
+        i % 9 <= 7 &&
+        (c[i + 1] as number) > 0 &&
+        (options.tatsuSeqAt?.(i, 1) ?? true)
+      ) {
         c[i] = n - 1;
         (c[i + 1] as number)--;
         dfs(i, m, t + 1, pair);
         c[i] = n;
         (c[i + 1] as number)++;
       }
-      if (i % 9 <= 6 && (c[i + 2] as number) > 0) {
+      if (
+        i % 9 <= 6 &&
+        (c[i + 2] as number) > 0 &&
+        (options.tatsuSeqAt?.(i, 2) ?? true)
+      ) {
         c[i] = n - 1;
         (c[i + 2] as number)--;
         dfs(i, m, t + 1, pair);
@@ -409,6 +426,62 @@ export const yakuHints = (
     }
     push('iipeko', best);
   }
+
+  // 二盃口: 同じ順子 2 組を 2 つ（順子 4 つ）。門前のみ。副露があれば成立しない。
+  let ryampeko: number | null = null;
+  if (menzen && noMeld) {
+    const starts = allowedSuits.flatMap(s =>
+      Array.from({ length: 7 }, (_, n) => suitBase[s] + n)
+    );
+    for (const [ai, a] of starts.entries()) {
+      for (const b of starts.slice(ai)) {
+        const need = new Map<number, number>();
+        for (const start of [a, b])
+          for (let k = 0; k < 3; k++) addNeed(need, start + k, 2);
+        const { lacking, rest } = take(counts, need);
+        const v = lacking + shapeShanten(rest, 4);
+        if (ryampeko === null || v < ryampeko) ryampeko = v;
+      }
+    }
+    push('ryampeko', ryampeko);
+  }
+  // 一盃口が二盃口と向聴数が同じなら、出さない（二盃口に含まれる）。
+  const iipekoHint = found.find(h => h.id === 'iipeko');
+  if (iipekoHint !== undefined && iipekoHint.shanten === ryampeko)
+    found.splice(found.indexOf(iipekoHint), 1);
+
+  // 混全帯么九・純全帯么九: 4 面子と雀頭のすべてに、1・9（混全帯は字牌も）を含む。
+  const chantaShanten = (honor: boolean): number | null => {
+    const edge = (i: number) =>
+      i < zFirst ? i % 9 === 0 || i % 9 === 8 : honor;
+    if (
+      !melds.every(s =>
+        s.kind === 'shuntsu'
+          ? s.index % 9 === 0 || s.index % 9 === 6
+          : edge(s.index)
+      )
+    )
+      return null;
+    // 順子は 123・789 だけ。その塔子（辺張・両面・嵌張）も、その中の 2 枚だけ。
+    const inEdgeSeq = (i: number, gap: number) =>
+      (i % 9 >= 0 && (i % 9) + gap <= 2) || (i % 9 >= 6 && (i % 9) + gap <= 8);
+    return shapeShanten(counts, m, {
+      shuntsu: true,
+      koutsu: true,
+      tatsuSeq: true,
+      toitsuTatsu: true,
+      jantou: edge,
+      shuntsuAt: i => i % 9 === 0 || i % 9 === 6,
+      koutsuAt: edge,
+      toitsuAt: edge,
+      tatsuSeqAt: inEdgeSeq
+    });
+  };
+  const junchan = chantaShanten(false);
+  const chanta = chantaShanten(true);
+  push('junchan', junchan);
+  // 純全帯と向聴数が同じ混全帯は、出さない（純全帯に含まれる）。
+  if (chanta !== null && chanta !== junchan) push('chanta', chanta);
 
   return found
     .filter(h => h.shanten <= current + 1)

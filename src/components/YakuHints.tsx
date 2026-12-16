@@ -1,18 +1,20 @@
 // 狙える役。点数計算の結果の欄で、向聴数・受け入れ・打牌候補の下に出す。
 // 仕様: docs/spec/yaku-hints.md
-import { type FC, useMemo, useState } from 'react';
+import { type FC, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
+import { useIsDark } from '../hooks/theme';
 import { maxGlanceYakuHints, yakuHints } from '../lib/yaku-hints';
 import { yakuListEntries } from '../lib/yaku-list';
 import { YakuCard } from './YakuReference';
-import { Modal } from './room/Modal';
 
 /**
  * 狙える役の説明の窓。役一覧のその役のカードを、今のルールで表示する。
  * 場風牌と自風牌が同じ牌（連風牌）のときは、場風牌と自風牌の 2 枚。
- * 帯は、ぼかしの背景で固定の位置の基準になるため、窓は画面の最上位に出す。
+ * 帯は、ぼかしの背景で固定の位置の基準になるため、窓は画面の最上位（body の直下）に出す。
+ * そのため、夜の深海の色は、窓の外側で指定し直す。
+ * 見出しと閉じるボタンはなく、窓の外のタップ・Escape で閉じる。
  */
 // 仕様: docs/spec/yaku-hints.md#役の説明の窓
 const YakuHintDetail: FC<{ id: string; onClose: () => void }> = ({
@@ -21,21 +23,45 @@ const YakuHintDetail: FC<{ id: string; onClose: () => void }> = ({
 }) => {
   const { t } = useTranslation();
   const [{ currentRule, table }] = useStore();
+  const isDark = useIsDark();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
   const ids =
     id === 'field-wind' && table.round === table.seat
       ? ['field-wind', 'seat-wind']
       : [id];
   return createPortal(
-    <Modal title={t('result.yaku-hints')} onClose={onClose}>
-      <div data-yaku-hint-detail className="flex flex-col gap-2">
-        {ids.map(i => {
-          const entry = yakuListEntries.find(e => e.id === i);
-          return entry === undefined ? null : (
-            <YakuCard key={i} entry={entry} rule={currentRule} />
-          );
-        })}
+    <div className={isDark ? 'dark' : ''}>
+      <div
+        className="fixed inset-0 z-40 flex items-center justify-center bg-black/50 p-4 pt-[max(1rem,env(safe-area-inset-top))] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))]"
+        onClick={onClose}
+        onKeyDown={() => void 0}
+        role="presentation"
+      >
+        <div
+          data-yaku-hint-detail
+          className="flex max-h-full w-full max-w-md flex-col gap-2 overflow-y-auto rounded-3xl bg-neutral-100 p-2 text-neutral-900 shadow-xl dark:bg-neutral-900 dark:text-neutral-100"
+          onClick={e => e.stopPropagation()}
+          onKeyDown={() => void 0}
+          // biome-ignore lint/a11y/useSemanticElements: 独自の重ね表示にするため
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('result.yaku-hints')}
+        >
+          {ids.map(i => {
+            const entry = yakuListEntries.find(e => e.id === i);
+            return entry === undefined ? null : (
+              <YakuCard key={i} entry={entry} rule={currentRule} />
+            );
+          })}
+        </div>
       </div>
-    </Modal>,
+    </div>,
     document.body
   );
 };

@@ -1,7 +1,6 @@
 import { type FC, Suspense, lazy, useEffect, useLayoutEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useStore } from '../contexts/store';
-import { usePrefersColorScheme } from '../hooks/dom';
+import { useIsDark } from '../hooks/theme';
 import { AppContentLoading } from './AppContentLoading';
 import { Header } from './Header';
 import { Toolbar } from './Toolbar';
@@ -18,14 +17,7 @@ const outerColor = { light: '#dcebf1', dark: '#0a2230' } as const;
 const AppContent = lazy(() => import('./AppContent'));
 
 export const App: FC = () => {
-  const [
-    {
-      appConfig: { theme }
-    }
-  ] = useStore();
-  const systemColor = usePrefersColorScheme();
-  const isDark =
-    theme === 'dark' || (theme === 'auto' && systemColor === 'dark');
+  const isDark = useIsDark();
   const {
     i18n: { resolvedLanguage }
   } = useTranslation();

@@ -153,6 +153,55 @@ describe('狙える役', () => {
   });
 });
 
+describe('二盃口・純全帯么九・混全帯么九', () => {
+  // 仕様: docs/spec/yaku-hints.md#対象の役
+  test('二盃口と純全帯么九の聴牌。一盃口・混全帯么九は出ない。飜数の大きい順', () => {
+    const h = hints('112233m778899p1s');
+    expect(h.map(x => x.id)).toEqual([
+      'junchan',
+      'ryampeko',
+      'chitoitsu',
+      'pinfu'
+    ]);
+    expect(h[0]).toMatchObject({ shanten: 0, han: 3, yakuman: false });
+    expect(h[1]).toMatchObject({ shanten: 0, han: 3, yakuman: false });
+  });
+
+  test('二盃口は、同じ聴牌の七対子（2 飜）より上に出る', () => {
+    const names = ids('112233m445566p7s');
+    expect(names.slice(0, 2)).toEqual(['ryampeko', 'chitoitsu']);
+  });
+
+  test('混全帯么九は、字牌を含む形。純全帯と向聴数が違えば出る', () => {
+    const names = ids('123m789p123s99m11z');
+    expect(names).toContain('chanta');
+  });
+
+  test('副露: 二盃口は出ない。123 をチーした手牌の純全帯・混全帯は出る', () => {
+    const chii: Meld = {
+      type: 'chii',
+      tile: { type: 'm', n: 1 } as never,
+      includeRed: false
+    };
+    const names = ids('789p123s99m11z', [chii]);
+    expect(names).not.toContain('ryampeko');
+    expect(names).toContain('chanta');
+    const h = hints('789p123s99m11z', [chii]).find(x => x.id === 'chanta');
+    expect(h?.han).toBe(1);
+  });
+
+  test('234 をチーした手牌では、純全帯・混全帯は出ない', () => {
+    const chii: Meld = {
+      type: 'chii',
+      tile: { type: 'm', n: 2 } as never,
+      includeRed: false
+    };
+    const names = ids('789p123s99m11z', [chii]);
+    expect(names).not.toContain('chanta');
+    expect(names).not.toContain('junchan');
+  });
+});
+
 describe('shapeShanten の形の指定', () => {
   test('対々和: 刻子と雀頭だけで数える', () => {
     const c = tilesToCounts(parseTiles('111m222p33s4s5z6z7z'));
