@@ -69,6 +69,13 @@ export const Settings: FC = () => {
         data-settings-pane="list"
         className={`${isList ? 'flex' : 'hidden'} flex-col gap-3 sm:flex sm:w-72 sm:shrink-0`}
       >
+        {/* アプリ名。640px 以上はヘッダーに出る。仕様: docs/spec/settings.md#構成 */}
+        <h1
+          data-settings-title
+          className="text-center font-bold text-2xl sm:hidden"
+        >
+          {t('header.title')}
+        </h1>
         {/* 仕様: docs/spec/profile.md#設定の一覧 */}
         <button
           type="button"
