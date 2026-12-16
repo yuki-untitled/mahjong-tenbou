@@ -10,7 +10,12 @@ import {
   tilesToCounts,
   windTileIndex
 } from './tile';
-import { countChitoitsuShanten, countKokushiShanten } from './tile/shanten';
+import {
+  chitoitsuShantenTiles,
+  countChitoitsuShanten,
+  countKokushiShanten,
+  kokushiShantenTiles
+} from './tile/shanten';
 import { type YakuListEntry, isYakuListed, yakuListEntries } from './yaku-list';
 
 /**
@@ -31,10 +36,14 @@ export interface YakuHint {
   id: string;
   /** 役ごとの向聴数。0 は聴牌。 */
   shanten: number;
+  /** 受け入れ枚数（向聴数が 1 つ減る牌・聴牌なら和了牌の、残りの枚数）。 */
+  tiles: number;
   /** 今の状態（門前・鳴き）で成立したときの飜数。役満は、並び順のために 13 とする（表示は yakuman で決める）。 */
   han: number;
   /** 役満か。役満は、飜数の代わりに「役満」と表示する。 */
   yakuman: boolean;
+  /** 今のルールで、ダブル役満か。「ダブル役満」と表示する。 */
+  double: boolean;
 }
 
 /** 出す件数の上限。 */
@@ -42,6 +51,9 @@ export const maxYakuHints = 5;
 
 /** 結果が隠れているときの帯に、チップで出す件数。 */
 export const maxGlanceYakuHints = 3;
+
+/** 役満を出す向聴数の上限。 */
+export const maxYakumanShanten = 2;
 
 const zFirst = tileCountsFirstIndex.z;
 const suitBase = { m: 0, p: 9, s: 18 } as const;
@@ -59,113 +71,219 @@ interface Shape {
 interface ShantenOptions {
   shuntsu: boolean;
   koutsu: boolean;
-  /** 順子の形の塔子（両面・嵌張・辺張）を数える */
-  tatsuSeq: boolean;
-  /** 対子を、刻子の塔子として数える */
-  toitsuTatsu: boolean;
   /** 雀頭にできる牌 */
   jantou: (index: number) => boolean;
   /** 順子にできる、いちばん小さい牌（省略は、すべて） */
   shuntsuAt?: (index: number) => boolean;
   /** 刻子にできる牌（省略は、すべて） */
   koutsuAt?: (index: number) => boolean;
-  /** 対子を、刻子の塔子にできる牌（省略は、すべて） */
-  toitsuAt?: (index: number) => boolean;
-  /** 順子の塔子にできる、牌と間隔（1 は隣、2 は 1 つ飛ばし）。省略は、すべて */
-  tatsuSeqAt?: (index: number, gap: number) => boolean;
+  /** 目標の形に使える牌（省略は、すべて） */
+  usable?: (index: number) => boolean;
+  /** 雀頭は、目標の形の外で、すでに確保している */
+  noPair?: boolean;
+  /** 目標の形の外で、すでに使っている枚数（同じ牌は、合わせて 4 枚まで） */
+  used?: ReadonlyMap<number, number>;
+  /** 両面待ちで和了できる形だけを目標にする */
+  ryanmen?: boolean;
 }
 
 const generalOptions: ShantenOptions = {
   shuntsu: true,
   koutsu: true,
-  tatsuSeq: true,
-  toitsuTatsu: true,
   jantou: () => true
 };
 
+/** 役の形までの近さ。suits・honors は、受け入れの牌の集まり（数牌は 27 ビット、字牌は 7 ビット）。 */
+interface Reach {
+  shanten: number;
+  suits: number;
+  honors: number;
+}
+
+const bitOf = (index: number): [number, number] =>
+  index < zFirst ? [1 << index, 0] : [0, 1 << (index - zFirst)];
+
+const reachOf = (shanten: number, tiles: readonly number[]): Reach => {
+  let s = 0;
+  let z = 0;
+  for (const i of tiles) {
+    const [a, b] = bitOf(i);
+    s |= a;
+    z |= b;
+  }
+  return { shanten, suits: s, honors: z };
+};
+
+/** 近いほうを残す。同じ近さなら、受け入れの牌を合わせる。 */
+const merge = (a: Reach | null, b: Reach | null): Reach | null => {
+  if (a === null) return b;
+  if (b === null) return a;
+  if (a.shanten !== b.shanten) return a.shanten < b.shanten ? a : b;
+  return {
+    shanten: a.shanten,
+    suits: a.suits | b.suits,
+    honors: a.honors | b.honors
+  };
+};
+
+const unreachable = 99;
+
 /**
- * 4 面子 1 雀頭の形を目標にした向聴数。fixed は、すでに完成している面子の数（副露と、目標の面子）。
- * 許す形は options で絞る。点数計算の結果の通常の向聴数と、同じ数え方である。
+ * 4 面子 1 雀頭の形を目標にした近さ。fixed は、すでに完成している面子の数（副露と、目標の面子）。
+ * 目標の形のうち、足りない牌が最も少ないものを探し、「足りない枚数 − 1」と、
+ * その形で足りない牌（受け入れ）を返す。目標の形がないときは null。
  */
-export const shapeShanten = (
-  source: readonly number[],
+export const shapeReach = (
+  counts: readonly number[],
   fixed: number,
-  options: ShantenOptions = generalOptions
-): number => {
-  const c = [...source];
-  let best = 8;
-  const dfs = (from: number, m: number, t: number, pair: number): void => {
-    let i = from;
-    while (i < 34 && c[i] === 0) i++;
-    if (i >= 34) {
-      const v = 8 - 2 * m - Math.min(t, 4 - m) - pair;
-      if (v < best) best = v;
-      return;
+  options: ShantenOptions
+): Reach | null => {
+  const total = 4 - fixed;
+  const usable = options.usable ?? (() => true);
+  const usedOf = (i: number) => options.used?.get(i) ?? 0;
+  const ryanmen = options.ryanmen === true;
+  const pairAtEnd = options.noPair === true ? 0 : 1;
+
+  // 面子がすべて決まっているときは、雀頭を選ぶだけ。
+  if (total === 0 && !ryanmen) {
+    if (options.noPair === true) return { shanten: -1, suits: 0, honors: 0 };
+    let best: Reach | null = null;
+    for (let i = 0; i < 34; i++) {
+      if (!usable(i) || !options.jantou(i) || usedOf(i) > 2) continue;
+      const lacking = Math.max(0, 2 - (counts[i] as number));
+      best = merge(best, reachOf(lacking - 1, lacking > 0 ? [i] : []));
     }
-    const n = c[i] as number;
-    if (options.koutsu && n >= 3 && (options.koutsuAt?.(i) ?? true)) {
-      c[i] = n - 3;
-      dfs(i, m + 1, t, pair);
-      c[i] = n;
-    }
-    if (
+    return best;
+  }
+
+  // 途中の状態: 作った面子の数・雀頭の有無・直前と 2 つ前から始めた順子の数・両面になる足りない牌の数。
+  const doneSize = ryanmen ? 3 : 1;
+  const stateOf = (
+    sets: number,
+    pair: number,
+    a: number,
+    b: number,
+    done: number
+  ): number => (((sets * 2 + pair) * 5 + a) * 5 + b) * doneSize + done;
+  const size = stateOf(total + 1, 0, 0, 0, 0);
+  const layer = () => ({
+    lack: new Int8Array(size),
+    s: new Int32Array(size),
+    z: new Int32Array(size),
+    // 両面になる足りない牌が 1 つだけのときの、その牌（最後に引くので、聴牌のときだけ受け入れ）
+    qs: new Int32Array(size),
+    qz: new Int32Array(size)
+  });
+  let now = layer();
+  let next = layer();
+  now.lack.fill(unreachable);
+  now.lack[0] = 0;
+  // 牌を番号順に見て、その牌から始める順子・その牌の刻子・雀頭を決めていく。
+  for (let i = 0; i < 34; i++) {
+    next.lack.fill(unreachable);
+    const have = counts[i] as number;
+    const cap = 4 - usedOf(i);
+    const canUse = usable(i);
+    const startsShuntsu =
       options.shuntsu &&
       i < zFirst &&
       i % 9 <= 6 &&
       (options.shuntsuAt?.(i) ?? true) &&
-      (c[i + 1] as number) > 0 &&
-      (c[i + 2] as number) > 0
-    ) {
-      c[i] = n - 1;
-      (c[i + 1] as number)--;
-      (c[i + 2] as number)--;
-      dfs(i, m + 1, t, pair);
-      c[i] = n;
-      (c[i + 1] as number)++;
-      (c[i + 2] as number)++;
-    }
-    if (pair === 0 && n >= 2 && options.jantou(i)) {
-      c[i] = n - 2;
-      dfs(i, m, t, 1);
-      c[i] = n;
-    }
-    if (options.toitsuTatsu && n >= 2 && (options.toitsuAt?.(i) ?? true)) {
-      c[i] = n - 2;
-      dfs(i, m, t + 1, pair);
-      c[i] = n;
-    }
-    if (options.tatsuSeq && i < zFirst) {
-      if (
-        i % 9 <= 7 &&
-        (c[i + 1] as number) > 0 &&
-        (options.tatsuSeqAt?.(i, 1) ?? true)
-      ) {
-        c[i] = n - 1;
-        (c[i + 1] as number)--;
-        dfs(i, m, t + 1, pair);
-        c[i] = n;
-        (c[i + 1] as number)++;
-      }
-      if (
-        i % 9 <= 6 &&
-        (c[i + 2] as number) > 0 &&
-        (options.tatsuSeqAt?.(i, 2) ?? true)
-      ) {
-        c[i] = n - 1;
-        (c[i + 2] as number)--;
-        dfs(i, m, t + 1, pair);
-        c[i] = n;
-        (c[i + 2] as number)++;
-      }
-    }
-    // この牌を、1 枚使わない
-    c[i] = n - 1;
-    dfs(i, m, t, pair);
-    c[i] = n;
-  };
-  dfs(0, fixed, 0, 0);
-  return best;
+      canUse &&
+      usable(i + 1) &&
+      usable(i + 2);
+    const canKoutsu =
+      options.koutsu && canUse && (options.koutsuAt?.(i) ?? true);
+    const canPair = options.noPair !== true && canUse && options.jantou(i);
+    const [bitS, bitZ] = bitOf(i);
+    for (let sets = 0; sets <= total; sets++)
+      for (let pair = 0; pair <= 1; pair++)
+        for (let a = 0; a <= 4; a++)
+          for (let b = 0; b <= 4; b++)
+            for (let done = 0; done < doneSize; done++) {
+              const from = stateOf(sets, pair, a, b, done);
+              const v = now.lack[from] as number;
+              if (v === unreachable) continue;
+              const starts = startsShuntsu ? total - sets : 0;
+              for (let c = 0; c <= starts; c++) {
+                const koutsu = canKoutsu && sets + c < total ? 1 : 0;
+                for (let k = 0; k <= koutsu; k++) {
+                  const head = canPair && pair === 0 ? 1 : 0;
+                  for (let q = 0; q <= head; q++) {
+                    const need = c + a + b + 3 * k + 2 * q;
+                    if (need > 4 || (need > 0 && need > cap)) continue;
+                    const add = Math.max(0, need - have);
+                    // この牌が、順子の両面の端（123 の 1・789 の 9 以外の端）か
+                    const edge =
+                      ryanmen &&
+                      add > 0 &&
+                      ((c > 0 && i % 9 <= 5) || (b > 0 && (i - 2) % 9 >= 1));
+                    const nextDone = Math.min(2, done + (edge ? 1 : 0));
+                    let s = now.s[from] as number;
+                    let z = now.z[from] as number;
+                    let qs = now.qs[from] as number;
+                    let qz = now.qz[from] as number;
+                    if (add > 0) {
+                      if (done === 0 && nextDone === 1 && add === 1) {
+                        qs |= bitS;
+                        qz |= bitZ;
+                      } else {
+                        s |= bitS;
+                        z |= bitZ;
+                      }
+                    }
+                    if (nextDone === 2) {
+                      s |= qs;
+                      z |= qz;
+                      qs = 0;
+                      qz = 0;
+                    }
+                    const to = stateOf(sets + c + k, pair + q, c, a, nextDone);
+                    const lacking = v + add;
+                    const best = next.lack[to] as number;
+                    if (lacking < best) {
+                      next.lack[to] = lacking;
+                      next.s[to] = s;
+                      next.z[to] = z;
+                      next.qs[to] = qs;
+                      next.qz[to] = qz;
+                    } else if (lacking === best) {
+                      next.s[to] = (next.s[to] as number) | s;
+                      next.z[to] = (next.z[to] as number) | z;
+                      next.qs[to] = (next.qs[to] as number) | qs;
+                      next.qz[to] = (next.qz[to] as number) | qz;
+                    }
+                  }
+                }
+              }
+            }
+    [now, next] = [next, now];
+  }
+  let result: Reach | null = null;
+  for (let done = ryanmen ? 1 : 0; done < doneSize; done++) {
+    const end = stateOf(total, pairAtEnd, 0, 0, done);
+    const v = now.lack[end] as number;
+    if (v === unreachable) continue;
+    // 足りない牌が 1 枚だけ（聴牌）なら、両面の端の牌が受け入れ。
+    const last = v === 1;
+    result = merge(result, {
+      shanten: v - 1,
+      suits: (now.s[end] as number) | (last ? (now.qs[end] as number) : 0),
+      honors: (now.z[end] as number) | (last ? (now.qz[end] as number) : 0)
+    });
+  }
+  return result;
 };
+
+/**
+ * 4 面子 1 雀頭の形を目標にした向聴数。許す形は options で絞る。
+ * 足りない牌は、どの種類でも 4 枚までとして数える。
+ */
+export const shapeShanten = (
+  counts: readonly number[],
+  fixed: number,
+  options: ShantenOptions = generalOptions
+): number => shapeReach(counts, fixed, options)?.shanten ?? unreachable;
 
 const isYaochu = (i: number): boolean =>
   i >= zFirst || i % 9 === 0 || i % 9 === 8;
@@ -186,31 +304,6 @@ const meldShapes = (input: Input, rule: Rule): Shape[] =>
     ];
   });
 
-/** 目標の面子（必要な牌の枚数）を、手牌から引く。足りない枚数と、残りの手牌を返す。 */
-const take = (
-  counts: readonly number[],
-  need: ReadonlyMap<number, number>
-): { lacking: number; rest: number[] } => {
-  const rest = [...counts];
-  let lacking = 0;
-  for (const [index, n] of need) {
-    const have = rest[index] as number;
-    const used = Math.min(have, n);
-    lacking += n - used;
-    rest[index] = have - used;
-  }
-  return { lacking, rest };
-};
-
-const addNeed = (
-  need: Map<number, number>,
-  index: number,
-  n: number
-): Map<number, number> => {
-  need.set(index, (need.get(index) ?? 0) + n);
-  return need;
-};
-
 /** 役満を、飜数の並び順の中で、どの飜数の役よりも上に置くための値。 */
 const yakumanSortHan = 13;
 
@@ -222,6 +315,7 @@ const hanOf = (entry: YakuListEntry, menzen: boolean): number => {
     case 'kui':
       return menzen ? entry.han.menzen : entry.han.open;
     case 'yakuman':
+    case 'ryuiso':
       return yakumanSortHan;
     default:
       return 0;
@@ -238,8 +332,21 @@ const entryOf = (id: string): YakuListEntry => {
 const order = (id: string): number =>
   yakuListEntries.findIndex(e => e.id === id);
 
+/** 役 1 つの、目標の形の調べ方。 */
+interface Target {
+  id: string;
+  /** 13 枚（副露を含む）の手牌から、その形までの近さ。形がないときは null。 */
+  reach: (counts: readonly number[]) => Reach | null;
+  /** 聴牌で、待ちの多い形になっているときの名前 */
+  variant?: { id: string; match: (counts: readonly number[]) => boolean };
+  han?: number;
+  /** 14 枚の手牌をそのまま数えると、近さがずれる形（打牌ごとに数える） */
+  perDiscard?: boolean;
+}
+
 /**
- * 今の手牌から狙える役。聴牌から「今の通常の向聴数 + 1」までの役を、近い順に最大 5 件。
+ * 今の手牌から狙える役。聴牌から「今の通常の向聴数 + 1」まで（役満は 2 向聴まで）の役を、
+ * 向聴数が小さい順、受け入れ枚数が多い順、飜数が大きい順に、最大 5 件。
  * 手牌が和了形のとき・空のときは呼ばない。
  */
 // 仕様: docs/spec/yaku-hints.md#出す役の選び方と並び順
@@ -256,238 +363,452 @@ export const yakuHints = (
   const noMeld = m === 0;
   const players = rule.players;
   const allowedSuits = suits.filter(s => s !== 'm' || players === 4);
+  // 3 人麻雀では、2〜8 萬を使わない。
+  const inPlay = (i: number) => players === 4 || i < 1 || i > 7;
 
-  const found: YakuHint[] = [];
-  const push = (id: string, shanten: number | null, han?: number) => {
-    if (shanten === null) return;
-    const entry = entryOf(id);
-    found.push({
-      id,
-      shanten,
-      han: han ?? hanOf(entry, menzen),
-      yakuman: entry.han.kind === 'yakuman'
-    });
+  // 見えている牌（手牌・副露・ドラ表示牌・抜いた北）を除いた、残りの枚数。
+  const remaining = new Array<number>(34).fill(4);
+  const seen = tilesToCounts([
+    ...input.hand,
+    ...input.melds.flatMap(meld => instantiateMeld(meld, rule.red)),
+    ...input.dora
+  ]);
+  seen.forEach((n, i) => {
+    remaining[i] = Math.max(0, 4 - n);
+  });
+  const north = zFirst + 3;
+  remaining[north] = Math.max(0, (remaining[north] as number) - input.nuki);
+  const tilesOf = (r: Reach): number => {
+    let sum = 0;
+    for (let i = 0; i < 34; i++) {
+      const [s, z] = bitOf(i);
+      if ((r.suits & s) !== 0 || (r.honors & z) !== 0)
+        sum += inPlay(i) ? (remaining[i] as number) : 0;
+    }
+    return sum;
   };
 
-  // 通常の向聴数（七対子・国士無双を含む）。
-  const general = shapeShanten(counts, m);
-  const current = Math.min(
-    general,
-    menzen && noMeld ? countChitoitsuShanten(counts) : Number.POSITIVE_INFINITY,
-    noMeld ? countKokushiShanten(counts) : Number.POSITIVE_INFINITY
-  );
+  const solve = (
+    c: readonly number[],
+    fixed: number,
+    options: Partial<ShantenOptions> = {}
+  ): Reach | null => {
+    const usable = options.usable;
+    return shapeReach(c, fixed, {
+      ...generalOptions,
+      ...options,
+      usable: usable === undefined ? inPlay : i => inPlay(i) && usable(i)
+    });
+  };
+  /** 目標の面子（need の牌）を先に引き、残りを面子と雀頭にする。 */
+  const withNeed = (
+    c: readonly number[],
+    need: ReadonlyMap<number, number>,
+    sets: number,
+    options: Partial<ShantenOptions> = {}
+  ): Reach | null => {
+    if (m + sets > 4) return null;
+    const rest = [...c];
+    const missing: number[] = [];
+    let lacking = 0;
+    for (const [i, n] of need) {
+      const have = rest[i] as number;
+      const used = Math.min(have, n);
+      if (n > used) missing.push(i);
+      lacking += n - used;
+      rest[i] = have - used;
+    }
+    const other = solve(rest, m + sets, { ...options, used: need });
+    if (other === null) return null;
+    const fixedReach = reachOf(0, missing);
+    return {
+      shanten: lacking + other.shanten,
+      suits: fixedReach.suits | other.suits,
+      honors: fixedReach.honors | other.honors
+    };
+  };
+  const needOf = (tiles: readonly (readonly [number, number])[]) => {
+    const need = new Map<number, number>();
+    for (const [i, n] of tiles) need.set(i, (need.get(i) ?? 0) + n);
+    return need;
+  };
+  const shuntsuNeed = (starts: readonly number[], copies = 1) =>
+    needOf(
+      starts.flatMap(start => [0, 1, 2].map(k => [start + k, copies] as const))
+    );
+  const best = <T>(
+    list: readonly T[],
+    f: (x: T) => Reach | null
+  ): Reach | null => list.reduce<Reach | null>((r, x) => merge(r, f(x)), null);
 
-  // 断么九: 么九牌を使わない。
-  if (!melds.some(s => isYaochu(s.index))) {
-    const c = counts.map((n, i) => (isYaochu(i) ? 0 : n));
-    push('tanyao', shapeShanten(c, m));
-  }
+  const chitoitsu = (c: readonly number[]) =>
+    reachOf(
+      countChitoitsuShanten(c as TileCounts),
+      chitoitsuShantenTiles(c as TileCounts)
+    );
+  const kokushi = (c: readonly number[]) =>
+    reachOf(
+      countKokushiShanten(c as TileCounts),
+      kokushiShantenTiles(c as TileCounts)
+    );
 
-  // 役牌: 1 種の刻子を目標にする。最も近い 1 種だけ出す。
   const fieldWind = windTileIndex(table.round);
   const seatWind = windTileIndex(table.seat);
-  const yakuhaiBest = [fieldWind, seatWind, zFirst + 4, zFirst + 5, zFirst + 6]
-    .filter((x, i, a) => a.indexOf(x) === i)
-    .flatMap(x => {
-      const own = melds.some(s => s.kind === 'koutsu' && s.index === x);
-      let shanten: number;
-      if (own) shanten = shapeShanten(counts, m);
-      else {
-        if (m + 1 > 4) return [];
-        const { lacking, rest } = take(counts, new Map([[x, 3]]));
-        shanten = lacking + shapeShanten(rest, m + 1);
-      }
-      const double = x === fieldWind && x === seatWind;
-      const id =
-        x === fieldWind
-          ? 'field-wind'
-          : x === seatWind
-            ? 'seat-wind'
-            : x === zFirst + 4
-              ? 'white'
-              : x === zFirst + 5
-                ? 'green'
-                : 'red';
-      return [{ id, shanten, han: double ? 2 : hanOf(entryOf(id), menzen) }];
-    })
-    .sort(
-      (a, b) =>
-        a.shanten - b.shanten || b.han - a.han || order(a.id) - order(b.id)
-    )[0];
-  if (typeof yakuhaiBest !== 'undefined')
-    push(yakuhaiBest.id, yakuhaiBest.shanten, yakuhaiBest.han);
+  const yaochu = Array.from({ length: 34 }, (_, i) => i).filter(isYaochu);
+  const honors = yaochu.filter(i => i >= zFirst);
+  const winds = [0, 1, 2, 3].map(n => zFirst + n);
+  const dragons = [4, 5, 6].map(n => zFirst + n);
+  const starts = allowedSuits.flatMap(s =>
+    Array.from({ length: 7 }, (_, n) => suitBase[s] + n)
+  );
+
+  const targets: Target[] = [];
+
+  // 断么九: 么九牌を使わない。
+  if (!melds.some(s => isYaochu(s.index)))
+    targets.push({
+      id: 'tanyao',
+      reach: c => solve(c, m, { usable: i => !isYaochu(i) })
+    });
+
+  // 役牌: 1 種の刻子を目標にする。
+  const yakuhaiTiles = [fieldWind, seatWind, ...dragons].filter(
+    (x, i, a) => a.indexOf(x) === i
+  );
+  const yakuhaiIds: string[] = yakuhaiTiles.map(x =>
+    x === fieldWind
+      ? 'field-wind'
+      : x === seatWind
+        ? 'seat-wind'
+        : x === zFirst + 4
+          ? 'white'
+          : x === zFirst + 5
+            ? 'green'
+            : 'red'
+  );
+  yakuhaiTiles.forEach((x, n) => {
+    const own = melds.some(s => s.kind === 'koutsu' && s.index === x);
+    targets.push({
+      id: yakuhaiIds[n] as string,
+      reach: c => (own ? solve(c, m) : withNeed(c, needOf([[x, 3]]), 1)),
+      ...(x === fieldWind && x === seatWind ? { han: 2 } : {})
+    });
+  });
 
   // 混一色・清一色: 1 色（と字牌）だけを使う。
-  const dye = (withHonor: boolean): number | null => {
-    let best: number | null = null;
-    for (const s of allowedSuits) {
+  const dye = (withHonor: boolean) => (c: readonly number[]) =>
+    best(allowedSuits, s => {
       const base = suitBase[s];
       const allowed = (i: number) =>
         (i >= base && i < base + 9) || (withHonor && i >= zFirst);
-      if (!melds.every(x => allowed(x.index))) continue;
-      const v = shapeShanten(
-        counts.map((n, i) => (allowed(i) ? n : 0)),
-        m
-      );
-      if (best === null || v < best) best = v;
-    }
-    return best;
-  };
-  const honitsu = dye(true);
-  const chinitsu = dye(false);
-  push('chinitsu', chinitsu);
-  // 清一色と向聴数が同じ混一色は、出さない（清一色に含まれる）。
-  if (honitsu !== null && honitsu !== chinitsu) push('honitsu', honitsu);
+      return melds.every(x => allowed(x.index))
+        ? solve(c, m, { usable: allowed })
+        : null;
+    });
+  targets.push({ id: 'chinitsu', reach: dye(false) });
+  targets.push({ id: 'honitsu', reach: dye(true) });
 
   // 七対子・国士無双: 門前のみ。
   if (menzen && noMeld) {
-    push('chitoitsu', countChitoitsuShanten(counts));
-    push('kokushi', countKokushiShanten(counts));
+    targets.push({ id: 'chitoitsu', reach: chitoitsu });
+    targets.push({
+      id: 'kokushi',
+      reach: kokushi,
+      variant: {
+        id: 'kokushi-13',
+        match: c => yaochu.every(i => c[i] === 1)
+      }
+    });
   }
 
   // 対々和: 刻子と雀頭だけ。
-  if (melds.every(s => s.kind === 'koutsu')) {
-    push(
-      'toitoi',
-      shapeShanten(counts, m, {
-        shuntsu: false,
-        koutsu: true,
-        tatsuSeq: false,
-        toitsuTatsu: true,
-        jantou: () => true
-      })
-    );
-  }
+  if (melds.every(s => s.kind === 'koutsu'))
+    targets.push({ id: 'toitoi', reach: c => solve(c, m, { shuntsu: false }) });
 
   // 三色同順・一気通貫: 目標の順子 3 つ（副露に同じ順子があれば、その分は手牌から引かない）。
-  const withShuntsu = (starts: number[]): number | null => {
-    const owned = (index: number) =>
-      melds.some(s => s.kind === 'shuntsu' && s.index === index);
-    const need = new Map<number, number>();
-    let unmatched = 0;
-    for (const start of starts) {
-      if (owned(start)) continue;
-      unmatched++;
-      for (let k = 0; k < 3; k++) addNeed(need, start + k, 1);
-    }
-    if (m + unmatched > 4) return null;
-    const { lacking, rest } = take(counts, need);
-    return lacking + shapeShanten(rest, m + unmatched);
-  };
-  if (isYakuListed({ id: 'sanshoku-dojun' }, rule)) {
-    let best: number | null = null;
-    for (let n = 0; n <= 6; n++) {
-      const v = withShuntsu(suits.map(s => suitBase[s] + n));
-      if (v !== null && (best === null || v < best)) best = v;
-    }
-    push('sanshoku-dojun', best);
-  }
-  {
-    let best: number | null = null;
-    for (const s of allowedSuits) {
-      const v = withShuntsu([0, 3, 6].map(n => suitBase[s] + n));
-      if (v !== null && (best === null || v < best)) best = v;
-    }
-    push('ittsu', best);
-  }
-
-  // 平和: 順子と、役牌でない雀頭。門前のみ（暗槓は刻子なので、あると成立しない）。
-  if (noMeld) {
-    const yakuhai = new Set([
-      fieldWind,
-      seatWind,
-      zFirst + 4,
-      zFirst + 5,
-      zFirst + 6
-    ]);
-    push(
-      'pinfu',
-      shapeShanten(counts, 0, {
-        shuntsu: true,
-        koutsu: false,
-        tatsuSeq: true,
-        toitsuTatsu: false,
-        jantou: i => !yakuhai.has(i)
-      })
+  const straight = (wanted: readonly number[]) => (c: readonly number[]) => {
+    const unmatched = wanted.filter(
+      start => !melds.some(s => s.kind === 'shuntsu' && s.index === start)
     );
+    return withNeed(c, shuntsuNeed(unmatched), unmatched.length);
+  };
+  if (isYakuListed({ id: 'sanshoku-dojun' }, rule))
+    targets.push({
+      id: 'sanshoku-dojun',
+      reach: c =>
+        best([0, 1, 2, 3, 4, 5, 6], n =>
+          straight(suits.map(s => suitBase[s] + n))(c)
+        )
+    });
+  targets.push({
+    id: 'ittsu',
+    reach: c =>
+      best(allowedSuits, s => straight([0, 3, 6].map(n => suitBase[s] + n))(c))
+  });
+
+  // 平和: 順子と、役牌でない雀頭で、両面待ち。門前のみ（暗槓は刻子なので、あると成立しない）。
+  if (noMeld) {
+    const yakuhai = new Set([fieldWind, seatWind, ...dragons]);
+    targets.push({
+      id: 'pinfu',
+      // 両面の形が 14 枚の中でできあがっていると、足りない牌がなくなるため。
+      perDiscard: true,
+      reach: c =>
+        solve(c, 0, {
+          koutsu: false,
+          jantou: i => !yakuhai.has(i),
+          ryanmen: true
+        })
+    });
   }
 
   // 一盃口: 同じ順子 2 組。門前のみ（暗槓は、面子 1 つとして数える）。
-  if (menzen && m + 2 <= 4) {
-    let best: number | null = null;
-    for (const s of allowedSuits) {
-      for (let n = 0; n <= 6; n++) {
-        const need = new Map<number, number>();
-        for (let k = 0; k < 3; k++) addNeed(need, suitBase[s] + n + k, 2);
-        const { lacking, rest } = take(counts, need);
-        const v = lacking + shapeShanten(rest, m + 2);
-        if (best === null || v < best) best = v;
-      }
-    }
-    push('iipeko', best);
-  }
+  if (menzen && m + 2 <= 4)
+    targets.push({
+      id: 'iipeko',
+      reach: c => best(starts, start => withNeed(c, shuntsuNeed([start], 2), 2))
+    });
 
   // 二盃口: 同じ順子 2 組を 2 つ（順子 4 つ）。門前のみ。副露があれば成立しない。
-  let ryampeko: number | null = null;
   if (menzen && noMeld) {
-    const starts = allowedSuits.flatMap(s =>
-      Array.from({ length: 7 }, (_, n) => suitBase[s] + n)
+    const pairs = starts.flatMap((a, i) =>
+      starts.slice(i).map(b => [a, b] as const)
     );
-    for (const [ai, a] of starts.entries()) {
-      for (const b of starts.slice(ai)) {
-        const need = new Map<number, number>();
-        for (const start of [a, b])
-          for (let k = 0; k < 3; k++) addNeed(need, start + k, 2);
-        const { lacking, rest } = take(counts, need);
-        const v = lacking + shapeShanten(rest, 4);
-        if (ryampeko === null || v < ryampeko) ryampeko = v;
-      }
-    }
-    push('ryampeko', ryampeko);
+    targets.push({
+      id: 'ryampeko',
+      reach: c =>
+        best(pairs, ([a, b]) => {
+          const need = shuntsuNeed([a, b], 2);
+          return [...need.values()].some(n => n > 4)
+            ? null
+            : withNeed(c, need, 4);
+        })
+    });
   }
-  // 一盃口が二盃口と向聴数が同じなら、出さない（二盃口に含まれる）。
-  const iipekoHint = found.find(h => h.id === 'iipeko');
-  if (iipekoHint !== undefined && iipekoHint.shanten === ryampeko)
-    found.splice(found.indexOf(iipekoHint), 1);
 
-  // 混全帯么九・純全帯么九: 4 面子と雀頭のすべてに、1・9（混全帯は字牌も）を含む。
-  const chantaShanten = (honor: boolean): number | null => {
+  // 混全帯么九・純全帯么九: 4 面子と雀頭のすべてに、1・9（混全帯は字牌も）を含む。順子は 123・789 だけ。
+  const outside = (honor: boolean) => {
     const edge = (i: number) =>
       i < zFirst ? i % 9 === 0 || i % 9 === 8 : honor;
-    if (
-      !melds.every(s =>
-        s.kind === 'shuntsu'
-          ? s.index % 9 === 0 || s.index % 9 === 6
-          : edge(s.index)
-      )
-    )
-      return null;
-    // 順子は 123・789 だけ。その塔子（辺張・両面・嵌張）も、その中の 2 枚だけ。
-    const inEdgeSeq = (i: number, gap: number) =>
-      (i % 9 >= 0 && (i % 9) + gap <= 2) || (i % 9 >= 6 && (i % 9) + gap <= 8);
-    return shapeShanten(counts, m, {
-      shuntsu: true,
-      koutsu: true,
-      tatsuSeq: true,
-      toitsuTatsu: true,
-      jantou: edge,
-      shuntsuAt: i => i % 9 === 0 || i % 9 === 6,
-      koutsuAt: edge,
-      toitsuAt: edge,
-      tatsuSeqAt: inEdgeSeq
-    });
+    const fits = melds.every(s =>
+      s.kind === 'shuntsu'
+        ? s.index % 9 === 0 || s.index % 9 === 6
+        : edge(s.index)
+    );
+    return (c: readonly number[]) =>
+      fits
+        ? solve(c, m, {
+            jantou: edge,
+            koutsuAt: edge,
+            shuntsuAt: i => i % 9 === 0 || i % 9 === 6
+          })
+        : null;
   };
-  const junchan = chantaShanten(false);
-  const chanta = chantaShanten(true);
-  push('junchan', junchan);
-  // 純全帯と向聴数が同じ混全帯は、出さない（純全帯に含まれる）。
-  if (chanta !== null && chanta !== junchan) push('chanta', chanta);
+  targets.push({ id: 'junchan', reach: outside(false) });
+  targets.push({ id: 'chanta', reach: outside(true) });
+
+  // 役満。手牌の形で決まるもの（四槓子・天和・地和は除く）。
+  // 仕様: docs/spec/yaku-hints.md#役満
+  // 刻子（槓子）の面子を目標にする役: 副露していない牌だけを、手牌から引く。
+  const triplets =
+    (wanted: readonly number[], pair: number | null) =>
+    (c: readonly number[]) => {
+      const unmatched = wanted.filter(
+        t => !melds.some(s => s.kind === 'koutsu' && s.index === t)
+      );
+      const need = needOf(unmatched.map(t => [t, 3] as const));
+      if (pair !== null) need.set(pair, 2);
+      return withNeed(c, need, unmatched.length, { noPair: pair !== null });
+    };
+
+  // 四暗刻: 副露は暗槓だけ。刻子 4 つと雀頭。
+  if (menzen)
+    targets.push({
+      id: 'suanko',
+      reach: c => solve(c, m, { shuntsu: false }),
+      variant: {
+        id: 'suanko-tanki',
+        match: c =>
+          c.filter(n => n === 3).length === 4 - m &&
+          c.filter(n => n === 1).length === 1
+      }
+    });
+  targets.push({ id: 'daisangen', reach: triplets(dragons, null) });
+  targets.push({
+    id: 'shosushi',
+    reach: c =>
+      best(winds, pair =>
+        triplets(
+          winds.filter(w => w !== pair),
+          pair
+        )(c)
+      )
+  });
+  targets.push({ id: 'daisushi', reach: triplets(winds, null) });
+
+  // 字一色: 字牌だけ。4 面子 1 雀頭と、7 種類の対子（門前のみ）の近いほう。
+  if (melds.every(s => s.kind === 'koutsu' && s.index >= zFirst))
+    targets.push({
+      id: 'tsuiso',
+      reach: c => {
+        const usable = (i: number) => i >= zFirst;
+        const sets = solve(c, m, { shuntsu: false, usable });
+        if (!noMeld) return sets;
+        const short = honors.filter(i => (c[i] as number) < 2);
+        const lacking = short.reduce((sum, i) => sum + 2 - (c[i] as number), 0);
+        return merge(sets, reachOf(lacking - 1, short));
+      }
+    });
+
+  // 緑一色: 2・3・4・6・8 索と發だけ。順子は 234 索だけ。
+  const green = new Set([19, 20, 21, 23, 25, zFirst + 5]);
+  if (
+    melds.every(s =>
+      s.kind === 'shuntsu' ? s.index === 19 : green.has(s.index)
+    )
+  )
+    targets.push({
+      id: 'ryuiso',
+      reach: c => solve(c, m, { usable: i => green.has(i) })
+    });
+
+  // 清老頭: 数牌の 1・9 だけ。
+  const terminal = (i: number) => i < zFirst && isYaochu(i);
+  if (melds.every(s => s.kind === 'koutsu' && terminal(s.index)))
+    targets.push({
+      id: 'chinroto',
+      reach: c => solve(c, m, { shuntsu: false, usable: terminal })
+    });
+
+  // 九蓮宝燈: 同じ色の 1112345678999 と、同じ色の 1 枚。副露（暗槓を含む）があると成立しない。
+  if (noMeld) {
+    const gates = [3, 1, 1, 1, 1, 1, 1, 1, 3];
+    const bases = allowedSuits.map(s => suitBase[s]).filter(b => inPlay(b + 1));
+    targets.push({
+      id: 'churen',
+      reach: c =>
+        best(bases, base =>
+          best([0, 1, 2, 3, 4, 5, 6, 7, 8], extra => {
+            const need = needOf([
+              ...gates.map((n, k) => [base + k, n] as const),
+              [base + extra, 1] as const
+            ]);
+            const missing = [...need].filter(([i, n]) => (c[i] as number) < n);
+            const lacking = missing.reduce(
+              (sum, [i, n]) => sum + n - (c[i] as number),
+              0
+            );
+            return reachOf(
+              lacking - 1,
+              missing.map(([i]) => i)
+            );
+          })
+        ),
+      variant: {
+        id: 'pure-churen',
+        match: c => bases.some(b => gates.every((n, k) => c[b + k] === n))
+      }
+    });
+  }
+
+  // 通常の向聴数（七対子・国士無双を含む）。
+  const current = Math.min(
+    solve(counts, m)?.shanten ?? unreachable,
+    menzen && noMeld ? countChitoitsuShanten(counts) : unreachable,
+    noMeld ? countKokushiShanten(counts) : unreachable
+  );
+  const shown = (id: string, shanten: number) => {
+    const { kind } = entryOf(id).han;
+    const yakuman = kind === 'yakuman' || kind === 'ryuiso';
+    return shanten <= current + 1 && (!yakuman || shanten <= maxYakumanShanten);
+  };
+
+  const hint = (
+    target: Target,
+    c: readonly number[],
+    reach: Reach
+  ): YakuHint => {
+    const id =
+      reach.shanten === 0 && target.variant?.match(c) === true
+        ? target.variant.id
+        : target.id;
+    const entry = entryOf(id);
+    const yakuman = entry.han.kind === 'yakuman' || entry.han.kind === 'ryuiso';
+    const double =
+      entry.han.kind === 'yakuman' &&
+      entry.han.double !== undefined &&
+      rule[entry.han.double] === true;
+    return {
+      id,
+      shanten: reach.shanten,
+      tiles: tilesOf(reach),
+      han: target.han ?? (double ? yakumanSortHan + 1 : hanOf(entry, menzen)),
+      yakuman,
+      double
+    };
+  };
+
+  const discards =
+    input.hand.length % 3 === 2
+      ? counts.flatMap((n, d) =>
+          n > 0 ? [counts.map((v, j) => (j === d ? v - 1 : v))] : []
+        )
+      : [];
+  const found: YakuHint[] = targets.flatMap(target => {
+    // 14 枚の手牌でも、この近さは「1 枚切った後の最も近い形」の向聴数である。
+    const reach =
+      target.perDiscard === true && discards.length > 0
+        ? best(discards, target.reach)
+        : target.reach(counts);
+    if (reach === null || !shown(target.id, reach.shanten)) return [];
+    if (discards.length === 0) return [hint(target, counts, reach)];
+    // 14 枚: 向聴数が最も小さくなる打牌のうち、待ちの多い形・受け入れの多いものを出す。
+    let chosen: YakuHint | null = null;
+    for (const rest of discards) {
+      const r = target.reach(rest);
+      if (r === null || r.shanten !== reach.shanten) continue;
+      const h = hint(target, rest, r);
+      if (
+        chosen === null ||
+        Number(h.id !== target.id) - Number(chosen.id !== target.id) > 0 ||
+        (h.id === chosen.id && h.tiles > chosen.tiles)
+      )
+        chosen = h;
+    }
+    return chosen === null ? [] : [chosen];
+  });
+
+  const compare = (a: YakuHint, b: YakuHint): number =>
+    a.shanten - b.shanten ||
+    b.tiles - a.tiles ||
+    b.han - a.han ||
+    order(a.id) - order(b.id);
+
+  // 役牌は、最も近い 1 種だけを出す。
+  const yakuhai = found
+    .filter(h => yakuhaiIds.includes(h.id))
+    .sort(compare)
+    .slice(1);
+  // 含まれる側の役（混一色・一盃口・混全帯么九）は、近さも受け入れも同じなら出さない。
+  const contained = (
+    [
+      ['honitsu', 'chinitsu'],
+      ['iipeko', 'ryampeko'],
+      ['chanta', 'junchan']
+    ] as const
+  ).flatMap(([outer, inner]) => {
+    const a = found.find(h => h.id === outer);
+    const b = found.find(h => h.id === inner);
+    return a !== undefined &&
+      b !== undefined &&
+      a.shanten === b.shanten &&
+      a.tiles === b.tiles
+      ? [a]
+      : [];
+  });
 
   return found
-    .filter(h => h.shanten <= current + 1)
-    .sort(
-      (a, b) =>
-        a.shanten - b.shanten || b.han - a.han || order(a.id) - order(b.id)
-    )
+    .filter(h => !yakuhai.includes(h) && !contained.includes(h))
+    .sort(compare)
     .slice(0, maxYakuHints);
 };

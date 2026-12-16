@@ -80,6 +80,7 @@ translation:
     no-yaku: No Yaku
     yaku-hints: Possible Yaku
     yaku-hints-none: No yaku are close
+    yaku-hints-tiles: "{{count}} left"
     points: Points
     mangan: Mangan
     haneman: Haneman

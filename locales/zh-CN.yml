@@ -80,6 +80,7 @@ translation:
     no-yaku: 无役
     yaku-hints: 可以追求的役
     yaku-hints-none: 没有接近的役
+    yaku-hints-tiles: "{{count}} 张"
     points: 点
     mangan: 满贯
     haneman: 跳满

@@ -56,7 +56,12 @@ const YakuHintDetail: FC<{ id: string; onClose: () => void }> = ({
           {ids.map(i => {
             const entry = yakuListEntries.find(e => e.id === i);
             return entry === undefined ? null : (
-              <YakuCard key={i} entry={entry} rule={currentRule} />
+              <YakuCard
+                key={i}
+                entry={entry}
+                rule={currentRule}
+                rounded="rounded-2xl"
+              />
             );
           })}
         </div>
@@ -95,7 +100,7 @@ export const YakuHints: FC = () => {
               <div className="flex items-center gap-2 text-sm">
                 <span>
                   {h.yakuman
-                    ? t('result.yakuman')
+                    ? t(h.double ? 'result.double-yakuman' : 'result.yakuman')
                     : t('result.han', { count: h.han })}
                 </span>
                 <span
@@ -108,6 +113,8 @@ export const YakuHints: FC = () => {
                   {h.shanten === 0
                     ? t('result.tempai')
                     : t('result.shanten', { count: h.shanten })}
+                  {' · '}
+                  {t('result.yaku-hints-tiles', { count: h.tiles })}
                 </span>
               </div>
             </button>
@@ -158,6 +165,8 @@ export const YakuHintChips: FC = () => {
             {h.shanten === 0
               ? t('result.tempai')
               : t('result.shanten', { count: h.shanten })}
+            {' · '}
+            {t('result.yaku-hints-tiles', { count: h.tiles })}
           </span>
         </button>
       ))}

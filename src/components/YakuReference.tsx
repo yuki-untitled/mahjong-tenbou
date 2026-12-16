@@ -112,17 +112,19 @@ const YakuName: FC<{ id: string }> = ({ id }) => {
 };
 
 /** 役 1 つのカード。役一覧と、狙える役の説明の窓で使う。 */
-export const YakuCard: FC<{ entry: YakuListEntry; rule: Rule }> = ({
-  entry,
-  rule
-}) => {
+export const YakuCard: FC<{
+  entry: YakuListEntry;
+  rule: Rule;
+  /** カードの角の丸み（Tailwind のクラス） */
+  rounded?: string;
+}> = ({ entry, rule, rounded = 'rounded-md' }) => {
   const { t } = useTranslation();
   const hanText = useHanText();
   const yakuman = entry.section === 'yakuman';
   return (
     <section
       data-yaku={entry.id}
-      className="flex flex-col gap-2 rounded-md bg-neutral-50 p-3 dark:bg-neutral-800"
+      className={`flex flex-col gap-2 ${rounded} bg-neutral-50 p-3 dark:bg-neutral-800`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h3 className="text-lg font-bold">
