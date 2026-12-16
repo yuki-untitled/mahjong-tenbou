@@ -378,6 +378,7 @@ translation:
     about: About
     changelog: "Release notes"
     changelog-note: "What changed in each version. The notes are in Japanese."
+    update-caption: "A new version is ready. Tap to update"
   about:
     license: This app is licensed under <1>The MIT License</1>. We assume no liability for this app.
     credit: The mahjong tile images are from <1>FluffyStuff/riichi-mahjong-tiles</1> (<2>CC BY</2>).

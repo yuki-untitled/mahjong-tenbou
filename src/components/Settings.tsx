@@ -6,7 +6,8 @@ import {
   MdArrowBackIosNew,
   MdChecklist,
   MdHistory,
-  MdInfo
+  MdInfo,
+  MdUpdate
 } from 'react-icons/md';
 import packageJSON from '../../package.json';
 import { useStore } from '../contexts/store';
@@ -51,13 +52,7 @@ export const Settings: FC = () => {
   const values: Record<Section, ReactNode> = {
     rule: findRuleName(savedRules, currentRule) ?? t('settings.untitled-rule'),
     appearance: t('locale:name'),
-    about: updateAvailable ? (
-      <span
-        aria-hidden
-        data-update-dot
-        className="size-2.5 rounded-full bg-emerald-500"
-      />
-    ) : undefined,
+    about: undefined,
     changelog: packageJSON.version
   };
   const go = (payload: SettingsPage) =>
@@ -113,6 +108,30 @@ export const Settings: FC = () => {
         {page === 'about' && <About />}
         {page === 'changelog' && <Changelog />}
       </div>
+      {/* 新しい版があるときは、設定を開いてすぐ更新できる。ツールバーのすぐ上に固定する。640px 以上はヘッダーにボタンがある。
+          仕様: docs/spec/settings.md#構成 */}
+      {updateAvailable && (
+        <>
+          {/* 固定したボタンに、一覧や詳細の最後が隠れないための余白 */}
+          <div aria-hidden className="h-14 sm:hidden" />
+          <div
+            data-update-bar
+            className="fixed right-[max(var(--toolbar-gap),env(safe-area-inset-right))] bottom-[calc(var(--toolbar-gap)+var(--toolbar-height)+0.5rem)] left-[max(var(--toolbar-gap),env(safe-area-inset-left))] z-20 mx-auto max-w-md sm:hidden"
+          >
+            <button
+              type="button"
+              className="flex min-h-11 w-full items-center gap-3 rounded-2xl bg-emerald-600 px-4 py-2 text-left text-white shadow-lg transition active:opacity-70"
+              onClick={() => location.reload()}
+            >
+              <MdUpdate className="shrink-0 text-2xl" />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="font-bold">{t('header.update')}</span>
+                <span className="text-xs">{t('settings.update-caption')}</span>
+              </span>
+            </button>
+          </div>
+        </>
+      )}
     </div>
   );
 };

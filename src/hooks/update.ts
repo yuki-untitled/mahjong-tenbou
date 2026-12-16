@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-// 新しい版があるかどうか。ヘッダー・設定の「情報」・ツールバーで同じ値を使う。
+// 新しい版があるかどうか。ヘッダー・設定の画面・ツールバーで同じ値を使う。
 // 仕様: docs/spec/toolbar.md#ヘッダー
 let available = false;
 let started = false;

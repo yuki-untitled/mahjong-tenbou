@@ -376,6 +376,7 @@ translation:
     about: About
     changelog: "업데이트 내역"
     changelog-note: "버전별 업데이트 내용입니다. 내용은 일본어로 표시됩니다."
+    update-caption: "새 버전이 있습니다. 누르면 업데이트합니다"
   about:
     license: 이 앱은 <1>The MIT License</1>에 따라 라이센스가 부여되며, 우리는 이 앱에 대해 어떠한 책임도 지지 않습니다.
     credit: 마작 타일 이미지는 <1>FluffyStuff/riichi-mahjong-tiles</1>에서 가져온 것입니다. (<2>CC BY</2>).

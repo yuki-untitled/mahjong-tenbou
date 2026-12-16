@@ -2,9 +2,8 @@ import type { FC } from 'react';
 import type React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { FaGithub } from 'react-icons/fa';
-import { MdHelp, MdUpdate } from 'react-icons/md';
+import { MdHelp } from 'react-icons/md';
 import packageJSON from '../../package.json';
-import { useUpdateAvailable } from '../hooks/update';
 
 declare global {
   const COMMIT_HASH: string;
@@ -26,7 +25,6 @@ const Link: FC<{ href: string; children?: React.ReactNode }> = ({
 
 export const About: FC = () => {
   const { t, i18n } = useTranslation();
-  const updateAvailable = useUpdateAvailable();
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col">
@@ -40,17 +38,6 @@ export const About: FC = () => {
           </h3>
         </div>
       </div>
-      {/* 幅 640px 未満では、ヘッダーがないので、更新ボタンをここに置く。仕様: docs/spec/toolbar.md#ヘッダー */}
-      {updateAvailable && (
-        <button
-          type="button"
-          className="flex w-fit items-center gap-2 rounded bg-emerald-600 px-3 py-1.5 text-white transition hover:bg-emerald-500 sm:hidden"
-          onClick={() => location.reload()}
-        >
-          <MdUpdate size="1.8rem" />
-          {t('header.update')}
-        </button>
-      )}
       <div className="flex flex-wrap gap-4">
         <Link href="https://github.com/yuki-untitled/mahjong-tenbou">
           <div className="flex items-center gap-2">
