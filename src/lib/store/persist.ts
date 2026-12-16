@@ -12,6 +12,7 @@ import {
   riichiKinds,
   usedTiles
 } from '../input';
+import { sanitizeProfile } from '../profile';
 import {
   type DefaultRuleNames,
   type Rule,
@@ -273,6 +274,7 @@ export const sanitizeState = (raw: unknown): AppState => {
     // 開いていた設定の画面は保存しない（一覧から始める）。仕様: docs/spec/settings.md#構成
     currentSettingsPage: d.currentSettingsPage,
     appConfig: sanitizeAppConfig(raw.appConfig),
+    profile: sanitizeProfile(raw.profile),
     savedRules: isRecord(raw.savedRules)
       ? Object.fromEntries(
           Object.entries(raw.savedRules)

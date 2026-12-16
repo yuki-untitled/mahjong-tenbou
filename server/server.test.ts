@@ -1,5 +1,12 @@
 // 仕様: docs/spec/room-server.md
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
@@ -665,5 +672,84 @@ describe('表示専用の端末', () => {
       null,
       null
     ]);
+  });
+});
+
+// 仕様: docs/spec/profile.md#サーバー, #受入基準
+describe('アイコン画像', () => {
+  const icon = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+
+  const createWithIcon = async (port: number, sent: string) => {
+    const c = await connect(port);
+    c.send({
+      type: 'create',
+      config: config3(),
+      pass: '1234',
+      name: '東',
+      seat: 0,
+      icon: sent
+    });
+    const m = await c.next('created');
+    return { c, code: m.code, icons: m.icons };
+  };
+
+  test('席に着くと、アイコンが他の端末に届き、引き継いでも変わらない', async () => {
+    const port = await start();
+    const { c: a, code } = await createWithIcon(port, icon);
+    const b = await connect(port);
+    b.send({ type: 'preview', code, pass: '1234' });
+    expect((await b.next('previewed')).icons).toEqual([icon, null, null]);
+    b.send({ type: 'join', code, pass: '1234', name: '南', seat: 1, icon });
+    expect((await b.next('joined')).icons).toEqual([icon, icon, null]);
+    expect((await a.next('icons')).icons).toEqual([icon, icon, null]);
+    expect((await a.next('room')).room).not.toHaveProperty('icons');
+
+    const c = await connect(port);
+    c.send({ type: 'join', code, pass: '1234', seat: 0, takeover: true });
+    expect((await c.next('joined')).icons).toEqual([icon, icon, null]);
+  });
+
+  test('操作のあとに届くデータに、画像は含まれない', async () => {
+    const port = await start();
+    const { c: a, code } = await createWithIcon(port, icon);
+    const { c: b } = await joinRoom(port, code, 1, '南');
+    await joinRoom(port, code, 2, '西');
+    await a.next('room');
+    await a.next('room');
+    await b.next('room');
+    a.send({ type: 'event', id: 's', event: { type: 'start' } });
+    const m = await a.next('room');
+    expect(JSON.stringify(m)).not.toContain('data:image');
+  });
+
+  test('条件に合わない画像は捨てて、参加させる', async () => {
+    const port = await start();
+    const big = `data:image/jpeg;base64,/9j/${'A'.repeat(33 * 1024)}`;
+    const { code, icons } = await createWithIcon(port, big);
+    expect(icons).toEqual([null, null, null]);
+    const b = await connect(port);
+    b.send({
+      type: 'join',
+      code,
+      pass: '1234',
+      name: '南',
+      seat: 1,
+      icon: 'data:image/png;base64,iVBORw0KGgo='
+    });
+    expect((await b.next('joined')).icons).toEqual([null, null, null]);
+  });
+
+  test('ルームと一緒に保存し、ルームと一緒に削除する', async () => {
+    let port = await start();
+    const { code } = await createWithIcon(port, icon);
+    port = await restart();
+    const file = join(dir, 'data', `${code}.json`);
+    expect(readFileSync(file, 'utf8')).toContain(icon);
+    const c = await connect(port);
+    c.send({ type: 'preview', code, pass: '1234' });
+    expect((await c.next('previewed')).icons).toEqual([icon, null, null]);
+    clock += 49 * 60 * 60 * 1000;
+    running?.store.sweep();
+    expect(existsSync(file)).toBe(false);
   });
 });

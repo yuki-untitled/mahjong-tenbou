@@ -124,6 +124,14 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
     }
   };
 
+  const broadcastIcons = (rec: RoomRecord, except: Connection) => {
+    const icons = store.iconsOf(rec);
+    for (const c of connections) {
+      if (c !== except && c.record?.code === rec.code)
+        send(c.ws, { type: 'icons', icons });
+    }
+  };
+
   /** 接続を、ルームと席に結びつける。同じ席に結びついていた古い接続は切る。 */
   const bind = (conn: Connection, rec: RoomRecord, seat: number): void => {
     for (const c of connections) {
@@ -243,7 +251,8 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
           config,
           msg.pass,
           name,
-          msg.seat
+          msg.seat,
+          msg.icon
         );
         bind(conn, record, msg.seat);
         send(ws, {
@@ -251,7 +260,8 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
           code: record.code,
           token,
           seat: msg.seat,
-          room: record.state
+          room: record.state,
+          icons: store.iconsOf(record)
         });
         return;
       }
@@ -264,6 +274,7 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
           code: rec.code,
           players: rec.state.config.rule.players,
           members: rec.state.members.map(m => m?.name ?? null),
+          icons: store.iconsOf(rec),
           started: rec.state.game.phase !== 'waiting'
         });
         return;
@@ -295,7 +306,8 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
               code: rec.code,
               token: msg.token,
               seat: -1,
-              room: rec.state
+              room: rec.state,
+              icons: store.iconsOf(rec)
             });
             return;
           }
@@ -314,7 +326,8 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
             code: rec.code,
             token: msg.token,
             seat,
-            room: rec.state
+            room: rec.state,
+            icons: store.iconsOf(rec)
           });
           return;
         }
@@ -336,15 +349,18 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
             code: rec.code,
             token,
             seat: -1,
-            room: rec.state
+            room: rec.state,
+            icons: store.iconsOf(rec)
           });
           return;
         }
+        const wasEmpty = rec.state.members[msg.seat ?? -1] === null;
         const result = store.join(
           rec,
           msg.name,
           msg.seat,
-          msg.takeover === true
+          msg.takeover === true,
+          msg.icon
         );
         if (!result.ok) {
           sendError(ws, result.error);
@@ -356,8 +372,12 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
           code: rec.code,
           token: result.token,
           seat: result.seat,
-          room: rec.state
+          room: rec.state,
+          icons: store.iconsOf(rec)
         });
+        // 新しいアイコンは、席に着いたときだけ、ほかの端末へ送る。仕様: docs/spec/profile.md#サーバー
+        if (wasEmpty && store.iconsOf(rec)[result.seat] !== null)
+          broadcastIcons(rec, conn);
         broadcast(rec);
         return;
       }

@@ -16,12 +16,14 @@ import {
 } from '../../lib/room/view';
 import { type Rule, resolveDefaultRule } from '../../lib/rule';
 import { windsOf } from '../../lib/table';
+import { Avatar } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { ConfigItem } from '../ui/ConfigItem';
 import { RulePicker } from '../ui/RulePicker';
 import { Segment } from '../ui/Segment';
 import { Switch } from '../ui/Switch';
 import { Confirm } from './Modal';
+import { EmptyAvatar } from './SeatAvatar';
 import { rememberPass } from './pass';
 import { ErrorText, inputBaseClasses, inputClasses } from './ui';
 
@@ -56,13 +58,14 @@ export const Lobby: FC = () => {
 const CreateForm: FC = () => {
   const { t } = useTranslation();
   const { client } = useRoom();
-  const [{ currentRule, savedRules, defaultRuleNames }] = useStore();
+  const [{ currentRule, savedRules, defaultRuleNames, profile }] = useStore();
   // ルームのルールと人数は、ここで選ぶ。計算画面のルールは変わらない。
   // 仕様: docs/spec/room-rule.md#ルーム作成画面
   const [rule, setRule] = useState<Rule>(currentRule);
   const players = rule.players;
 
-  const [name, setName] = useState('');
+  // 名前は、プロフィールの名前を入力済みにする。仕様: docs/spec/profile.md#対局ルームでの使い方
+  const [name, setName] = useState(profile.name);
   const [seat, setSeat] = useState(0);
   const [pass, setPass] = useState(randomPass);
   const [length, setLength] = useState(defaultRoomConfig(rule).length);
@@ -96,7 +99,13 @@ const CreateForm: FC = () => {
   const create = async () => {
     setBusy(true);
     setError(null);
-    const r = await client.create({ config, pass, name: trimmed, seat });
+    const r = await client.create({
+      config,
+      pass,
+      name: trimmed,
+      seat,
+      ...(profile.icon === null ? {} : { icon: profile.icon })
+    });
     setBusy(false);
     if (r.ok) rememberPass(r.value.code, pass);
     else setError(t(`room.errors.${r.error}`));
@@ -219,12 +228,14 @@ const CreateForm: FC = () => {
 interface Preview {
   players: number;
   members: (string | null)[];
+  icons: (string | null)[];
   started: boolean;
 }
 
 const JoinForm: FC = () => {
   const { t } = useTranslation();
   const { client, invite, clearInvite } = useRoom();
+  const [{ profile }] = useStore();
   // 入力の途中では、入力欄の中身を書き換えない（変換中の文字が重複するため）。
   // 大文字にそろえた値は、確認・参加のときに使う。
   // 仕様: docs/spec/bugs/room-code-duplicate-input.md
@@ -232,7 +243,7 @@ const JoinForm: FC = () => {
   const code = normalizeCode(rawCode);
   const [pass, setPass] = useState(invite?.pass ?? '');
   const [preview, setPreview] = useState<Preview | null>(null);
-  const [name, setName] = useState('');
+  const [name, setName] = useState(profile.name);
   const [takeover, setTakeover] = useState<number | null>(null);
   // 席に着かず、点数を表示するだけの端末として入る。仕様: docs/spec/room-display.md#参加
   const [displayOnly, setDisplayOnly] = useState(false);
@@ -266,7 +277,13 @@ const JoinForm: FC = () => {
       code,
       pass,
       seat: s,
-      ...(take ? { takeover: true } : { name: name.trim() })
+      // 引き継ぐときは、席の名前とアイコンのままにする。
+      ...(take
+        ? { takeover: true }
+        : {
+            name: name.trim(),
+            ...(profile.icon === null ? {} : { icon: profile.icon })
+          })
     });
     setBusy(false);
     if (r.ok) {
@@ -372,14 +389,27 @@ const JoinForm: FC = () => {
                   key={i}
                   className="flex items-center justify-between gap-2 rounded-md border border-neutral-300 bg-white p-2 dark:border-neutral-700 dark:bg-black"
                 >
-                  <div>
-                    {t(
-                      `table-settings.${windsOf(preview.players as 3 | 4)[i] ?? 'east'}`
+                  <div className="flex min-w-0 items-center gap-2">
+                    {m === null ? (
+                      <EmptyAvatar size="2.25rem" />
+                    ) : (
+                      <Avatar
+                        name={m}
+                        icon={preview.icons[i] ?? null}
+                        size="2.25rem"
+                      />
                     )}
-                    {' · '}
-                    {m ?? (
-                      <span className="opacity-60">{t('room.empty-seat')}</span>
-                    )}
+                    <div>
+                      {t(
+                        `table-settings.${windsOf(preview.players as 3 | 4)[i] ?? 'east'}`
+                      )}
+                      {' · '}
+                      {m ?? (
+                        <span className="opacity-60">
+                          {t('room.empty-seat')}
+                        </span>
+                      )}
+                    </div>
                   </div>
                   {m === null ? (
                     <Button

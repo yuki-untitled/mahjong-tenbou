@@ -33,6 +33,8 @@ const reducerImpl: Reducer<AppState, Action> = (state, { type, payload }) => {
       return { ...state, currentScoringTableTab: payload };
     case 'set-current-settings-page':
       return { ...state, currentSettingsPage: payload };
+    case 'set-profile':
+      return { ...state, profile: payload };
     case 'set-app-config':
       return { ...state, appConfig: payload };
     case 'set-current-rule': {

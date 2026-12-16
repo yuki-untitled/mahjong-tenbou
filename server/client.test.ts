@@ -84,6 +84,26 @@ describe('RoomClient', () => {
     expect(storage.map.get('room-session')).toContain(s.session?.code);
   });
 
+  // 仕様: docs/spec/profile.md#対局ルームでの使い方
+  test('アイコン画像が、ほかの端末にも届き、抜けると消える', async () => {
+    const icon = 'data:image/jpeg;base64,/9j/4AAQSkZJRg==';
+    const a = newClient().c;
+    const created = await a.create({
+      config: config(),
+      pass: '1234',
+      name: 'A',
+      seat: 0
+    });
+    if (!created.ok) throw new Error();
+    const { code } = created.value;
+    const b = newClient().c;
+    await b.join({ code, pass: '1234', name: 'B', seat: 1, icon });
+    expect(b.getState().icons).toEqual([null, icon, null]);
+    await waitFor(a, s => s.icons[1] === icon);
+    b.leave();
+    expect(b.getState().icons).toEqual([]);
+  });
+
   test('2 台の端末が参加し、一方の操作が他方に反映される', async () => {
     const a = newClient().c;
     const created = await a.create({

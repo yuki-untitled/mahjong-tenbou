@@ -1,5 +1,6 @@
 import type { AppConfig } from '../config';
 import type { HandOptions, Meld } from '../input';
+import type { Profile } from '../profile';
 import type { Rule } from '../rule';
 import type { Table } from '../table';
 import type { Tile } from '../tile';
@@ -16,6 +17,7 @@ export type Action =
   | A<'set-current-scoring-table-tab', AppState['currentScoringTableTab']>
   | A<'set-current-settings-page', AppState['currentSettingsPage']>
   | A<'set-app-config', AppConfig>
+  | A<'set-profile', Profile>
   | A<'set-current-rule', Rule>
   | A<'set-players', Rule['players']>
   | A<'set-default-rule', { players: Rule['players']; name: string }>

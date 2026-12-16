@@ -1,5 +1,6 @@
 import type { AppConfig } from '../config';
 import type { HandOptions, Input, InputFocus } from '../input';
+import { type Profile, emptyProfile } from '../profile';
 import {
   type DefaultRuleNames,
   type Rule,
@@ -12,9 +13,10 @@ import type { Table } from '../table';
 export const rulebookTabs = ['rules', 'scoring-table', 'yaku-list'] as const;
 export type RulebookTab = (typeof rulebookTabs)[number];
 
-/** 設定画面の画面。一覧・詳細 4 つ・デフォルトのルールの選択 2 つ。仕様: docs/spec/settings.md#構成 */
+/** 設定画面の画面。一覧・詳細 5 つ・デフォルトのルールの選択 2 つ。仕様: docs/spec/settings.md#構成 */
 export const settingsPages = [
   'list',
+  'profile',
   'rule',
   'appearance',
   'about',
@@ -31,6 +33,8 @@ export interface AppState {
   /** 設定画面で開いている画面。保存しない。仕様: docs/spec/settings.md */
   currentSettingsPage: SettingsPage;
   appConfig: AppConfig;
+  /** 自分の名前とアイコン画像。仕様: docs/spec/profile.md#保存 */
+  profile: Profile;
   savedRules: { [name: string]: Rule };
   /** 4 人・3 人それぞれのデフォルトのルールの名前。仕様: docs/spec/default-rules.md */
   defaultRuleNames: DefaultRuleNames;
@@ -47,6 +51,7 @@ export const initialState: AppState = {
   currentScoringTableTab: 'score',
   currentSettingsPage: 'list',
   appConfig: { theme: 'auto', tileColor: 'light', showBazoro: false },
+  profile: emptyProfile,
   savedRules: presetRules,
   defaultRuleNames: {},
   currentRule: createRule(),

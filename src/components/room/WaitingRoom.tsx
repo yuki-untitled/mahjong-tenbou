@@ -8,6 +8,7 @@ import { windsOf } from '../../lib/table';
 import { Button } from '../ui/Button';
 import { InviteShare } from './InviteShare';
 import { Confirm } from './Modal';
+import { SeatAvatar } from './SeatAvatar';
 import { useRoomSend } from './hooks';
 
 export const WaitingRoom: FC = () => {
@@ -33,14 +34,17 @@ export const WaitingRoom: FC = () => {
             key={i}
             className="flex items-center justify-between rounded-md border border-neutral-300 bg-white p-2 dark:border-neutral-700 dark:bg-black"
           >
-            <div>
-              {t(
-                `table-settings.${windsOf(room.config.rule.players)[i] ?? 'east'}`
-              )}
-              {' · '}
-              {m?.name ?? (
-                <span className="opacity-60">{t('room.empty-seat')}</span>
-              )}
+            <div className="flex min-w-0 items-center gap-2">
+              <SeatAvatar room={room} seat={i} size="2.25rem" />
+              <div>
+                {t(
+                  `table-settings.${windsOf(room.config.rule.players)[i] ?? 'east'}`
+                )}
+                {' · '}
+                {m?.name ?? (
+                  <span className="opacity-60">{t('room.empty-seat')}</span>
+                )}
+              </div>
             </div>
             <div className="text-sm opacity-70">
               {i === session.seat && t('room.you')}

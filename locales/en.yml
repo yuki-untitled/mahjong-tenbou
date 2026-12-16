@@ -304,7 +304,19 @@ translation:
     tsumo-dealer: "{{count}} All"
     tsumo-non-dealer: "{{a}}/{{b}}"
     tsumo-non-dealer-diff: "{{a}}/{{b}}"
+  profile:
+    set: Set up your profile
+    name: Player name
+    choose: Choose image
+    remove: Remove image
+    note: Your name and icon are visible to people in the game rooms you join. They stay on the server until the room is deleted
+    adjust: Adjust image
+    zoom: Zoom
+    apply: Apply
+    cancel: Cancel
+    load-error: This image cannot be loaded
   settings:
+    profile: Profile
     rule: Rule
     empty: Empty
     save-as: Save as

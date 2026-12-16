@@ -65,6 +65,7 @@ describe('loadState', () => {
       ...rest,
       currentRulebookTab: 'rules',
       defaultRuleNames: {},
+      profile: { name: '', icon: null },
       currentSettingsPage: 'list',
       handOptions: { ...v1.store.handOptions, discarderRiichi: false },
       currentRule: {

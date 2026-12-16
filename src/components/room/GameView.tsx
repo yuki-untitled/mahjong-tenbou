@@ -22,6 +22,7 @@ import {
 } from './Dialogs';
 import { InviteShare } from './InviteShare';
 import { Confirm } from './Modal';
+import { SeatAvatar } from './SeatAvatar';
 import { SeatBadges } from './SeatBadges';
 import { useRoomSend, useScoreView, useSeatName } from './hooks';
 
@@ -58,6 +59,7 @@ const PlayerCard: FC<{
         className="flex flex-col items-center gap-1 rounded-md border-2 border-blue-600 bg-white p-4 shadow dark:bg-black"
       >
         <div className="flex items-center gap-2">
+          <SeatAvatar room={room} seat={seat} size="2.5rem" />
           <div className="font-bold">{name(seat)}</div>
           {badges}
         </div>
@@ -73,6 +75,7 @@ const PlayerCard: FC<{
       data-score-card="other"
       className="flex flex-col items-center gap-1 rounded-md border border-neutral-300 bg-white p-3 shadow dark:border-neutral-700 dark:bg-black"
     >
+      <SeatAvatar room={room} seat={seat} size="2rem" />
       <div className="flex flex-wrap items-center justify-center gap-2">
         <div className="font-bold">{name(seat)}</div>
         {badges}
@@ -104,9 +107,9 @@ export const Standings: FC<{ room: RoomState; me: number }> = ({
         <thead>
           <tr className="text-left text-sm opacity-70">
             <th>{t('room.rank')}</th>
-            <th>{t('room.player')}</th>
-            <th className="text-right">{t('room.score')}</th>
-            <th className="text-right">{t('room.points')}</th>
+            <th className="pl-2">{t('room.player')}</th>
+            <th className="pl-2 text-right">{t('room.score')}</th>
+            <th className="pl-2 text-right">{t('room.points')}</th>
           </tr>
         </thead>
         <tbody>
@@ -120,9 +123,16 @@ export const Standings: FC<{ room: RoomState; me: number }> = ({
               }
             >
               <td>{r.rank}</td>
-              <td>{name(r.seat)}</td>
-              <td className="text-right font-mono tabular-nums">{r.score}</td>
-              <td className="text-right font-mono tabular-nums">
+              <td className="pl-2">
+                <span className="flex items-center gap-2 py-0.5">
+                  <SeatAvatar room={room} seat={r.seat} size="1.75rem" />
+                  {name(r.seat)}
+                </span>
+              </td>
+              <td className="pl-2 text-right font-mono tabular-nums">
+                {r.score}
+              </td>
+              <td className="pl-2 text-right font-mono tabular-nums">
                 {formatPoints(r.points)}
               </td>
             </tr>

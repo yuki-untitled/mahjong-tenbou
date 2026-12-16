@@ -9,6 +9,7 @@ import { displaySeats, roundOf } from '../../lib/room/view';
 import { windsOf } from '../../lib/table';
 import { Standings } from './GameView';
 import { Confirm } from './Modal';
+import { SeatAvatar } from './SeatAvatar';
 import { SeatBadges } from './SeatBadges';
 import { useSeatName } from './hooks';
 
@@ -124,10 +125,11 @@ const SeatCell: FC<{
         }}
       >
         <div
-          className="max-w-full truncate px-2 font-bold"
+          className="flex max-w-full items-center justify-center gap-[2cqw] px-2 font-bold"
           style={{ fontSize: 'min(10cqh, 7cqw)' }}
         >
-          {name(seat)}
+          <SeatAvatar room={room} seat={seat} size="min(16cqh, 11cqw)" />
+          <span className="truncate">{name(seat)}</span>
         </div>
         <div
           data-display-score
@@ -314,14 +316,17 @@ const WaitingView: FC<{ room: RoomState }> = ({ room }) => {
       </div>
       <div className="flex flex-col gap-1">
         {room.members.map((m, i) => (
-          <div key={i} className="text-xl">
-            {t(
-              `table-settings.${windsOf(room.config.rule.players)[i] ?? 'east'}`
-            )}
-            {' · '}
-            {m?.name ?? (
-              <span className="opacity-60">{t('room.empty-seat')}</span>
-            )}
+          <div key={i} className="flex items-center gap-2 text-xl">
+            <SeatAvatar room={room} seat={i} size="2.5rem" />
+            <div>
+              {t(
+                `table-settings.${windsOf(room.config.rule.players)[i] ?? 'east'}`
+              )}
+              {' · '}
+              {m?.name ?? (
+                <span className="opacity-60">{t('room.empty-seat')}</span>
+              )}
+            </div>
           </div>
         ))}
       </div>

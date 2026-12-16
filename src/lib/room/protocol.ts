@@ -3,6 +3,12 @@
 import type { RoomErrorCode } from './engine';
 import type { RoomEvent, RoomState } from './types';
 
+/**
+ * 席ごとのアイコン画像（JPEG のデータ URL）。点数などの更新で送り直さないように、RoomState とは分ける。
+ * 仕様: docs/spec/profile.md#サーバー
+ */
+export type SeatIcons = (string | null)[];
+
 export type ClientMessage =
   | {
       type: 'create';
@@ -10,6 +16,7 @@ export type ClientMessage =
       pass: string;
       name: string;
       seat: number;
+      icon?: string;
     }
   /** 合言葉を確かめて、席の状況を受け取る（参加する前の確認）。 */
   | { type: 'preview'; code: string; pass: string }
@@ -21,6 +28,8 @@ export type ClientMessage =
       /** 同じ端末から戻るときに使う */
       token?: string;
       name?: string;
+      /** 空いた席に着くときのアイコン画像 */
+      icon?: string;
       seat?: number;
       /** 名前のついた席を引き継ぐ */
       takeover?: boolean;
@@ -57,12 +66,15 @@ export type ServerMessage =
       token: string;
       seat: number;
       room: RoomState;
+      /** icons は、アイコンに対応していない版のサーバーからは届かない。 */
+      icons?: SeatIcons;
     }
   | {
       type: 'previewed';
       code: string;
       players: number;
       members: (string | null)[];
+      icons?: SeatIcons;
       started: boolean;
     }
   | {
@@ -71,7 +83,10 @@ export type ServerMessage =
       token: string;
       seat: number;
       room: RoomState;
+      icons?: SeatIcons;
     }
+  /** アイコン画像のある人が席に着いたときだけ、ほかの端末へ送る。 */
+  | { type: 'icons'; icons: SeatIcons }
   /** 状態が変わるたびに、接続している全端末へ送る。ackId は、操作した端末にだけ付く。 */
   | { type: 'room'; room: RoomState; ackId?: string }
   | { type: 'error'; code: ServerErrorCode; id?: string }

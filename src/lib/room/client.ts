@@ -1,6 +1,12 @@
 // サーバーとの接続を管理する。React に依存しない。
 // 仕様: docs/spec/room-server.md#通信, docs/spec/game-room.md#参加
-import type { ClientMessage, ServerErrorCode, ServerMessage } from './protocol';
+import { isIcon } from '../profile';
+import type {
+  ClientMessage,
+  SeatIcons,
+  ServerErrorCode,
+  ServerMessage
+} from './protocol';
 import type { RoomEvent, RoomState } from './types';
 
 export interface RoomSession {
@@ -23,6 +29,8 @@ export interface ClientState {
   status: ConnectionStatus;
   session: RoomSession | null;
   room: RoomState | null;
+  /** 席ごとのアイコン画像。仕様: docs/spec/profile.md#対局ルームでの使い方 */
+  icons: SeatIcons;
   /** セッションが失われた理由（ルームの削除、別の端末による引き継ぎ） */
   lost: 'gone' | 'replaced' | null;
 }
@@ -69,6 +77,10 @@ const randomId = (): string => {
   return Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
 };
 
+/** 届いたアイコンのうち、画像として扱えるものだけを使う（外部の URL などは表示しない）。 */
+const receivedIcons = (v: unknown): SeatIcons =>
+  Array.isArray(v) ? v.map(x => (isIcon(x) ? x : null)) : [];
+
 interface Pending {
   expect: ServerMessage['type'][];
   /** null は、返事の前に通信が切れたこと。 */
@@ -95,6 +107,7 @@ export class RoomClient {
       status: 'idle',
       session: this.loadSession(),
       room: null,
+      icons: [],
       lost: null
     };
   }
@@ -242,7 +255,7 @@ export class RoomClient {
     this.socket?.close();
     this.socket = null;
     this.saveSession(null);
-    this.set({ status: 'idle', session: null, room: null, lost });
+    this.set({ status: 'idle', session: null, room: null, icons: [], lost });
   }
 
   // --- メッセージ -----------------------------------------------------
@@ -264,6 +277,11 @@ export class RoomClient {
           this.acks.get(msg.ackId)?.({ ok: true, value: msg.room });
           this.acks.delete(msg.ackId);
         }
+        return;
+      }
+      case 'icons': {
+        if (this.state.session !== null)
+          this.set({ icons: receivedIcons(msg.icons) });
         return;
       }
       case 'error': {
@@ -331,7 +349,13 @@ export class RoomClient {
     if (m.type === 'created' || m.type === 'joined') {
       const session = { code: m.code, token: m.token, seat: m.seat };
       this.saveSession(session);
-      this.set({ status: 'online', session, room: m.room, lost: null });
+      this.set({
+        status: 'online',
+        session,
+        room: m.room,
+        icons: receivedIcons(m.icons),
+        lost: null
+      });
     }
   }
 
@@ -341,6 +365,7 @@ export class RoomClient {
     pass: string;
     name: string;
     seat: number;
+    icon?: string;
   }): Promise<RequestResult<{ code: string }>> {
     return this.request({ type: 'create', ...args }, ['created']).then(r =>
       r.ok ? { ok: true, value: { code: r.value.code } } : r
@@ -354,6 +379,7 @@ export class RoomClient {
     RequestResult<{
       players: number;
       members: (string | null)[];
+      icons: SeatIcons;
       started: boolean;
     }>
   > {
@@ -365,6 +391,7 @@ export class RoomClient {
               value: {
                 players: r.value.players,
                 members: r.value.members,
+                icons: receivedIcons(r.value.icons),
                 started: r.value.started
               }
             }
@@ -376,6 +403,8 @@ export class RoomClient {
     code: string;
     pass: string;
     name?: string;
+    /** 空いた席に着くときのアイコン画像 */
+    icon?: string;
     /** 席に着くとき（表示専用では不要） */
     seat?: number;
     takeover?: boolean;
@@ -413,7 +442,13 @@ export class RoomClient {
     this.socket?.close();
     this.socket = null;
     this.saveSession(null);
-    this.set({ status: 'idle', session: null, room: null, lost: null });
+    this.set({
+      status: 'idle',
+      session: null,
+      room: null,
+      icons: [],
+      lost: null
+    });
   }
 
   dismissLost(): void {

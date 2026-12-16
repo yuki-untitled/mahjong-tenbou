@@ -17,12 +17,14 @@ import {
   writeFileSync
 } from 'node:fs';
 import { join } from 'node:path';
+import { isIcon } from '../src/lib/profile';
 import {
   type ApplyResult,
   applyEvent,
   createRoomState,
   normalizeName
 } from '../src/lib/room/engine';
+import type { SeatIcons } from '../src/lib/room/protocol';
 import {
   type RoomConfig,
   type RoomEvent,
@@ -46,6 +48,8 @@ export interface RoomRecord {
   tokenHashes: (string | null)[];
   /** 表示専用の端末の鍵の確認用の値（古いものから消す）。この項目がない記録は、空として扱う。 */
   displayTokenHashes?: string[];
+  /** 席ごとのアイコン画像。この項目がない記録は、すべてなしとして扱う。仕様: docs/spec/profile.md#サーバー */
+  icons?: SeatIcons;
   state: RoomState;
   lastActive: number;
   /** 最近処理した操作の ID（重複して届いても 1 回だけ反映するため） */
@@ -130,6 +134,14 @@ export class RoomStore {
     return rec.tokenHashes.findIndex(x => x !== null && safeEqual(x, h));
   }
 
+  /** 席ごとのアイコン画像。 */
+  iconsOf(rec: RoomRecord): SeatIcons {
+    return Array.from(
+      { length: rec.state.config.rule.players },
+      (_, i) => rec.icons?.[i] ?? null
+    );
+  }
+
   /** 表示専用の端末の鍵か。 */
   // 仕様: docs/spec/room-display.md#参加
   isDisplayToken(rec: RoomRecord, token: unknown): boolean {
@@ -154,7 +166,8 @@ export class RoomStore {
     config: RoomConfig,
     pass: string,
     name: string,
-    seat: number
+    seat: number,
+    iconRaw?: unknown
   ): { record: RoomRecord; token: string } {
     let code = randomCode();
     while (this.rooms.has(code)) code = randomCode();
@@ -162,12 +175,16 @@ export class RoomStore {
     const salt = randomBytes(16).toString('hex');
     const tokenHashes = Array<string | null>(config.rule.players).fill(null);
     tokenHashes[seat] = hashToken(token);
+    // 条件に合わない画像は、捨てる。仕様: docs/spec/profile.md#サーバー
+    const icons = Array<string | null>(config.rule.players).fill(null);
+    icons[seat] = isIcon(iconRaw) ? iconRaw : null;
     const record: RoomRecord = {
       version: recordVersion,
       code,
       passSalt: salt,
       passHash: hashPass(pass, salt),
       tokenHashes,
+      icons,
       state: createRoomState(config, name, seat),
       lastActive: this.now(),
       processed: []
@@ -182,7 +199,8 @@ export class RoomStore {
     rec: RoomRecord,
     nameRaw: unknown,
     seat: unknown,
-    takeover: boolean
+    takeover: boolean,
+    iconRaw?: unknown
   ): JoinResult {
     const players = rec.state.config.rule.players;
     if (
@@ -200,6 +218,10 @@ export class RoomStore {
       const name = normalizeName(nameRaw);
       if (name === null) return { ok: false, error: 'invalid-name' };
       members = members.map((m, i) => (i === s ? { name } : m));
+      // 引き継ぐときは、席のアイコンを変えない。空いた席に着くときだけ設定する。
+      rec.icons = this.iconsOf(rec).map((x, i) =>
+        i === s ? (isIcon(iconRaw) ? iconRaw : null) : x
+      );
     }
     const token = randomBytes(24).toString('base64url');
     rec.tokenHashes = rec.tokenHashes.map((h, i) =>

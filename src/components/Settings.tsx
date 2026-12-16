@@ -18,11 +18,14 @@ import { About } from './About';
 import { AppearanceSettings } from './AppearanceSettings';
 import { Changelog } from './Changelog';
 import { DefaultRulePage } from './DefaultRulePage';
+import { ProfileSettings } from './ProfileSettings';
 import { RuleSettings } from './RuleSettings';
+import { Avatar } from './ui/Avatar';
 import { SettingsGroup, SettingsRow } from './ui/SettingsList';
 
-type Section = 'rule' | 'appearance' | 'about' | 'changelog';
-const sections: { id: Section; icon: IconType }[] = [
+type Section = 'profile' | 'rule' | 'appearance' | 'about' | 'changelog';
+/** 一覧の行。プロフィールは、行ではなく、先頭の丸いアイコンで表す。 */
+const sections: { id: Exclude<Section, 'profile'>; icon: IconType }[] = [
   { id: 'rule', icon: MdChecklist },
   { id: 'appearance', icon: IoMdDesktop },
   { id: 'about', icon: MdInfo },
@@ -41,15 +44,17 @@ const sectionOf = (page: SettingsPage): Section =>
  */
 // 仕様: docs/spec/settings.md
 export const Settings: FC = () => {
-  const [{ currentSettingsPage: page, currentRule, savedRules }, dispatch] =
-    useStore();
+  const [
+    { currentSettingsPage: page, currentRule, savedRules, profile },
+    dispatch
+  ] = useStore();
   const { t } = useTranslation();
   const updateAvailable = useUpdateAvailable();
   const isList = page === 'list';
   const section = sectionOf(page);
   const isChoice = page === 'default-4' || page === 'default-3';
 
-  const values: Record<Section, ReactNode> = {
+  const values: Record<Exclude<Section, 'profile'>, ReactNode> = {
     rule: findRuleName(savedRules, currentRule) ?? t('settings.untitled-rule'),
     appearance: t('locale:name'),
     about: undefined,
@@ -62,8 +67,21 @@ export const Settings: FC = () => {
     <div className="flex flex-col gap-3 p-2 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(0.5rem,env(safe-area-inset-left))] sm:container sm:mx-auto sm:flex-row sm:gap-8">
       <div
         data-settings-pane="list"
-        className={`${isList ? 'block' : 'hidden'} sm:block sm:w-72 sm:shrink-0`}
+        className={`${isList ? 'flex' : 'hidden'} flex-col gap-3 sm:flex sm:w-72 sm:shrink-0`}
       >
+        {/* 仕様: docs/spec/profile.md#設定の一覧 */}
+        <button
+          type="button"
+          data-settings-row="section-profile"
+          aria-current={section === 'profile' ? 'true' : undefined}
+          className={`flex w-full flex-col items-center gap-2 rounded-xl p-4 shadow-sm transition hover:bg-neutral-100 dark:hover:bg-neutral-700 ${section === 'profile' ? 'bg-blue-100 dark:bg-blue-900' : 'bg-white dark:bg-neutral-800'}`}
+          onClick={() => go('profile')}
+        >
+          <Avatar name={profile.name} icon={profile.icon} size="5rem" />
+          <span className="max-w-full truncate font-bold">
+            {profile.name === '' ? t('profile.set') : profile.name}
+          </span>
+        </button>
         <SettingsGroup>
           {sections.map(item => (
             <SettingsRow
@@ -101,6 +119,7 @@ export const Settings: FC = () => {
               : t(`settings.${section}`)}
           </h1>
         </div>
+        {page === 'profile' && <ProfileSettings />}
         {(page === 'rule' || page === 'list') && <RuleSettings />}
         {page === 'default-4' && <DefaultRulePage players={4} />}
         {page === 'default-3' && <DefaultRulePage players={3} />}

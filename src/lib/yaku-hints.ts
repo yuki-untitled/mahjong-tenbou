@@ -66,6 +66,8 @@ interface Shape {
   /** 牌の番号（順子は、いちばん小さい牌） */
   index: number;
   closed: boolean;
+  /** 槓子か */
+  kan: boolean;
 }
 
 interface ShantenOptions {
@@ -299,7 +301,8 @@ const meldShapes = (input: Input, rule: Rule): Shape[] =>
       {
         kind: meld.type === 'chii' ? 'shuntsu' : 'koutsu',
         index,
-        closed: meld.type === 'kan' && meld.closed
+        closed: meld.type === 'kan' && meld.closed,
+        kan: meld.type === 'kan'
       } satisfies Shape
     ];
   });
@@ -462,6 +465,29 @@ export const yakuHints = (
     Array.from({ length: 7 }, (_, n) => suitBase[s] + n)
   );
 
+  // 通常の向聴数（七対子・国士無双を含む）。
+  const current = Math.min(
+    solve(counts, m)?.shanten ?? unreachable,
+    menzen && noMeld ? countChitoitsuShanten(counts) : unreachable,
+    noMeld ? countKokushiShanten(counts) : unreachable
+  );
+
+  /** types の中の 7 種類を対子にする形までの近さ。 */
+  const sevenPairs = (
+    c: readonly number[],
+    types: readonly number[]
+  ): Reach => {
+    const need = 7 - types.filter(i => (c[i] as number) >= 2).length;
+    if (need <= 0) return reachOf(-1, []);
+    const singles = types.filter(i => c[i] === 1);
+    return singles.length >= need
+      ? reachOf(need - 1, singles)
+      : reachOf(
+          2 * need - singles.length - 1,
+          types.filter(i => (c[i] as number) < 2)
+        );
+  };
+
   const targets: Target[] = [];
 
   // 断么九: 么九牌を使わない。
@@ -607,12 +633,133 @@ export const yakuHints = (
   targets.push({ id: 'junchan', reach: outside(false) });
   targets.push({ id: 'chanta', reach: outside(true) });
 
-  // 役満。手牌の形で決まるもの（四槓子・天和・地和は除く）。
+  // 三暗刻: 暗刻（暗槓）3 つと、何でもよい 1 面子と雀頭。
+  const openMelds = melds.filter(s => !s.closed).length;
+  if (openMelds <= 1)
+    targets.push({
+      id: 'sananko',
+      reach: c => {
+        const all = solve(c, m, { shuntsu: false });
+        // 副露が 1 面子あれば、それが残りの 1 面子。手牌の面子は、すべて刻子にする。
+        if (openMelds === 1) return all;
+        return merge(
+          all,
+          best(starts, start =>
+            withNeed(c, shuntsuNeed([start]), 1, { shuntsu: false })
+          )
+        );
+      }
+    });
+
+  // 三色同刻: 同じ数字の刻子を 3 色に。3 人麻雀は、1 と 9 だけ。
+  targets.push({
+    id: 'sanshoku-doko',
+    reach: c =>
+      best(
+        [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(n => inPlay(n)),
+        n =>
+          triplets(
+            suits.map(s => suitBase[s] + n),
+            null
+          )(c)
+      )
+  });
+
+  // 小三元: 三元牌の刻子 2 つと、残りの 1 種の雀頭。
+  targets.push({
+    id: 'shosangen',
+    reach: c =>
+      best(dragons, pair =>
+        triplets(
+          dragons.filter(d => d !== pair),
+          pair
+        )(c)
+      )
+  });
+
+  // 混老頭: 么九牌だけの刻子 4 つと雀頭、または七対子（門前のみ）。
+  if (melds.every(s => s.kind === 'koutsu' && isYaochu(s.index)))
+    targets.push({
+      id: 'honroto',
+      reach: c => {
+        const sets = solve(c, m, { shuntsu: false, usable: isYaochu });
+        return noMeld ? merge(sets, sevenPairs(c, yaochu)) : sets;
+      }
+    });
+
+  // 三槓子・四槓子: 宣言済みの槓子に加えて、ポンした面子（あと 1 枚）か、手牌の牌（4 枚にする）を槓子にする。
+  const declared = melds.filter(s => s.kan).length;
+  const inMelds = new Set(
+    melds.flatMap(s =>
+      s.kind === 'shuntsu' ? [s.index, s.index + 1, s.index + 2] : [s.index]
+    )
+  );
+  const kans = (count: number) => (c: readonly number[]) => {
+    if (declared > count) return null;
+    if (declared === count) return solve(c, m);
+    const candidates = [
+      ...melds
+        .filter(s => s.kind === 'koutsu' && !s.kan)
+        .map(s => ({
+          index: s.index,
+          take: Math.min(1, c[s.index] as number),
+          full: 1,
+          sets: 0
+        })),
+      ...c.flatMap((n, i) =>
+        n > 0 && !inMelds.has(i)
+          ? [{ index: i, take: n, full: 4, sets: 1 }]
+          : []
+      )
+    ];
+    let found: Reach | null = null;
+    const choose = (
+      from: number,
+      chosen: typeof candidates,
+      lacking: number,
+      sets: number
+    ): void => {
+      if (chosen.length === count - declared) {
+        const rest = [...c];
+        for (const k of chosen)
+          rest[k.index] = (rest[k.index] as number) - k.take;
+        const other = solve(rest, m + sets, {
+          used: new Map(chosen.map(k => [k.index, 4]))
+        });
+        if (other === null) return;
+        const own = reachOf(
+          0,
+          chosen.filter(k => k.take < k.full).map(k => k.index)
+        );
+        found = merge(found, {
+          shanten: lacking + other.shanten,
+          suits: own.suits | other.suits,
+          honors: own.honors | other.honors
+        });
+        return;
+      }
+      for (let i = from; i < candidates.length; i++) {
+        const k = candidates[i] as (typeof candidates)[number];
+        const next = lacking + k.full - k.take;
+        // 出す条件（今の向聴数 + 1 以下）を超える組み合わせは、調べない。
+        if (next > current + 2 || m + sets + k.sets > 4) continue;
+        choose(i + 1, [...chosen, k], next, sets + k.sets);
+      }
+    };
+    choose(0, [], 0, 0);
+    return found as Reach | null;
+  };
+  targets.push({ id: 'sankantsu', reach: kans(3) });
+  targets.push({ id: 'sukantsu', reach: kans(4) });
+
+  // 役満。手牌の形で決まるもの（天和・地和は除く）。
   // 仕様: docs/spec/yaku-hints.md#役満
   // 刻子（槓子）の面子を目標にする役: 副露していない牌だけを、手牌から引く。
   const triplets =
     (wanted: readonly number[], pair: number | null) =>
     (c: readonly number[]) => {
+      // 刻子で副露した牌は、もう雀頭にできない。
+      if (melds.some(s => s.kind === 'koutsu' && s.index === pair)) return null;
       const unmatched = wanted.filter(
         t => !melds.some(s => s.kind === 'koutsu' && s.index === t)
       );
@@ -653,10 +800,7 @@ export const yakuHints = (
       reach: c => {
         const usable = (i: number) => i >= zFirst;
         const sets = solve(c, m, { shuntsu: false, usable });
-        if (!noMeld) return sets;
-        const short = honors.filter(i => (c[i] as number) < 2);
-        const lacking = short.reduce((sum, i) => sum + 2 - (c[i] as number), 0);
-        return merge(sets, reachOf(lacking - 1, short));
+        return noMeld ? merge(sets, sevenPairs(c, honors)) : sets;
       }
     });
 
@@ -711,12 +855,6 @@ export const yakuHints = (
     });
   }
 
-  // 通常の向聴数（七対子・国士無双を含む）。
-  const current = Math.min(
-    solve(counts, m)?.shanten ?? unreachable,
-    menzen && noMeld ? countChitoitsuShanten(counts) : unreachable,
-    noMeld ? countKokushiShanten(counts) : unreachable
-  );
   const shown = (id: string, shanten: number) => {
     const { kind } = entryOf(id).han;
     const yakuman = kind === 'yakuman' || kind === 'ryuiso';
@@ -794,7 +932,10 @@ export const yakuHints = (
     [
       ['honitsu', 'chinitsu'],
       ['iipeko', 'ryampeko'],
-      ['chanta', 'junchan']
+      ['chanta', 'junchan'],
+      // 順子のない形は、混全帯么九・純全帯么九ではなく、混老頭・清老頭になる。
+      ['chanta', 'honroto'],
+      ['junchan', 'chinroto']
     ] as const
   ).flatMap(([outer, inner]) => {
     const a = found.find(h => h.id === outer);

@@ -302,7 +302,19 @@ translation:
     tsumo-dealer: "{{count}} All"
     tsumo-non-dealer: "{{a}} · {{b}}"
     tsumo-non-dealer-diff: "{{a}} / {{b}}"
+  profile:
+    set: 设置个人资料
+    name: 玩家名称
+    choose: 选择图片
+    remove: 删除图片
+    note: 名称和头像对你加入的对局房间中的人可见。在房间被删除之前会保留在服务器上
+    adjust: 调整图片
+    zoom: 大小
+    apply: 确定
+    cancel: 取消
+    load-error: 无法读取该图片
   settings:
+    profile: 个人资料
     rule: 规则
     empty: 空的
     save-as: 另存为

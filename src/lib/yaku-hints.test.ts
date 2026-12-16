@@ -442,3 +442,113 @@ describe('受け入れ枚数', () => {
     }
   });
 });
+
+// 仕様: docs/spec/yaku-hints.md#対象の役
+describe('三暗刻・三色同刻・小三元・混老頭・三槓子・四槓子', () => {
+  const sanma = createRule({ players: 3 });
+  const pick = (list: ReturnType<typeof hints>, id: string) =>
+    list.find(h => h.id === id);
+  const pon = (tile: string): Meld => ({
+    type: 'pon',
+    tile: parseTiles(tile)[0] as Tile
+  });
+  const kan = (tile: string): Meld => ({
+    type: 'kan',
+    closed: true,
+    tile: parseTiles(tile)[0] as Tile
+  });
+
+  test('三暗刻: 暗刻 3 つで聴牌', () => {
+    // 222p 444p 666s がそろい、123s と 9p の単騎
+    expect(pick(hints('222444p123666s9p'), 'sananko')).toMatchObject({
+      shanten: 0,
+      tiles: 3,
+      han: 2
+    });
+  });
+
+  test('三暗刻: ポンとチーで 2 面子を副露すると、出ない', () => {
+    const chi: Meld = {
+      type: 'chii',
+      includeRed: false,
+      tile: parseTiles('1m')[0] as never
+    };
+    expect(
+      pick(hints('222444p9s', [pon('5s'), chi]), 'sananko')
+    ).toBeUndefined();
+  });
+
+  test('三色同刻: 4 麻と 3 麻', () => {
+    expect(pick(hints('111m111p11s345p99s'), 'sanshoku-doko')).toMatchObject({
+      shanten: 0,
+      tiles: 2
+    });
+    expect(
+      pick(hints('999m999p99s345p11s', [], sanma), 'sanshoku-doko')
+    ).toMatchObject({ shanten: 0, tiles: 2 });
+    // 3 麻では、2〜8 の刻子は作れない
+    expect(
+      pick(hints('222p222s345p678s1z', [], sanma), 'sanshoku-doko')
+    ).toBeUndefined();
+  });
+
+  test('3 麻では、三色同順を出さない', () => {
+    expect(ids('123m123p12s567s99p')).toContain('sanshoku-dojun');
+    expect(hints('123p123s789p789s1z', [], sanma).map(h => h.id)).not.toContain(
+      'sanshoku-dojun'
+    );
+  });
+
+  test('小三元: 三元牌の刻子 2 つと雀頭', () => {
+    expect(pick(hints('555z666z7z234p567p'), 'shosangen')).toMatchObject({
+      shanten: 0,
+      tiles: 3,
+      han: 2
+    });
+  });
+
+  test('混老頭: 刻子の形と七対子の形。混全帯么九は出さない', () => {
+    const toitoi = hints('111p999p111s99s44z');
+    expect(pick(toitoi, 'honroto')).toMatchObject({ shanten: 0, tiles: 4 });
+    expect(pick(toitoi, 'chanta')).toBeUndefined();
+    expect(pick(hints('1199m1199p1199s1z'), 'honroto')).toMatchObject({
+      shanten: 0,
+      tiles: 3
+    });
+  });
+
+  test('三槓子: 暗槓 2 つと暗刻 1 つは 1 向聴、暗槓 3 つは成立した形で数える', () => {
+    expect(
+      pick(hints('111m22p34s', [kan('5p'), kan('7s')]), 'sankantsu')
+    ).toMatchObject({ shanten: 1, han: 2 });
+    expect(
+      pick(hints('22p34s', [kan('5p'), kan('7s'), kan('1m')]), 'sankantsu')
+    ).toMatchObject({ shanten: 0 });
+  });
+
+  test('三槓子: ポンした面子は、あと 1 枚で槓子になる', () => {
+    // 暗槓 2 つ。ポンの加槓に 1 枚と、待ちの 1 枚
+    expect(
+      pick(hints('22p34s', [pon('5p'), kan('7s'), kan('1m')]), 'sankantsu')
+    ).toMatchObject({ shanten: 1 });
+  });
+
+  test('槓子がない手牌では、三槓子・四槓子を出さない', () => {
+    const list = ids('123m456p789s1122z');
+    expect(list).not.toContain('sankantsu');
+    expect(list).not.toContain('sukantsu');
+  });
+
+  test('四槓子: 暗槓 3 つと暗刻 1 つは 1 向聴', () => {
+    expect(
+      pick(hints('3s4z4z4z', [kan('5p'), kan('7s'), kan('1m')]), 'sukantsu')
+    ).toMatchObject({ shanten: 1, yakuman: true });
+  });
+
+  test('小四喜: ポンした風牌は、雀頭にしない', () => {
+    // 東をポン。南・西の刻子と北の雀頭が聴牌の形
+    expect(pick(hints('222z333z4z23p', [pon('1z')]), 'shosushi')).toMatchObject(
+      { shanten: 1 }
+    );
+  });
+});
