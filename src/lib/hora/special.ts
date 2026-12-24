@@ -457,23 +457,24 @@ export const uniqueHoras = (horas: Hora[], rule: Rule): Hora[] => {
       (a.yaku.length === 0) !== (b.yaku.length === 0)
     )
       return a.yaku.length === 0 ? 1 : -1;
+    // 点数が同じ分け方は、符が高いほうを選ぶ。仕様: docs/spec/score-calculation.md#手牌の分け方が複数あるとき
+    const af = a.type === 'mentsu' ? sumOfFu(a.fu) : 25;
+    const bf = b.type === 'mentsu' ? sumOfFu(b.fu) : 25;
     if (
       a.yaku.some(y => y.type === 'yakuman') ||
       b.yaku.some(y => y.type === 'yakuman')
     )
       return (
         sumBy(b.yaku, y => (y.type === 'yakuman' ? y.point : 0)) -
-        sumBy(a.yaku, y => (y.type === 'yakuman' ? y.point : 0))
+          sumBy(a.yaku, y => (y.type === 'yakuman' ? y.point : 0)) || bf - af
       );
     const ah = sumBy(a.yaku, y => (y.type === 'yaku' ? y.han : 0));
     const bh = sumBy(b.yaku, y => (y.type === 'yaku' ? y.han : 0));
-    if (ah >= 5 || bh >= 5) return bh - ah;
-    const af = a.type === 'mentsu' ? sumOfFu(a.fu) : 25;
-    const bf = b.type === 'mentsu' ? sumOfFu(b.fu) : 25;
+    if (ah >= 5 || bh >= 5) return bh - ah || bf - af;
     const ap = calculateBasePoint(af, ah, rule.roundedMangan, false);
     const bp = calculateBasePoint(bf, bh, rule.roundedMangan, false);
     if (ap !== bp) return bp - ap;
-    return bh - ah;
+    return bh - ah || bf - af;
   });
 
   return uniqueSorted(

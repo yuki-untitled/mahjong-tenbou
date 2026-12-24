@@ -15,12 +15,27 @@ export interface DecomposeResult {
 
 type MeldCount = 0 | 1 | 2 | 3 | 4;
 
+export const sortDecomposeResults = (
+  results: DecomposeResult[]
+): DecomposeResult[] =>
+  results
+    .map(r => [JSON.stringify([r.blocks, r.rest]), r] as const)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([, r]) => r);
+
 export const minShanten = memoize(
   (
     counts: TileCounts,
     meldCount: MeldCount
-  ): { shanten: number; results: DecomposeResult[] } =>
-    decompose_from_counts(Uint8Array.from(counts), meldCount),
+  ): { shanten: number; results: DecomposeResult[] } => {
+    const { shanten, results } = decompose_from_counts(
+      Uint8Array.from(counts),
+      meldCount
+    ) as { shanten: number; results: DecomposeResult[] };
+    // WASM は順序のない集合で返すので、ビルド環境で順序が変わらないように並べる。
+    // 仕様: docs/spec/score-calculation.md#手牌の分け方が複数あるとき
+    return { shanten, results: sortDecomposeResults(results) };
+  },
   (counts, meldCount) => `${counts.join('')}/${meldCount}`
 );
 

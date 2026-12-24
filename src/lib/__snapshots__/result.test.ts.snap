@@ -613,7 +613,7 @@ exports[`generateResult > ドラ表示牌が風牌・三元牌 1`] = `
   },
   {
     "by": "ron",
-    "fu": 38,
+    "fu": 40,
     "tile": "9s",
     "type": "mentsu",
     "yaku": [
@@ -1832,7 +1832,7 @@ exports[`generateResult > 場風・自風（東家・東場） 1`] = `
   },
   {
     "by": "ron",
-    "fu": 38,
+    "fu": 40,
     "tile": "9s",
     "type": "mentsu",
     "yaku": [
@@ -2350,7 +2350,7 @@ exports[`generateResult > 役牌 白 1`] = `
   },
   {
     "by": "ron",
-    "fu": 38,
+    "fu": 40,
     "tile": "9s",
     "type": "mentsu",
     "yaku": [
@@ -3244,7 +3244,7 @@ exports[`generateResult > 純正九蓮宝燈 1`] = `
   },
   {
     "by": "ron",
-    "fu": 34,
+    "fu": 38,
     "tile": "9m",
     "type": "mentsu",
     "yaku": [
@@ -3429,7 +3429,7 @@ exports[`generateResult > 純正九蓮宝燈ダブル役満 1`] = `
   },
   {
     "by": "ron",
-    "fu": 34,
+    "fu": 38,
     "tile": "9m",
     "type": "mentsu",
     "yaku": [
