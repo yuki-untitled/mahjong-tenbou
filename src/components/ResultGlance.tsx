@@ -77,7 +77,7 @@ export const ResultGlance: FC<ResultGlanceProps> = ({
           {/* 仕様: docs/spec/layout.md#要約の帯の打牌 */}
           <div className="flex flex-wrap gap-px">
             {result.discards.map((d, i) => (
-              <div key={i} data-glance-discard className="w-8">
+              <div key={i} data-glance-discard className="w-6">
                 <TileButton tile={d.tile} onClick={() => discard(d.tile)} />
               </div>
             ))}

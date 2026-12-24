@@ -401,6 +401,18 @@ export const applyEvent = (
     };
   }
 
+  // 仕様: docs/spec/game-room.md#ルールの共有
+  if (event.type === 'rule') {
+    if (actor !== state.creator) return fail('not-creator');
+    if (game.phase === 'ended') return fail('ended');
+    const rule = sanitizeRule(event.rule);
+    if (rule.players !== players) return fail('invalid');
+    return {
+      ok: true,
+      state: { ...state, config: { ...state.config, rule } }
+    };
+  }
+
   if (event.type === 'undo') {
     if (game.phase === 'waiting') return fail('not-started');
     const last = state.log[state.log.length - 1];

@@ -59,7 +59,7 @@ export const RoomProvider: FC<{ children?: ReactNode }> = ({ children }) => {
   // ルームに入っているときに届いた招待。確認に答えるまで、画面は切り替えない。
   const [pending, setPending] = useState<Invite | null>(null);
   const [, dispatch] = useStore();
-  useRoomSync(state);
+  useRoomSync(client, state);
   const nonce = useRef(0);
   const last = useRef<{ key: string; at: number } | null>(null);
 

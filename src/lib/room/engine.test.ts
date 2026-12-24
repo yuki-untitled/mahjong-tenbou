@@ -1081,3 +1081,24 @@ describe('焼き鳥', () => {
     ]);
   });
 });
+
+// 仕様: docs/spec/game-room.md#ルールの共有
+describe('ルールの変更', () => {
+  const base = () => createRoomState(defaultRoomConfig(createRule()), 'A', 0);
+  const change = (actor: number, players: 3 | 4 = 4) =>
+    applyEvent(
+      base(),
+      { type: 'rule', rule: createRule({ players, localYaku: ['renho'] }) },
+      actor,
+      0
+    );
+  test('作成者は変えられる。開始点は変わらない', () => {
+    const r = change(0);
+    expect(r.ok && r.state.config.rule.localYaku).toEqual(['renho']);
+    expect(r.ok && r.state.config.startPoints).toBe(25000);
+  });
+  test('作成者以外と、人数の違うルールは拒否する', () => {
+    expect(change(1)).toEqual({ ok: false, error: 'not-creator' });
+    expect(change(0, 3).ok).toBe(false);
+  });
+});

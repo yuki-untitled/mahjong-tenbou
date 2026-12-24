@@ -88,6 +88,8 @@ export type RoomEvent =
   | { type: 'ryukyoku'; kind: 'exhaustive'; tenpai: number[] }
   | { type: 'ryukyoku'; kind: 'abortive'; reason: AbortiveReason }
   | { type: 'warime'; seat: number | null }
+  /** 作成者が、ルームのルールを変える（人数は変えられない）。 */
+  | { type: 'rule'; rule: Rule }
   | { type: 'undo' }
   | { type: 'end' };
 
