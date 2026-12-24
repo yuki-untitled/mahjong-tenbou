@@ -48,6 +48,8 @@ export interface RoomRecord {
   tokenHashes: (string | null)[];
   /** 表示専用の端末の鍵の確認用の値（古いものから消す）。この項目がない記録は、空として扱う。 */
   displayTokenHashes?: string[];
+  /** 引き継ぎで無効になった鍵の確認用の値（古いものから消す）。仕様: docs/spec/game-room.md#参加 */
+  replacedTokenHashes?: string[];
   /** 席ごとのアイコン画像。この項目がない記録は、すべてなしとして扱う。仕様: docs/spec/profile.md#サーバー */
   icons?: SeatIcons;
   state: RoomState;
@@ -134,6 +136,30 @@ export class RoomStore {
     return rec.tokenHashes.findIndex(x => x !== null && safeEqual(x, h));
   }
 
+  /** 引き継ぎで無効になった鍵か。 */
+  isReplacedToken(rec: RoomRecord, token: unknown): boolean {
+    if (typeof token !== 'string' || token.length === 0) return false;
+    const h = hashToken(token);
+    return (rec.replacedTokenHashes ?? []).some(x => safeEqual(x, h));
+  }
+
+  /** 開始前に席を出た人の席を空ける。開始後は何もしない。空けたら true。 */
+  // 仕様: docs/spec/game-room.md#参加
+  release(rec: RoomRecord, seat: number): boolean {
+    const { state } = rec;
+    if (state.game.phase !== 'waiting' || !state.members[seat]) return false;
+    const members = state.members.map((m, i) => (i === seat ? null : m));
+    // 作成者が出たら、残っている人に移す。
+    const next = members.findIndex(m => m !== null);
+    const creator = state.creator === seat && next >= 0 ? next : state.creator;
+    rec.state = { ...state, members, creator };
+    rec.tokenHashes = rec.tokenHashes.map((h, i) => (i === seat ? null : h));
+    rec.icons = this.iconsOf(rec).map((x, i) => (i === seat ? null : x));
+    rec.lastActive = this.now();
+    this.persist(rec);
+    return true;
+  }
+
   /** 席ごとのアイコン画像。 */
   iconsOf(rec: RoomRecord): SeatIcons {
     return Array.from(
@@ -210,24 +236,36 @@ export class RoomStore {
     )
       return { ok: false, error: 'bad-request' };
     const s = seat as number;
-    const occupied = rec.state.members[s] !== null;
+    const current = rec.state.members[s] ?? null;
     let members = rec.state.members;
-    if (occupied) {
-      if (!takeover) return { ok: false, error: 'seat-taken' };
-    } else {
-      const name = normalizeName(nameRaw);
-      if (name === null) return { ok: false, error: 'invalid-name' };
-      members = members.map((m, i) => (i === s ? { name } : m));
-      // 引き継ぐときは、席のアイコンを変えない。空いた席に着くときだけ設定する。
+    let creator = rec.state.creator;
+    if (current !== null && !takeover)
+      return { ok: false, error: 'seat-taken' };
+    // 引き継ぐときに名前がなければ、席の名前とアイコンのままにする。
+    const name = normalizeName(nameRaw);
+    if (current === null && name === null)
+      return { ok: false, error: 'invalid-name' };
+    if (name !== null) {
+      // 同じ名前のままアイコンが届かないときは、アイコンを残す。
+      const keepIcon = current?.name === name && !isIcon(iconRaw);
       rec.icons = this.iconsOf(rec).map((x, i) =>
-        i === s ? (isIcon(iconRaw) ? iconRaw : null) : x
+        i !== s || keepIcon ? x : isIcon(iconRaw) ? iconRaw : null
       );
+      // 全員が出たあとに最初に座った人を、作成者にする。
+      if (members.every(m => m === null)) creator = s;
+      members = members.map((m, i) => (i === s ? { name } : m));
     }
+    // 引き継がれた端末には、そのことを伝える。
+    const old = rec.tokenHashes[s];
+    if (old)
+      rec.replacedTokenHashes = [...(rec.replacedTokenHashes ?? []), old].slice(
+        -displayTokenLimit
+      );
     const token = randomBytes(24).toString('base64url');
     rec.tokenHashes = rec.tokenHashes.map((h, i) =>
       i === s ? hashToken(token) : h
     );
-    rec.state = { ...rec.state, members };
+    rec.state = { ...rec.state, members, creator };
     rec.lastActive = this.now();
     this.persist(rec);
     return { ok: true, record: rec, seat: s, token };

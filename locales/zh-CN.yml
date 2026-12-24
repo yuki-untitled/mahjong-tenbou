@@ -571,6 +571,7 @@ translation:
     take-over: 接管
     take-over-title: 要接管这个座位吗？
     take-over-message: "将把 {{name}} 的座位接管到本设备。原设备将无法再操作。"
+    take-over-rename: '座位名称将变为“{{name}}”。'
     back: 返回
     seat-number: "座位 {{count}}"
     you: 你
@@ -594,6 +595,7 @@ translation:
     display-base-seat: 放在下方的座位
     display-fullscreen: 全屏
     display-exit-fullscreen: 退出全屏
+    display-passphrase: '口令'
     display-leave-message: 将此设备从仅显示模式移除。座位、点数和记录不变。
     score-view-actual: 实际点数
     score-view-from-start: 相对起始点的增减
@@ -601,6 +603,7 @@ translation:
     score-view-from-top: 与第一名的差
     leave: 离开房间
     leave-message: 将清除本设备的座位信息并离开房间。返回需要房间代码和口令。
+    leave-waiting-message: '空出座位并离开房间。返回时需要房间代码和口令。'
     connecting: 正在连接…
     offline: 连接已断开。重新连接后将更新为最新状态。
     lost-gone: 房间已被删除，或本设备的座位已失效。

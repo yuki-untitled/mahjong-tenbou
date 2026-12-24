@@ -571,6 +571,7 @@ translation:
     take-over: 引き継ぐ
     take-over-title: 席を引き継ぎますか？
     take-over-message: "{{name}} さんの席を、この端末に引き継ぎます。元の端末は操作できなくなります。"
+    take-over-rename: '席の名前は「{{name}}」になります。'
     back: 戻る
     seat-number: "席 {{count}}"
     you: あなた
@@ -594,6 +595,7 @@ translation:
     display-base-seat: 下に置く席
     display-fullscreen: 全画面
     display-exit-fullscreen: 全画面を終了
+    display-passphrase: '合言葉'
     display-leave-message: この端末を表示専用から外します。ルームの席・点数・記録は変わりません。
     score-view-actual: 実際の点数
     score-view-from-start: 開始点からの増減
@@ -601,6 +603,7 @@ translation:
     score-view-from-top: トップとの差
     leave: ルームを出る
     leave-message: この端末の席の情報を消して、ルームから出ます。同じ席に戻るには、ルームコードと合言葉が必要です。
+    leave-waiting-message: '席を空けて、ルームから出ます。戻るには、ルームコードと合言葉が必要です。'
     connecting: 接続しています…
     offline: 通信が切れています。再接続すると、最新の状態に更新されます。
     lost-gone: ルームが削除されたか、この端末の席が無効になりました。

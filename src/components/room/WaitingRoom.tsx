@@ -71,7 +71,7 @@ export const WaitingRoom: FC = () => {
       {leaving && (
         <Confirm
           title={t('room.leave')}
-          message={t('room.leave-message')}
+          message={t('room.leave-waiting-message')}
           confirmLabel={t('room.leave')}
           danger
           onConfirm={() => client.leave()}

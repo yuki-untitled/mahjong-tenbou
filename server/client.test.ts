@@ -306,3 +306,75 @@ describe('RoomClient', () => {
     expect(back.session?.seat).toBe(-1);
   });
 });
+
+// 仕様: docs/spec/game-room.md#参加
+describe('着席と引き継ぎ', () => {
+  const setup = async () => {
+    const a = newClient();
+    const created = await a.c.create({
+      config: config(),
+      pass: '1234',
+      name: 'A',
+      seat: 0
+    });
+    if (!created.ok) throw new Error();
+    return { a, code: created.value.code };
+  };
+  const join = (
+    c: RoomClient,
+    code: string,
+    seat: number,
+    name?: string,
+    takeover = false
+  ) =>
+    c.join({
+      code,
+      pass: '1234',
+      seat,
+      takeover,
+      ...(name === undefined ? {} : { name })
+    });
+
+  test('開始前に出ると席が空き、作成者は残った人に移る', async () => {
+    const { a, code } = await setup();
+    const b = newClient().c;
+    await join(b, code, 1, 'B');
+    a.c.leave();
+    const s = await waitFor(b, s => s.room?.members[0] === null);
+    expect(s.room?.creator).toBe(1);
+    const c = newClient().c;
+    expect((await join(c, code, 0, 'C')).ok).toBe(true);
+  });
+
+  test('全員が出たあと、最初に座った人が作成者になる', async () => {
+    const { a, code } = await setup();
+    a.c.leave();
+    const b = newClient().c;
+    await waitFor(b, () => true);
+    await new Promise(r => setTimeout(r, 50));
+    await join(b, code, 2, 'B');
+    expect(b.getState().room?.creator).toBe(2);
+  });
+
+  test('名前を入れて引き継ぐと名前が変わり、入れなければそのまま', async () => {
+    const { code } = await setup();
+    const b = newClient().c;
+    await join(b, code, 0, undefined, true);
+    expect(b.getState().room?.members[0]?.name).toBe('A');
+    const c = newClient().c;
+    await join(c, code, 0, 'C', true);
+    expect(c.getState().room?.members[0]?.name).toBe('C');
+  });
+
+  test('切れている間に引き継がれた端末は、引き継ぎとして知らされる', async () => {
+    const { a, code } = await setup();
+    // biome-ignore lint/suspicious/noExplicitAny: テストで内部の接続を切る
+    (a.c as any).socket.close();
+    const b = newClient().c;
+    await join(b, code, 0, 'B', true);
+    const s = await waitFor(a.c, s => s.session === null);
+    expect(s.lost).toBe('replaced');
+    // 待たされずに、すぐ別の操作ができる。
+    expect((await a.c.preview(code, '1234')).ok).toBe(true);
+  });
+});

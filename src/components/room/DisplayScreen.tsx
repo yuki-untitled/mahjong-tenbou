@@ -12,6 +12,7 @@ import { Confirm } from './Modal';
 import { SeatAvatar } from './SeatAvatar';
 import { SeatBadges } from './SeatBadges';
 import { useSeatName } from './hooks';
+import { usePass } from './pass';
 
 const baseSeatKey = 'room-display-base-seat';
 
@@ -184,6 +185,8 @@ export const DisplayScreen: FC = () => {
   const players = room?.config.rule.players ?? 4;
   const [base, setBase] = useBaseSeat(players);
   const [leaving, setLeaving] = useState(false);
+  // あとから来た人が参加できるように、合言葉も出す。仕様: docs/spec/room-display.md#ルームコードと合言葉
+  const pass = usePass(session?.code ?? '');
   const fullscreen = useFullscreen();
   useWakeLock();
   if (room === null || session === null) return null;
@@ -205,7 +208,15 @@ export const DisplayScreen: FC = () => {
       className="fixed inset-0 z-[35] flex flex-col bg-neutral-100 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100"
     >
       <div className="flex shrink-0 items-center justify-between gap-2 px-2 pt-1">
-        <div className="font-mono text-sm opacity-70">{session.code}</div>
+        <div data-display-invite className="flex gap-3 text-sm opacity-70">
+          <div className="font-mono">{session.code}</div>
+          {pass !== null && (
+            <div>
+              {t('room.display-passphrase')}{' '}
+              <span className="font-mono">{pass}</span>
+            </div>
+          )}
+        </div>
         {status !== 'online' && (
           <div
             data-display-offline
@@ -309,11 +320,18 @@ export const DisplayScreen: FC = () => {
 const WaitingView: FC<{ room: RoomState }> = ({ room }) => {
   const { t } = useTranslation();
   const { state } = useRoom();
+  const pass = usePass(state.session?.code ?? '');
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 p-4">
       <div className="font-mono text-5xl font-bold tracking-widest">
         {state.session?.code}
       </div>
+      {pass !== null && (
+        <div className="text-2xl">
+          {t('room.display-passphrase')}{' '}
+          <span className="font-mono font-bold tracking-widest">{pass}</span>
+        </div>
+      )}
       <div className="flex flex-col gap-1">
         {room.members.map((m, i) => (
           <div key={i} className="flex items-center gap-2 text-xl">

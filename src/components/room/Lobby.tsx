@@ -277,13 +277,14 @@ const JoinForm: FC = () => {
       code,
       pass,
       seat: s,
-      // 引き継ぐときは、席の名前とアイコンのままにする。
-      ...(take
-        ? { takeover: true }
-        : {
+      // 引き継ぐときに名前が空なら、席の名前とアイコンのままにする。
+      ...(take ? { takeover: true } : {}),
+      ...(!take || validName
+        ? {
             name: name.trim(),
             ...(profile.icon === null ? {} : { icon: profile.icon })
-          })
+          }
+        : {})
     });
     setBusy(false);
     if (r.ok) {
@@ -291,6 +292,11 @@ const JoinForm: FC = () => {
       clearInvite();
     } else {
       setTakeover(null);
+      // 一覧が古いので、取り直す。仕様: docs/spec/game-room.md#参加
+      if (r.error === 'seat-taken') {
+        const latest = await client.preview(code, pass);
+        if (latest.ok) setPreview(latest.value);
+      }
       setError(t(`room.errors.${r.error}`));
     }
   };
@@ -433,9 +439,13 @@ const JoinForm: FC = () => {
       {takeover !== null && (
         <Confirm
           title={t('room.take-over-title')}
-          message={t('room.take-over-message', {
+          message={`${t('room.take-over-message', {
             name: preview?.members[takeover] ?? ''
-          })}
+          })}${
+            validName && trimmed !== preview?.members[takeover]
+              ? ` ${t('room.take-over-rename', { name: trimmed })}`
+              : ''
+          }`}
           confirmLabel={t('room.take-over')}
           busy={busy}
           onConfirm={() => join(takeover, true)}

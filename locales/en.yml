@@ -573,6 +573,7 @@ translation:
     take-over: Take over
     take-over-title: Take over this seat?
     take-over-message: "This device will take over {{name}}'s seat. The previous device will no longer be able to play."
+    take-over-rename: 'The seat will be renamed to “{{name}}”.'
     back: Back
     seat-number: "Seat {{count}}"
     you: You
@@ -596,6 +597,7 @@ translation:
     display-base-seat: Seat at the bottom
     display-fullscreen: Full screen
     display-exit-fullscreen: Exit full screen
+    display-passphrase: 'Passphrase'
     display-leave-message: This removes this device as a display. Seats, scores and the log stay as they are.
     score-view-actual: Actual score
     score-view-from-start: Change from start
@@ -603,6 +605,7 @@ translation:
     score-view-from-top: Difference from top
     leave: Leave Room
     leave-message: This will clear this device's seat and leave the room. You need the room code and passphrase to return.
+    leave-waiting-message: 'Your seat becomes empty and you leave the room. You need the room code and passphrase to come back.'
     connecting: Connecting…
     offline: Disconnected. The latest state will load when the connection returns.
     lost-gone: The room was deleted or this device's seat is no longer valid.

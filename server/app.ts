@@ -313,6 +313,15 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
           }
           const seat =
             typeof rec === 'undefined' ? -1 : store.seatOfToken(rec, msg.token);
+          // 引き継がれた端末の復帰は、合言葉の失敗に数えない。
+          if (
+            typeof rec !== 'undefined' &&
+            seat < 0 &&
+            store.isReplacedToken(rec, msg.token)
+          ) {
+            sendError(ws, 'replaced');
+            return;
+          }
           if (typeof rec === 'undefined' || seat < 0) {
             failures.fail(conn.ip);
             sendError(ws, 'join-failed');
@@ -354,7 +363,7 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
           });
           return;
         }
-        const wasEmpty = rec.state.members[msg.seat ?? -1] === null;
+        const iconBefore = store.iconsOf(rec)[msg.seat ?? -1];
         const result = store.join(
           rec,
           msg.name,
@@ -375,10 +384,21 @@ export const createRoomServer = (options: ServerOptions): RunningServer => {
           room: rec.state,
           icons: store.iconsOf(rec)
         });
-        // 新しいアイコンは、席に着いたときだけ、ほかの端末へ送る。仕様: docs/spec/profile.md#サーバー
-        if (wasEmpty && store.iconsOf(rec)[result.seat] !== null)
+        // アイコンは、変わったときだけ、ほかの端末へ送る。仕様: docs/spec/profile.md#サーバー
+        if (store.iconsOf(rec)[result.seat] !== iconBefore)
           broadcastIcons(rec, conn);
         broadcast(rec);
+        return;
+      }
+
+      case 'leave': {
+        const rec = conn.record;
+        if (rec === null || conn.seat < 0) return;
+        conn.record = null;
+        if (store.release(rec, conn.seat)) {
+          broadcastIcons(rec, conn);
+          broadcast(rec);
+        }
         return;
       }
 

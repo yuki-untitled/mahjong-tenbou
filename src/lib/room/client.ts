@@ -291,6 +291,10 @@ export class RoomClient {
           return;
         }
         if (msg.code === 'replaced') {
+          // 返事を待っている要求があれば終わらせて、次の要求を待たせない。
+          const waiting = this.pending;
+          this.pending = null;
+          waiting?.resolve(null);
           this.endSession('replaced');
           return;
         }
@@ -439,8 +443,13 @@ export class RoomClient {
     this.closedByUs = true;
     if (this.reconnectTimer !== null) clearTimeout(this.reconnectTimer);
     this.reconnectTimer = null;
+    // 開始前なら、サーバーが席を空ける。
+    if (this.socket?.readyState === OPEN) this.rawSend({ type: 'leave' });
     this.socket?.close();
     this.socket = null;
+    const waiting = this.pending;
+    this.pending = null;
+    waiting?.resolve(null);
     this.saveSession(null);
     this.set({
       status: 'idle',

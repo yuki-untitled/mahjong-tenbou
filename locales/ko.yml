@@ -571,6 +571,7 @@ translation:
     take-over: 이어받기
     take-over-title: 이 자리를 이어받으시겠습니까?
     take-over-message: "{{name}}님의 자리를 이 기기로 이어받습니다. 이전 기기는 더 이상 조작할 수 없습니다."
+    take-over-rename: '자리 이름은 “{{name}}”(으)로 바뀝니다.'
     back: 뒤로
     seat-number: "자리 {{count}}"
     you: 나
@@ -594,6 +595,7 @@ translation:
     display-base-seat: 아래쪽에 둘 자리
     display-fullscreen: 전체 화면
     display-exit-fullscreen: 전체 화면 종료
+    display-passphrase: '암호'
     display-leave-message: 이 기기를 표시 전용에서 해제합니다. 자리·점수·기록은 그대로입니다.
     score-view-actual: 실제 점수
     score-view-from-start: 시작 점수 대비
@@ -601,6 +603,7 @@ translation:
     score-view-from-top: 1위와의 차이
     leave: 방 나가기
     leave-message: 이 기기의 자리 정보를 지우고 방에서 나갑니다. 다시 돌아오려면 방 코드와 암호가 필요합니다.
+    leave-waiting-message: '자리를 비우고 방에서 나갑니다. 돌아오려면 방 코드와 암호가 필요합니다.'
     connecting: 연결 중…
     offline: 연결이 끊어졌습니다. 다시 연결되면 최신 상태로 갱신됩니다.
     lost-gone: 방이 삭제되었거나 이 기기의 자리가 무효가 되었습니다.

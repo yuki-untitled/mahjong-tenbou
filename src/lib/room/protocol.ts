@@ -37,6 +37,8 @@ export type ClientMessage =
       display?: boolean;
     }
   | { type: 'event'; id: string; event: RoomEvent }
+  /** 席に着いた端末がルームを出る。開始前なら、席を空ける。 */
+  | { type: 'leave' }
   | { type: 'ping' };
 
 export type ServerErrorCode =
