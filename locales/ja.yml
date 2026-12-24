@@ -446,6 +446,8 @@ translation:
     rule: ルール
     empty: 空
     save-as: 名前を付けて保存
+    save-new: '新しいルールとして保存'
+    same-as: '今の内容は「{{name}}」と同じです'
     overwrite-save: 上書き保存
     name: 名前
     untitled-rule: 無題のルール

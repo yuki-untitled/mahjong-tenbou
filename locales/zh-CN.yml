@@ -446,6 +446,8 @@ translation:
     rule: 规则
     empty: 空的
     save-as: 另存为
+    save-new: '另存为新规则'
+    same-as: '当前内容与“{{name}}”相同'
     overwrite-save: 覆盖保存
     name: 名
     untitled-rule: 无标题规则

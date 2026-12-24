@@ -448,6 +448,8 @@ translation:
     rule: Rule
     empty: Empty
     save-as: Save as
+    save-new: 'Save as a new rule'
+    same-as: 'Same settings as "{{name}}"'
     overwrite-save: Overwrite save
     name: Name
     untitled-rule: Untitled Rule

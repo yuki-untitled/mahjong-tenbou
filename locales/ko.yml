@@ -446,6 +446,8 @@ translation:
     rule: 룰
     empty: 공백
     save-as: 저장
+    save-new: '새 룰로 저장'
+    same-as: '지금 내용은 "{{name}}"과(와) 같습니다'
     overwrite-save: 덮어쓰기
     name: 이름
     untitled-rule: 무제-룰

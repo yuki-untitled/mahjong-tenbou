@@ -9,6 +9,7 @@ import {
 } from 'react-icons/md';
 import { useStore } from '../contexts/store';
 import { findRuleName, resolveDefaultRule, rulesForPlayers } from '../lib/rule';
+import { Button } from './ui/Button';
 import { DefaultBadge } from './ui/DefaultBadge';
 import { Dropdown } from './ui/Dropdown';
 import { PlayersBadge } from './ui/PlayersBadge';
@@ -19,6 +20,8 @@ export const RuleSettings: FC = () => {
   const [{ currentRule, savedRules, defaultRuleNames }, dispatch] = useStore();
   const [openPresetMenu, setOpenPresetMenu] = useState(false);
   const [newRuleName, setNewRuleName] = useState('');
+  const [saving, setSaving] = useState(false);
+  const name = newRuleName.trim();
   const { t } = useTranslation();
 
   const ruleName = findRuleName(savedRules, currentRule);
@@ -116,57 +119,59 @@ export const RuleSettings: FC = () => {
                   </button>
                 </div>
               ))}
-              {typeof ruleName === 'undefined' && (
-                <>
-                  <div className="my-1 border-t border-neutral-300 dark:border-neutral-700" />
-                  <div className="flex items-center gap-2 px-2">
-                    <MdCheck className="invisible" />
-                    <div className="select-none pt-1 text-sm text-neutral-500">
-                      {t(
-                        typeof savedRules[newRuleName] === 'undefined'
-                          ? 'settings.save-as'
-                          : 'settings.overwrite-save'
-                      )}
-                    </div>
-                  </div>
-                  <div className="group flex items-center gap-2 p-2">
-                    <MdCheck className="invisible" />
-                    <input
-                      type="text"
-                      size={1}
-                      placeholder={t('settings.name') as string}
-                      className="w-full rounded-md border border-neutral-300 bg-white p-1 transition dark:border-neutral-700 dark:bg-black"
-                      onInput={e => setNewRuleName(e.currentTarget.value)}
-                      onKeyDown={e => {
-                        if (e.key === 'Enter' && newRuleName.length !== 0) {
-                          dispatch({
-                            type: 'save-current-rule',
-                            payload: newRuleName
-                          });
-                          setNewRuleName('');
-                          e.preventDefault();
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="flex items-center justify-center rounded-md p-2 hover:bg-blue-500 hover:text-white disabled:text-neutral-500 disabled:hover:bg-transparent disabled:hover:text-neutral-500"
-                      disabled={newRuleName.length === 0}
-                      onClick={() => {
-                        dispatch({
-                          type: 'save-current-rule',
-                          payload: newRuleName
-                        });
-                        setNewRuleName('');
-                      }}
-                    >
-                      <MdSave />
-                    </button>
-                  </div>
-                </>
-              )}
             </div>
           </Dropdown>
+          {/* 仕様: docs/spec/settings.md#新しいルールとして保存 */}
+          <Button
+            fullWidth
+            onClick={() => {
+              setSaving(saving => !saving);
+              setNewRuleName('');
+            }}
+          >
+            <span className="w-full">{t('settings.save-new')}</span>
+          </Button>
+          {saving && (
+            <form
+              className="flex flex-col gap-1"
+              onSubmit={e => {
+                e.preventDefault();
+                if (name.length === 0) return;
+                dispatch({ type: 'save-current-rule', payload: name });
+                setNewRuleName('');
+                setSaving(false);
+              }}
+            >
+              {ruleName !== undefined && (
+                <div className="text-sm text-neutral-600 dark:text-neutral-400">
+                  {t('settings.same-as', { name: ruleName })}
+                </div>
+              )}
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  size={1}
+                  aria-label={t('settings.name')}
+                  placeholder={t('settings.name')}
+                  className="min-h-9 w-full rounded-md border border-neutral-300 bg-white px-2 transition dark:border-neutral-700 dark:bg-black"
+                  value={newRuleName}
+                  onChange={e => setNewRuleName(e.target.value)}
+                />
+                <button
+                  type="submit"
+                  className="flex min-h-9 shrink-0 items-center gap-1 rounded-md bg-blue-600 px-3 text-white transition hover:bg-blue-700 disabled:opacity-40"
+                  disabled={name.length === 0}
+                >
+                  <MdSave />
+                  {t(
+                    Object.hasOwn(savedRules, name)
+                      ? 'settings.overwrite-save'
+                      : 'settings.save-as'
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
         </div>
       </section>
       {/* 人数ごとのデフォルトのルール。仕様: docs/spec/default-rules.md#指定のしかた */}
