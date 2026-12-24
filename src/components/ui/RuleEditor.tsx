@@ -2,6 +2,12 @@ import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../../contexts/store';
 import {
+  type LocalHan,
+  localYakuIds,
+  localYakuTable,
+  sortLocalYaku
+} from '../../lib/local-yaku';
+import {
   type Rule,
   isSanma,
   isValidNotenPenalty,
@@ -10,6 +16,7 @@ import {
   isValidYakitoriPoints,
   isValidYakitoriPt
 } from '../../lib/rule';
+import { Button } from './Button';
 import {
   SettingsGroup,
   SettingsNumberRow,
@@ -60,6 +67,14 @@ export const RuleEditor: FC<RuleEditorProps> = ({
   ] = useStore();
   const { t } = useTranslation();
   const set = (diff: Partial<Rule>) => onChange({ ...rule, ...diff });
+  const hanText = (han: LocalHan) =>
+    han.kind === 'yakuman'
+      ? t('result.yakuman')
+      : han.kind === 'kui'
+        ? t('yaku-list.han-kui', { menzen: han.menzen, open: han.open })
+        : han.kind === 'menzen-only'
+          ? t('yaku-list.han-menzen-only', { count: han.han })
+          : t('result.han', { count: han.han });
 
   return (
     <div className="flex flex-col gap-4">
@@ -225,6 +240,48 @@ export const RuleEditor: FC<RuleEditorProps> = ({
             }
           />
         )}
+      </SettingsGroup>
+      {/* 仕様: docs/spec/local-yaku.md#ルールの項目 */}
+      <SettingsGroup heading={t('settings.group-local-yaku')}>
+        <SettingsSwitchRow
+          label={t('settings.local-shibari')}
+          caption={t('settings.local-shibari-caption')}
+          checked={rule.localYakuShibari}
+          onChange={localYakuShibari => set({ localYakuShibari })}
+        />
+        <div className="flex gap-2 px-3 py-2">
+          <Button
+            fullWidth
+            onClick={() =>
+              set({ localYaku: [...localYakuIds], openRiichi: true })
+            }
+          >
+            <span className="w-full">{t('settings.local-all-on')}</span>
+          </Button>
+          <Button
+            fullWidth
+            onClick={() => set({ localYaku: [], openRiichi: false })}
+          >
+            <span className="w-full">{t('settings.local-all-off')}</span>
+          </Button>
+        </div>
+        {localYakuIds.map(id => (
+          <SettingsSwitchRow
+            key={id}
+            label={t(`yaku.${id}`)}
+            caption={hanText(localYakuTable[id].han)}
+            checked={rule.localYaku.includes(id)}
+            onChange={checked =>
+              set({
+                localYaku: sortLocalYaku(
+                  checked
+                    ? [...rule.localYaku, id]
+                    : rule.localYaku.filter(x => x !== id)
+                )
+              })
+            }
+          />
+        ))}
       </SettingsGroup>
     </div>
   );

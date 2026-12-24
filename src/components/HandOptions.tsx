@@ -5,6 +5,8 @@ import {
   type Riichi,
   closedRiichiKinds,
   isOpenRiichi,
+  localOptionKeys,
+  localOptionYaku,
   riichiKinds
 } from '../lib/input';
 import { ConfigItem } from './ui/ConfigItem';
@@ -17,6 +19,11 @@ export const HandOptions: FC = () => {
   const riichiOptions: readonly Riichi[] = currentRule.openRiichi
     ? riichiKinds
     : closedRiichiKinds;
+
+  // 仕様: docs/spec/local-yaku.md#状況で決まる役画面で指定するもの
+  const localOptions = localOptionKeys.filter(key =>
+    localOptionYaku[key].some(id => currentRule.localYaku.includes(id))
+  );
 
   return (
     <div className="flex flex-col gap-2">
@@ -146,6 +153,24 @@ export const HandOptions: FC = () => {
           </ConfigItem>
         </div>
       </div>
+      {localOptions.length > 0 && (
+        <div className="grid grid-cols-2 gap-2">
+          {localOptions.map(key => (
+            <ConfigItem key={key} label={t(`hand-options.${key}`)}>
+              <Segment
+                items={[t('hand-options.none'), t(`hand-options.${key}`)]}
+                index={handOptions[key] ? 1 : 0}
+                onChange={i =>
+                  dispatch({
+                    type: 'set-hand-options',
+                    payload: { ...handOptions, [key]: i === 1 }
+                  })
+                }
+              />
+            </ConfigItem>
+          ))}
+        </div>
+      )}
     </div>
   );
 };

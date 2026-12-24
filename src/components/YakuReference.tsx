@@ -120,7 +120,7 @@ export const YakuCard: FC<{
 }> = ({ entry, rule, rounded = 'rounded-md' }) => {
   const { t } = useTranslation();
   const hanText = useHanText();
-  const yakuman = entry.section === 'yakuman';
+  const yakuman = entry.han.kind === 'yakuman' || entry.han.kind === 'ryuiso';
   return (
     <section
       data-yaku={entry.id}
@@ -167,6 +167,8 @@ const SectionTitle: FC<{ section: YakuListSection }> = ({ section }) => {
       return t('result.yakuman');
     case 'dora':
       return t('yaku-list.section-dora');
+    case 'local':
+      return t('yaku-list.section-local');
   }
 };
 
@@ -193,7 +195,8 @@ const RuleSummary: FC<{ rule: Rule }> = ({ rule }) => {
             ? 'yaku-list.accumlated-on'
             : 'yaku-list.accumlated-off',
           { count: 13 }
-        )
+        ),
+        ...(rule.localYakuShibari ? [t('yaku-list.summary-shibari')] : [])
       ].join(' · ')}
     </div>
   );

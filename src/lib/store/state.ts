@@ -76,6 +76,12 @@ export const initialState: AppState = {
     chankan: false,
     haitei: false,
     tenho: false,
-    discarderRiichi: false
+    discarderRiichi: false,
+    firstTurn: false,
+    kanDiscard: false,
+    riichiDiscard: false,
+    consecutiveKan: false,
+    eighthWin: false,
+    renchanBreak: false
   }
 };

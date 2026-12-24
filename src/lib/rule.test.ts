@@ -34,6 +34,7 @@ describe('compareRules', () => {
       else if (key === 'notenPenalty') other.notenPenalty = 1000;
       else if (key === 'yakitoriPoints') other.yakitoriPoints = 5000;
       else if (key === 'yakitoriPt') other.yakitoriPt = 10;
+      else if (key === 'localYaku') other.localYaku = ['renho'];
       else throw new Error(`Unhandled key in test: ${key}`);
       expect(compareRules(defaultRule, other)).toBe(false);
     }
@@ -126,6 +127,8 @@ describe('プリセット', () => {
           ...r,
           openRiichi: false,
           openRiichiExemptsRiichiDiscarder: false,
+          localYaku: [],
+          localYakuShibari: false,
           players: 4,
           tsumoSettlement: 'tsumo-loss',
           noHatsuRyuisoDoubleYakuman: false,

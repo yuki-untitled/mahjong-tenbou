@@ -2,6 +2,7 @@ import {
   type Hora,
   generateChitoitsuHora,
   generateHora,
+  generateIrregularHora,
   generateKokushiHora,
   uniqueHoras
 } from './hora';
@@ -13,6 +14,7 @@ import {
   nukiTiles,
   usedTiles
 } from './input';
+import { isLocalYakuName } from './local-yaku';
 import type { Rule } from './rule';
 import type { Table } from './table';
 import {
@@ -72,6 +74,17 @@ interface JustHora {
 
 export type Result = HoraShanten | DiscardShanten | Tempai | JustHora | null;
 
+/** ローカル役縛りのとき、ローカル役も役満もない和了を、役なしにする。 */
+// 仕様: docs/spec/local-yaku.md#ローカル役縛り
+const applyShibari = (horas: Hora[], rule: Rule): Hora[] =>
+  rule.localYakuShibari
+    ? horas.map(h =>
+        h.yaku.some(y => y.type === 'yakuman' || isLocalYakuName(y.name))
+          ? h
+          : { ...h, yaku: [] }
+      )
+    : horas;
+
 export const generateResult = (
   table: Table,
   input: Input,
@@ -112,7 +125,13 @@ export const generateResult = (
     if (input.hand.length === 13) {
       const chitoitsuShanten = countChitoitsuShanten(handCounts);
       const kokushiShanten = countKokushiShanten(handCounts);
-      if (shanten === 0 || chitoitsuShanten === 0 || kokushiShanten === 0) {
+      const irregular = generateIrregularHora(table, input, handOptions, rule);
+      if (
+        shanten === 0 ||
+        chitoitsuShanten === 0 ||
+        kokushiShanten === 0 ||
+        irregular.length > 0
+      ) {
         const horas = [
           ...(shanten === 0
             ? generateHora(table, handOptions, results, input, rule)
@@ -121,20 +140,15 @@ export const generateResult = (
             ? generateChitoitsuHora(table, input, handOptions, rule)
             : []),
           ...(kokushiShanten === 0
-            ? generateKokushiHora(
-                table,
-                handCounts,
-                handOptions,
-                rule,
-                input.nuki
-              )
-            : [])
+            ? generateKokushiHora(table, handCounts, handOptions, rule, input)
+            : []),
+          ...irregular
         ];
         return {
           type: 'hora-shanten',
           info: {
             type: 'hora',
-            hora: uniqueHoras(horas, rule)
+            hora: uniqueHoras(applyShibari(horas, rule), rule)
           }
         };
       }
@@ -177,7 +191,10 @@ export const generateResult = (
           info: {
             type: 'hora',
             hora: uniqueHoras(
-              generateHora(table, handOptions, results, input, rule),
+              applyShibari(
+                generateHora(table, handOptions, results, input, rule),
+                rule
+              ),
               rule
             )
           }

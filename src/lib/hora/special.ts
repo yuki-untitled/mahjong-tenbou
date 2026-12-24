@@ -28,6 +28,14 @@ import {
 } from '../tile';
 import { countBy, product2, sumBy, uniqueSorted } from '../util';
 import type { Yaku, Yakuman } from '../yaku';
+import { resolveHoraTiles } from './context';
+import {
+  chitoitsuLocalYaku,
+  finishLocalYaku,
+  irregularLocalYaku,
+  localContextCounts,
+  situationalLocalYakuman
+} from './local';
 import type { Hora } from './types';
 
 const ronAndTsumo: ('ron' | 'tsumo')[] = ['ron', 'tsumo'];
@@ -74,8 +82,19 @@ export const generateChitoitsuHora = (
   })();
 
   return horaTiles.flatMap(horaTile => {
+    const context = {
+      table,
+      options,
+      rule,
+      input,
+      horaTile,
+      counts: localContextCounts(input, horaTile)
+    };
+    const local = chitoitsuLocalYaku(context);
     const yakuman: Yakuman[] = [];
+    // 大七星は、字一色に代える。仕様: docs/spec/local-yaku.md#七対子の形特殊な形の役
     if (
+      !local.some(e => e.value.name === 'daichisei') &&
       typeCounts.every((c, i) => (i < tileCountsFirstIndex.z ? c === 0 : true))
     ) {
       yakuman.push({ type: 'yakuman', name: 'tsuiso', point: 1 });
@@ -88,6 +107,9 @@ export const generateChitoitsuHora = (
           horaTile,
           yaku: [
             ...yakuman,
+            ...local.flatMap(e =>
+              e.tsumo && e.value.type === 'yakuman' ? [e.value] : []
+            ),
             {
               type: 'yakuman',
               name: table.seat === 'east' ? 'tenho' : 'chiho',
@@ -101,6 +123,9 @@ export const generateChitoitsuHora = (
     // 仕様: docs/spec/open-riichi.md#得点
     const yakumanBy = (by: 'ron' | 'tsumo'): Yakuman[] => [
       ...yakuman,
+      ...local.flatMap(e =>
+        e[by] && e.value.type === 'yakuman' ? [e.value] : []
+      ),
       ...(by === 'ron' && isOpenRiichiRonYakuman(options, rule)
         ? [
             {
@@ -251,20 +276,33 @@ export const generateChitoitsuHora = (
       });
     }
 
+    yaku.push(
+      ...local.flatMap(e =>
+        e.value.type === 'yaku'
+          ? [{ yaku: e.value, ron: e.ron, tsumo: e.tsumo }]
+          : []
+      )
+    );
+
     // 北を抜いた直後の嶺上開花は、ツモ和了のみ。
     return (
       options.rinshan && nuki > 0
         ? (['tsumo'] as ('ron' | 'tsumo')[])
         : ronAndTsumo
-    ).map(by => ({
-      type: 'chitoitsu' as const,
-      by,
-      horaTile,
-      yaku:
-        yakumanBy(by).length > 0
-          ? yakumanBy(by)
-          : yaku.flatMap(y => (y[by] ? [y.yaku] : []))
-    }));
+    ).map(by => {
+      const finished = finishLocalYaku(
+        yaku.flatMap(y => (y[by] ? [y.yaku] : [])),
+        by,
+        context
+      );
+      const all = [...yakumanBy(by), ...finished.yakuman];
+      return {
+        type: 'chitoitsu' as const,
+        by,
+        horaTile,
+        yaku: all.length > 0 ? all : finished.yaku
+      };
+    });
   });
 };
 
@@ -273,8 +311,14 @@ export const generateKokushiHora = (
   counts: TileCounts,
   options: HandOptions,
   rule: Rule,
-  nuki = 0
+  input: Input
 ): Hora[] => {
+  const { nuki } = input;
+  const local = (horaTile: Tile, by: 'tsumo' | 'ron') =>
+    situationalLocalYakuman(
+      { table, options, rule, input, horaTile, counts },
+      by
+    );
   const lack = counts.flatMap((c, i) =>
     (i % 9 === 0 || i % 9 === 8 || i >= tileCountsFirstIndex.z) && c === 0
       ? [i as TileCountsIndex]
@@ -304,7 +348,8 @@ export const generateKokushiHora = (
           type: 'yakuman',
           name: table.seat === 'east' ? 'tenho' : 'chiho',
           point: 1
-        }
+        },
+        ...local(horaTile, 'tsumo')
       ]
     }));
   }
@@ -332,9 +377,72 @@ export const generateKokushiHora = (
               point: 1
             }
           ]
-        : [])
+        : []),
+      ...local(horaTile, by)
     ]
   }));
+};
+
+/** 南北戦争・七星無靠・十三不塔・十三無靠の和了の生成。`input.hand` は 13 枚。 */
+// 仕様: docs/spec/local-yaku.md#七対子の形特殊な形の役
+export const generateIrregularHora = (
+  table: Table,
+  input: Input,
+  options: HandOptions,
+  rule: Rule
+): Hora[] => {
+  if (input.hand.length !== 13 || input.melds.length > 0) return [];
+  const handAndNuki = [...input.hand, ...nukiTiles(input.nuki)];
+  const all = [...Array(34)].map((_, i) => i as TileCountsIndex);
+  return resolveHoraTiles(
+    all,
+    handAndNuki,
+    tilesToCounts(handAndNuki),
+    rule.red
+  ).flatMap(horaTile => {
+    const counts = tilesToCounts([...input.hand, horaTile]);
+    const ids = irregularLocalYaku(counts, rule, options.tenho);
+    if (ids.length === 0) return [];
+    // 天和・地和は、和了の形がある役（南北戦争・七星無靠）にだけ足す。
+    const hasShape = ids.some(id => !id.startsWith('shisan-'));
+    return (options.tenho ? (['tsumo'] as const) : ronAndTsumo).map(by => ({
+      type: 'irregular' as const,
+      by,
+      horaTile,
+      yaku: [
+        ...ids.map(name => ({
+          type: 'yakuman' as const,
+          name: name as Yakuman['name'],
+          point: 1
+        })),
+        ...(options.tenho && hasShape
+          ? [
+              {
+                type: 'yakuman' as const,
+                name:
+                  table.seat === 'east'
+                    ? ('tenho' as const)
+                    : ('chiho' as const),
+                point: 1
+              }
+            ]
+          : []),
+        ...(by === 'ron' && isOpenRiichiRonYakuman(options, rule)
+          ? [
+              {
+                type: 'yakuman' as const,
+                name: 'open-riichi-ron' as const,
+                point: 1
+              }
+            ]
+          : []),
+        ...situationalLocalYakuman(
+          { table, options, rule, input, horaTile, counts },
+          by
+        )
+      ]
+    }));
+  });
 };
 
 export const uniqueHoras = (horas: Hora[], rule: Rule): Hora[] => {
@@ -343,6 +451,12 @@ export const uniqueHoras = (horas: Hora[], rule: Rule): Hora[] => {
     const t = compareTiles(a.horaTile, b.horaTile);
     if (t !== 0) return t;
     if (a.by !== b.by) return a.by === 'tsumo' ? 1 : -1;
+    // 縛りで和了れない分け方は、後ろにする。仕様: docs/spec/local-yaku.md#ローカル役縛り
+    if (
+      rule.localYakuShibari &&
+      (a.yaku.length === 0) !== (b.yaku.length === 0)
+    )
+      return a.yaku.length === 0 ? 1 : -1;
     if (
       a.yaku.some(y => y.type === 'yakuman') ||
       b.yaku.some(y => y.type === 'yakuman')

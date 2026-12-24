@@ -1,6 +1,12 @@
 // 役一覧画面の、載せる役・飜数の表記・牌の例。ルールに合わせて、載せる役と表記を変える。
 // 仕様: docs/spec/yaku-list.md
 import { type Meld, instantiateMeld } from './input';
+import {
+  type LocalHan,
+  isLocalYakuId,
+  localYakuIds,
+  localYakuTable
+} from './local-yaku';
 import type { Rule } from './rule';
 import { type Tile, parseTiles } from './tile';
 
@@ -12,7 +18,8 @@ export const yakuListSections = [
   'yakuman',
   'dora'
 ] as const;
-export type YakuListSection = (typeof yakuListSections)[number];
+/** `local` は、有効なローカル役があるときだけ、最後に出す。仕様: docs/spec/local-yaku.md#表示 */
+export type YakuListSection = (typeof yakuListSections)[number] | 'local';
 
 /** ダブル役満の設定を持つ、ルールの項目。 */
 export type DoubleYakumanKey = keyof Pick<
@@ -71,6 +78,19 @@ const kui = (menzen: number, open: number): HanSpec => ({
 const menzenOnly = (han: number): HanSpec => ({ kind: 'menzen-only', han });
 const yakuman = (double?: DoubleYakumanKey): HanSpec =>
   double === undefined ? { kind: 'yakuman' } : { kind: 'yakuman', double };
+
+const localHanSpec = (han: LocalHan): HanSpec =>
+  han.kind === 'yakuman' ? yakuman() : han;
+
+const localEntries: YakuListEntry[] = localYakuIds.map(id => {
+  const { han, example } = localYakuTable[id];
+  return {
+    id,
+    section: 'local',
+    han: localHanSpec(han),
+    ...(example === undefined ? {} : { example })
+  };
+});
 
 /** 例は、場風が東・自風が南（子）・赤牌なしの条件で成立する。 */
 export const yakuListEntries: readonly YakuListEntry[] = [
@@ -323,7 +343,9 @@ export const yakuListEntries: readonly YakuListEntry[] = [
   { id: 'dora', section: 'dora', han: { kind: 'per-tile' } },
   { id: 'ura-dora', section: 'dora', han: { kind: 'per-tile' } },
   { id: 'red-dora', section: 'dora', han: { kind: 'per-tile' } },
-  { id: 'nuki-dora', section: 'dora', han: { kind: 'per-tile' } }
+  { id: 'nuki-dora', section: 'dora', han: { kind: 'per-tile' } },
+  // ローカル役
+  ...localEntries
 ];
 
 /** 現在のルールで、一覧に載せる役か。 */
@@ -332,6 +354,12 @@ export const isYakuListed = (
   entry: Pick<YakuListEntry, 'id'>,
   rule: Rule
 ): boolean => {
+  if (isLocalYakuId(entry.id)) {
+    return (
+      rule.localYaku.includes(entry.id) &&
+      !(rule.players === 3 && localYakuTable[entry.id].yonmaOnly)
+    );
+  }
   switch (entry.id) {
     case 'sanshoku-dojun':
       // 3 人麻雀では、萬子の順子が作れない。
@@ -355,13 +383,19 @@ export interface YakuListSectionData {
 }
 
 /** 現在のルールに合わせた、見出しごとの役の一覧。 */
-export const yakuListFor = (rule: Rule): YakuListSectionData[] =>
-  yakuListSections.map(section => ({
+export const yakuListFor = (rule: Rule): YakuListSectionData[] => {
+  const listed = (section: YakuListSection): YakuListSectionData => ({
     section,
     entries: yakuListEntries.filter(
       e => e.section === section && isYakuListed(e, rule)
     )
-  }));
+  });
+  const local = listed('local');
+  return [
+    ...yakuListSections.map(listed),
+    ...(local.entries.length > 0 ? [local] : [])
+  ];
+};
 
 /** 役の名前の翻訳キー。ほとんどは点数計算の結果の役の名前と同じ。 */
 export const yakuNameKey = (id: string): string =>
@@ -427,7 +461,8 @@ export const yakuReadings: Readonly<Record<string, string>> = {
 };
 
 /** 役の読み。読みがない役（名前に漢字がない役）は undefined。 */
-export const yakuReading = (id: string): string | undefined => yakuReadings[id];
+export const yakuReading = (id: string): string | undefined =>
+  isLocalYakuId(id) ? localYakuTable[id].reading : yakuReadings[id];
 
 export interface NameSegment {
   text: string;

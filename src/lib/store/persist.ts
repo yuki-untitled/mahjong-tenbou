@@ -176,7 +176,13 @@ const sanitizeHandOptions = (raw: unknown): HandOptions => {
     chankan: bool(r.chankan, d.chankan),
     haitei: bool(r.haitei, d.haitei),
     tenho: bool(r.tenho, d.tenho),
-    discarderRiichi: bool(r.discarderRiichi, d.discarderRiichi)
+    discarderRiichi: bool(r.discarderRiichi, d.discarderRiichi),
+    firstTurn: bool(r.firstTurn, d.firstTurn),
+    kanDiscard: bool(r.kanDiscard, d.kanDiscard),
+    riichiDiscard: bool(r.riichiDiscard, d.riichiDiscard),
+    consecutiveKan: bool(r.consecutiveKan, d.consecutiveKan),
+    eighthWin: bool(r.eighthWin, d.eighthWin),
+    renchanBreak: bool(r.renchanBreak, d.renchanBreak)
   };
 };
 

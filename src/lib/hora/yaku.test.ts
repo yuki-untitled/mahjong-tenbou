@@ -2,6 +2,7 @@
 // 仕様: docs/spec/refactoring.md#2-役判定の分割
 import { describe, expect, test } from 'vitest';
 import type { HandOptions, Meld } from '../input';
+import { isLocalYakuId } from '../local-yaku';
 import { generateResult } from '../result';
 import type { Table } from '../table';
 import {
@@ -287,7 +288,8 @@ const negative: Record<string, Scenario[]> = {
   ]
 };
 
-const all = [...yakuNames, ...yakumanNames];
+// ローカル役は、local-yaku.test.ts で確かめる。
+const all = [...yakuNames, ...yakumanNames].filter(n => !isLocalYakuId(n));
 
 describe('網羅性', () => {
   test('全ての役・役満に、成立する例がある', () => {

@@ -67,7 +67,16 @@ describe('loadState', () => {
       defaultRuleNames: {},
       profile: { name: '', icon: null },
       currentSettingsPage: 'list',
-      handOptions: { ...v1.store.handOptions, discarderRiichi: false },
+      handOptions: {
+        ...v1.store.handOptions,
+        discarderRiichi: false,
+        firstTurn: false,
+        kanDiscard: false,
+        riichiDiscard: false,
+        consecutiveKan: false,
+        eighthWin: false,
+        renchanBreak: false
+      },
       currentRule: {
         ...v1.store.currentRule,
         players: 4,

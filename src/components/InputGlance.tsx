@@ -8,7 +8,9 @@ import {
   doraLimit,
   instantiateMeld,
   isDoubleRiichi,
-  isOpenRiichi
+  isOpenRiichi,
+  localOptionKeys,
+  localOptionYaku
 } from '../lib/input';
 import { findRuleName } from '../lib/rule';
 import type { Tile as TileType } from '../lib/tile';
@@ -86,7 +88,14 @@ export const InputGlance: FC<InputGlanceProps> = ({
       : []),
     ...(handOptions.tenho && melds.length === 0
       ? [t(`hand-options.${table.seat === 'east' ? 'tenho' : 'chiho'}`)]
-      : [])
+      : []),
+    ...localOptionKeys
+      .filter(
+        key =>
+          handOptions[key] &&
+          localOptionYaku[key].some(id => currentRule.localYaku.includes(id))
+      )
+      .map(key => t(`hand-options.${key}`))
   ].join(' · ');
 
   return (

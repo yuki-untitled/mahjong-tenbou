@@ -1,3 +1,4 @@
+import type { LocalYakuId } from './local-yaku';
 import type { Rule } from './rule';
 import { type NumberTile, type Tile, isTileInGame } from './tile';
 
@@ -121,7 +122,7 @@ export const isOpenRiichiRonYakuman = (
 // 仕様: docs/spec/open-riichi.md#ルール設定, docs/spec/sanma.md#抜きドラ
 export const normalizeHandOptions = (
   options: HandOptions,
-  rule: { openRiichi: boolean },
+  rule: { openRiichi: boolean; localYaku?: readonly LocalYakuId[] },
   nuki = 0
 ): HandOptions => {
   const riichi =
@@ -131,9 +132,22 @@ export const normalizeHandOptions = (
         ? 'double-riichi'
         : 'riichi';
   const tenho = nuki > 0 ? false : options.tenho;
-  return riichi === options.riichi && tenho === options.tenho
+  // 無効なローカル役の指定は、外す。仕様: docs/spec/local-yaku.md#状況で決まる役画面で指定するもの
+  const off = localOptionKeys.filter(
+    key =>
+      options[key] &&
+      !localOptionYaku[key].some(id => rule.localYaku?.includes(id))
+  );
+  return riichi === options.riichi &&
+    tenho === options.tenho &&
+    off.length === 0
     ? options
-    : { ...options, riichi, tenho };
+    : {
+        ...options,
+        riichi,
+        tenho,
+        ...Object.fromEntries(off.map(key => [key, false]))
+      };
 };
 
 export interface HandOptions {
@@ -145,7 +159,34 @@ export interface HandOptions {
   tenho: boolean;
   /** 放銃者が立直中か。オープン立直のロン和了の扱いにだけ使う。 */
   discarderRiichi: boolean;
+  // ローカル役の指定。仕様: docs/spec/local-yaku.md#状況で決まる役画面で指定するもの
+  /** 第 1 巡（人和・頭槓和） */
+  firstTurn: boolean;
+  /** 槓の直後の打牌でロン（槓振り） */
+  kanDiscard: boolean;
+  /** 立直の宣言牌でロン（燕返し） */
+  riichiDiscard: boolean;
+  /** 連続の槓のあとの嶺上ツモ（連開花） */
+  consecutiveKan: boolean;
+  /** 8 連続目の和了（八連荘） */
+  eighthWin: boolean;
+  /** 八連荘を阻止する和了（破回八連荘） */
+  renchanBreak: boolean;
 }
+
+/** ローカル役の指定と、その指定を使う役。どれかが有効なときだけ、指定できる。 */
+export const localOptionYaku = {
+  firstTurn: ['renho', 'tokan-ho'],
+  kanDiscard: ['kanfuri'],
+  riichiDiscard: ['tsubame-gaeshi'],
+  consecutiveKan: ['renkaiho'],
+  eighthWin: ['paarenchan'],
+  renchanBreak: ['pohoi-paarenchan']
+} as const satisfies { [K in keyof HandOptions]?: readonly LocalYakuId[] };
+
+export type LocalOptionKey = keyof typeof localOptionYaku;
+
+export const localOptionKeys = Object.keys(localOptionYaku) as LocalOptionKey[];
 
 /** ドラ表示牌・裏ドラ表示牌が、それぞれ入力できる枚数の上限。 */
 // 仕様: docs/spec/ura-dora.md#入力

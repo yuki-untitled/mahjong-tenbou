@@ -1,3 +1,23 @@
+import { type LocalYakuId, localYakuIds, localYakuTable } from './local-yaku';
+
+/** ローカル役のうち、役満でないもの・役満のもの。仕様: docs/spec/local-yaku.md */
+type LocalIds<K> = {
+  [I in LocalYakuId]: (typeof localYakuTable)[I]['han'] extends {
+    kind: 'yakuman';
+  }
+    ? K extends 'yakuman'
+      ? I
+      : never
+    : K extends 'yaku'
+      ? I
+      : never;
+}[LocalYakuId];
+
+const localNames = <K extends 'yaku' | 'yakuman'>(kind: K): LocalIds<K>[] =>
+  localYakuIds.filter(
+    id => (localYakuTable[id].han.kind === 'yakuman') === (kind === 'yakuman')
+  ) as LocalIds<K>[];
+
 export const yakuNames = [
   'riichi',
   'ippatsu',
@@ -34,7 +54,8 @@ export const yakuNames = [
   'dora',
   'ura-dora',
   'red-dora',
-  'nuki-dora'
+  'nuki-dora',
+  ...localNames('yaku')
 ] as const;
 
 /** ドラ・裏ドラ・赤ドラ・抜きドラ。これらだけのときは、役無しとして扱う。 */
@@ -67,7 +88,8 @@ export const yakumanNames = [
   'pure-churen',
   'tenho',
   'chiho',
-  'open-riichi-ron'
+  'open-riichi-ron',
+  ...localNames('yakuman')
 ] as const;
 
 export interface Yakuman {

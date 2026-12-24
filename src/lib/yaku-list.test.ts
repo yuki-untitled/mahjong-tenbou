@@ -107,7 +107,9 @@ describe('ルールによる表示の変化', () => {
 
 const withExample = yakuListEntries.filter(
   (e): e is YakuListEntry & Required<Pick<YakuListEntry, 'example'>> =>
-    e.example !== undefined
+    e.example !== undefined &&
+    // ローカル役の例は、local-yaku.test.ts で確かめる。
+    e.section !== 'local'
 );
 
 describe('牌の例', () => {
@@ -174,7 +176,7 @@ describe('牌の例', () => {
   test('牌の例を持たない役は、場面で決まる役とドラ類だけ', () => {
     expect(
       yakuListEntries
-        .filter(e => e.example === undefined)
+        .filter(e => e.example === undefined && e.section !== 'local')
         .map(e => e.id)
         .sort()
     ).toEqual(

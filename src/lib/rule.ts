@@ -1,6 +1,7 @@
 // ルール。項目を足すときは、`Rule`・`defaultRule`（と、選択肢のある項目は `allowedValues`）を直す。
 // 比較・保存データの検証・プリセットは、これらから導かれる。
 // 仕様: docs/spec/refactoring.md#3-ルール項目の定義の集約
+import { type LocalYakuId, sortLocalYaku } from './local-yaku';
 import { isRecord } from './util';
 
 export interface Rule {
@@ -26,6 +27,11 @@ export interface Rule {
   /** 放銃者が立直中のロン和了は、オープン立直を役満にしないか */
   // 仕様: docs/spec/open-riichi.md#放銃者が立直中の扱い
   openRiichiExemptsRiichiDiscarder: boolean;
+  // 仕様: docs/spec/local-yaku.md#ルールの項目
+  /** 有効なローカル役（オープン立直を除く）。表の順。 */
+  localYaku: LocalYakuId[];
+  /** ローカル役縛り（ローカル役か役満がないと和了れない） */
+  localYakuShibari: boolean;
   /** 人数（3 人麻雀 / 4 人麻雀） */
   players: 3 | 4;
   /** 3 人麻雀のツモ精算。ツモ損: 欠けた 1 人分は受け取れない。北家折半: 欠けた 1 人分を支払者 2 人で折半する。 */
@@ -129,13 +135,19 @@ export const defaultRule: Rule = {
   sukantsuDoubleYakuman: false,
   openRiichi: false,
   openRiichiExemptsRiichiDiscarder: false,
+  localYaku: [],
+  localYakuShibari: false,
   players: 4,
   tsumoSettlement: 'tsumo-loss',
   ...standardRoomFields[4]
 };
 
 type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K];
+  [K in keyof T]?: T[K] extends unknown[]
+    ? T[K]
+    : T[K] extends object
+      ? DeepPartial<T[K]>
+      : T[K];
 };
 
 export const isSanma = (rule: Pick<Rule, 'players'>) => rule.players === 3;
@@ -235,6 +247,8 @@ export const sanitizeRule = (
           redCounts.includes(r[k] as number) ? r[k] : d
         ])
       );
+    } else if (key === 'localYaku') {
+      ret[key] = Array.isArray(v) ? sortLocalYaku(v) : def;
     } else if (typeof v !== typeof def) {
       ret[key] = def;
     } else {
@@ -267,7 +281,9 @@ export const compareRules = (a: Rule, b: Rule): boolean =>
       ? a.red.m === b.red.m && a.red.p === b.red.p && a.red.s === b.red.s
       : key === 'uma'
         ? a.uma.length === b.uma.length && a.uma.every((u, i) => u === b.uma[i])
-        : a[key] === b[key]
+        : key === 'localYaku'
+          ? a.localYaku.join() === b.localYaku.join()
+          : a[key] === b[key]
   );
 
 /** 保存済みルールの中から、現在のルールと同じものの名前を返す。無ければ undefined。 */

@@ -17,6 +17,7 @@ import {
   resolveHoraTiles,
   waitingShapes
 } from './context';
+import { finishLocalYaku, mentsuLocalYaku } from './local';
 import type { Hora, MentsuContext, MentsuHora } from './types';
 import { yakuDetectors } from './yaku';
 import { tenho, yakumanDetectors } from './yakuman';
@@ -24,6 +25,7 @@ import { tenho, yakumanDetectors } from './yakuman';
 export type { Hora, MentsuHora, SpecialHora } from './types';
 export {
   generateChitoitsuHora,
+  generateIrregularHora,
   generateKokushiHora,
   uniqueHoras
 } from './special';
@@ -49,7 +51,14 @@ const horaForTile = (c: MentsuContext): Hora[] => {
     yaku
   });
 
-  const yakuman = [...yakumanDetectors.flatMap(d => d(c)), ...tenho(c)];
+  const local = mentsuLocalYaku(c);
+  const yakuman = [
+    ...yakumanDetectors.flatMap(d => d(c)),
+    ...local.flatMap(e =>
+      e.value.type === 'yakuman' ? [{ ...e, value: e.value }] : []
+    ),
+    ...tenho(c)
+  ];
   if (c.input.melds.length === 0 && c.input.nuki === 0 && c.options.tenho) {
     // 天和・地和は、ツモ和了のみ。
     return [
@@ -60,16 +69,30 @@ const horaForTile = (c: MentsuContext): Hora[] => {
     ];
   }
 
-  const yaku = yakuDetectors.flatMap(d => d(c));
-  const pick = (by: 'tsumo' | 'ron') =>
-    yakuman.some(y => y[by])
-      ? yakuman.flatMap(y => (y[by] ? [y.value] : []))
-      : yaku.flatMap(y => (y[by] ? [y.value] : []));
+  const yaku = [
+    ...yakuDetectors.flatMap(d => d(c)),
+    ...local.filter(e => e.value.type === 'yaku')
+  ];
+  const pick = (by: 'tsumo' | 'ron'): MentsuHora['yaku'] => {
+    const finished = finishLocalYaku(
+      yaku.flatMap(y => (y[by] ? [y.value] : [])),
+      by,
+      c
+    );
+    const all = [
+      ...yakuman.flatMap(y => (y[by] ? [y.value] : [])),
+      ...finished.yakuman
+    ];
+    return all.length > 0 ? all : finished.yaku;
+  };
 
   const tsumo = makeHora('tsumo', pick('tsumo'));
   const ron = makeHora('ron', pick('ron'));
 
-  if (c.options.rinshan && tsumo.yaku.some(y => y.name === 'rinshan')) {
+  if (
+    (c.options.rinshan && tsumo.yaku.some(y => y.name === 'rinshan')) ||
+    tsumo.yaku.some(y => y.name === 'renkaiho' || y.name === 'tokan-ho')
+  ) {
     return [tsumo];
   }
   if (c.options.chankan && ron.yaku.some(y => y.name === 'chankan')) {

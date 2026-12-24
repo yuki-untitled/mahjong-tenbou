@@ -17,7 +17,8 @@ export interface MentsuHora {
 }
 
 export interface SpecialHora {
-  type: 'chitoitsu' | 'kokushi';
+  /** irregular は、南北戦争などの、面子手でも七対子でもないローカル役の形 */
+  type: 'chitoitsu' | 'kokushi' | 'irregular';
   by: 'tsumo' | 'ron';
   horaTile: Tile;
   yaku: Yaku[];
