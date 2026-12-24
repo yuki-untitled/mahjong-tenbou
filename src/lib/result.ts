@@ -36,6 +36,7 @@ import {
   waitingTiles
 } from './tile/shanten';
 import { countBy, minsBy, uniqueSorted } from './util';
+import { enabledYaku } from './yaku-toggle';
 
 interface HoraInfo {
   type: 'hora';
@@ -76,14 +77,21 @@ export type Result = HoraShanten | DiscardShanten | Tempai | JustHora | null;
 
 /** ローカル役縛りのとき、ローカル役も役満もない和了を、役なしにする。 */
 // 仕様: docs/spec/local-yaku.md#ローカル役縛り
-const applyShibari = (horas: Hora[], rule: Rule): Hora[] =>
-  rule.localYakuShibari
+const applyShibari = (all: Hora[], rule: Rule): Hora[] => {
+  // 国士無双など、役満の形だけの和了も、オフの役を除く。仕様: docs/spec/yaku-toggle.md
+  const horas = all.map(h =>
+    h.type === 'mentsu' || h.type === 'chitoitsu'
+      ? h
+      : { ...h, yaku: enabledYaku(h.yaku, rule.disabledYaku) }
+  );
+  return rule.localYakuShibari
     ? horas.map(h =>
         h.yaku.some(y => y.type === 'yakuman' || isLocalYakuName(y.name))
           ? h
           : { ...h, yaku: [] }
       )
     : horas;
+};
 
 export const generateResult = (
   table: Table,

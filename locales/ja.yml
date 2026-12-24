@@ -459,6 +459,9 @@ translation:
     group-score: "点数"
     group-yakuman: "役満の扱い"
     group-local: "ローカルルール"
+    group-yaku-normal: '通常の役'
+    group-yaku-yakuman: '役満'
+    group-yaku-dora: 'ドラ'
     group-local-yaku: "ローカル役"
     local-shibari: "ローカル役縛り"
     local-shibari-caption: "ローカル役か役満がないと和了れない"

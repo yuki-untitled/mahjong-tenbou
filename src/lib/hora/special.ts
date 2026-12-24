@@ -28,6 +28,7 @@ import {
 } from '../tile';
 import { countBy, product2, sumBy, uniqueSorted } from '../util';
 import type { Yaku, Yakuman } from '../yaku';
+import { enabledYaku } from '../yaku-toggle';
 import { resolveHoraTiles } from './context';
 import {
   chitoitsuLocalYaku,
@@ -98,26 +99,6 @@ export const generateChitoitsuHora = (
       typeCounts.every((c, i) => (i < tileCountsFirstIndex.z ? c === 0 : true))
     ) {
       yakuman.push({ type: 'yakuman', name: 'tsuiso', point: 1 });
-    }
-    if (options.tenho) {
-      return [
-        {
-          type: 'chitoitsu',
-          by: 'tsumo',
-          horaTile,
-          yaku: [
-            ...yakuman,
-            ...local.flatMap(e =>
-              e.tsumo && e.value.type === 'yakuman' ? [e.value] : []
-            ),
-            {
-              type: 'yakuman',
-              name: table.seat === 'east' ? 'tenho' : 'chiho',
-              point: 1
-            }
-          ]
-        }
-      ];
     }
     // オープン立直へ放銃されたロン和了は役満。ツモ和了には影響しない。
     // 仕様: docs/spec/open-riichi.md#得点
@@ -286,7 +267,7 @@ export const generateChitoitsuHora = (
 
     // 北を抜いた直後の嶺上開花は、ツモ和了のみ。
     return (
-      options.rinshan && nuki > 0
+      options.tenho || (options.rinshan && nuki > 0)
         ? (['tsumo'] as ('ron' | 'tsumo')[])
         : ronAndTsumo
     ).map(by => {
@@ -295,12 +276,31 @@ export const generateChitoitsuHora = (
         by,
         context
       );
-      const all = [...yakumanBy(by), ...finished.yakuman];
+      const all = enabledYaku(
+        [
+          ...yakumanBy(by),
+          ...finished.yakuman,
+          ...(options.tenho
+            ? [
+                {
+                  type: 'yakuman' as const,
+                  name:
+                    table.seat === 'east'
+                      ? ('tenho' as const)
+                      : ('chiho' as const),
+                  point: 1
+                }
+              ]
+            : [])
+        ],
+        rule.disabledYaku
+      );
       return {
         type: 'chitoitsu' as const,
         by,
         horaTile,
-        yaku: all.length > 0 ? all : finished.yaku
+        yaku:
+          all.length > 0 ? all : enabledYaku(finished.yaku, rule.disabledYaku)
       };
     });
   });

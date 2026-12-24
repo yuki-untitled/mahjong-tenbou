@@ -461,6 +461,9 @@ translation:
     group-score: "Scoring"
     group-yakuman: "Yakuman variations"
     group-local: "Local rules"
+    group-yaku-normal: 'Standard yaku'
+    group-yaku-yakuman: 'Yakuman'
+    group-yaku-dora: 'Dora'
     group-local-yaku: "Local yaku"
     local-shibari: "Local yaku required"
     local-shibari-caption: "A win needs a local yaku or a yakuman"

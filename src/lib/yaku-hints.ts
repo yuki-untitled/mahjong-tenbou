@@ -1,6 +1,7 @@
 // 狙える役: 今の手牌の形から、近い役を近い順に出す。
 // 仕様: docs/spec/yaku-hints.md
 import { type Input, instantiateMeld } from './input';
+import { isLocalYakuId } from './local-yaku';
 import type { Result } from './result';
 import type { Rule } from './rule';
 import type { Table } from './table';
@@ -16,6 +17,7 @@ import {
   countKokushiShanten,
   kokushiShantenTiles
 } from './tile/shanten';
+import { localTargets } from './yaku-hints-local';
 import { type YakuListEntry, isYakuListed, yakuListEntries } from './yaku-list';
 
 /**
@@ -60,7 +62,7 @@ const suitBase = { m: 0, p: 9, s: 18 } as const;
 type Suit = keyof typeof suitBase;
 const suits: readonly Suit[] = ['m', 'p', 's'];
 
-interface Shape {
+export interface Shape {
   /** 順子（チー） */
   kind: 'shuntsu' | 'koutsu';
   /** 牌の番号（順子は、いちばん小さい牌） */
@@ -70,7 +72,7 @@ interface Shape {
   kan: boolean;
 }
 
-interface ShantenOptions {
+export interface ShantenOptions {
   shuntsu: boolean;
   koutsu: boolean;
   /** 雀頭にできる牌 */
@@ -96,7 +98,7 @@ const generalOptions: ShantenOptions = {
 };
 
 /** 役の形までの近さ。suits・honors は、受け入れの牌の集まり（数牌は 27 ビット、字牌は 7 ビット）。 */
-interface Reach {
+export interface Reach {
   shanten: number;
   suits: number;
   honors: number;
@@ -105,7 +107,7 @@ interface Reach {
 const bitOf = (index: number): [number, number] =>
   index < zFirst ? [1 << index, 0] : [0, 1 << (index - zFirst)];
 
-const reachOf = (shanten: number, tiles: readonly number[]): Reach => {
+export const reachOf = (shanten: number, tiles: readonly number[]): Reach => {
   let s = 0;
   let z = 0;
   for (const i of tiles) {
@@ -117,7 +119,7 @@ const reachOf = (shanten: number, tiles: readonly number[]): Reach => {
 };
 
 /** 近いほうを残す。同じ近さなら、受け入れの牌を合わせる。 */
-const merge = (a: Reach | null, b: Reach | null): Reach | null => {
+export const merge = (a: Reach | null, b: Reach | null): Reach | null => {
   if (a === null) return b;
   if (b === null) return a;
   if (a.shanten !== b.shanten) return a.shanten < b.shanten ? a : b;
@@ -336,7 +338,7 @@ const order = (id: string): number =>
   yakuListEntries.findIndex(e => e.id === id);
 
 /** 役 1 つの、目標の形の調べ方。 */
-interface Target {
+export interface Target {
   id: string;
   /** 13 枚（副露を含む）の手牌から、その形までの近さ。形がないときは null。 */
   reach: (counts: readonly number[]) => Reach | null;
@@ -501,8 +503,10 @@ export const yakuHints = (
   const yakuhaiTiles = [fieldWind, seatWind, ...dragons].filter(
     (x, i, a) => a.indexOf(x) === i
   );
+  // 連風牌は、場風牌がオフなら自風牌として出す。仕様: docs/spec/yaku-toggle.md#オフにした役の扱い
+  const on = (id: string) => isYakuListed({ id }, rule);
   const yakuhaiIds: string[] = yakuhaiTiles.map(x =>
-    x === fieldWind
+    x === fieldWind && (x !== seatWind || on('field-wind'))
       ? 'field-wind'
       : x === seatWind
         ? 'seat-wind'
@@ -517,7 +521,12 @@ export const yakuHints = (
     targets.push({
       id: yakuhaiIds[n] as string,
       reach: c => (own ? solve(c, m) : withNeed(c, needOf([[x, 3]]), 1)),
-      ...(x === fieldWind && x === seatWind ? { han: 2 } : {})
+      ...(x === fieldWind &&
+      x === seatWind &&
+      on('field-wind') &&
+      on('seat-wind')
+        ? { han: 2 }
+        : {})
     });
   });
 
@@ -855,9 +864,16 @@ export const yakuHints = (
     });
   }
 
+  targets.push(
+    ...localTargets({ rule, table, melds, inPlay, solve, withNeed })
+  );
+
+  // 仕様: docs/spec/yaku-hints.md#出す役の選び方と並び順
   const shown = (id: string, shanten: number) => {
     const { kind } = entryOf(id).han;
     const yakuman = kind === 'yakuman' || kind === 'ryuiso';
+    // 縛りありのときは、和了れる役だけを、近いほうから出す。
+    if (rule.localYakuShibari) return yakuman || isLocalYakuId(id);
     return shanten <= current + 1 && (!yakuman || shanten <= maxYakumanShanten);
   };
 
@@ -867,7 +883,9 @@ export const yakuHints = (
     reach: Reach
   ): YakuHint => {
     const id =
-      reach.shanten === 0 && target.variant?.match(c) === true
+      reach.shanten === 0 &&
+      target.variant?.match(c) === true &&
+      isYakuListed({ id: target.variant.id }, rule)
         ? target.variant.id
         : target.id;
     const entry = entryOf(id);
@@ -892,7 +910,13 @@ export const yakuHints = (
           n > 0 ? [counts.map((v, j) => (j === d ? v - 1 : v))] : []
         )
       : [];
-  const found: YakuHint[] = targets.flatMap(target => {
+  // オフの役と、無効なローカル役は、調べない。
+  const listed = targets.filter(
+    t =>
+      isYakuListed({ id: t.id }, rule) ||
+      (t.variant !== undefined && isYakuListed({ id: t.variant.id }, rule))
+  );
+  const found: YakuHint[] = listed.flatMap(target => {
     // 14 枚の手牌でも、この近さは「1 枚切った後の最も近い形」の向聴数である。
     const reach =
       target.perDiscard === true && discards.length > 0
@@ -949,6 +973,7 @@ export const yakuHints = (
   });
 
   return found
+    .filter(h => isYakuListed({ id: h.id }, rule))
     .filter(h => !yakuhai.includes(h) && !contained.includes(h))
     .sort(compare)
     .slice(0, maxYakuHints);

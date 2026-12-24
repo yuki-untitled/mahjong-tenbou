@@ -459,6 +459,9 @@ translation:
     group-score: "점수"
     group-yakuman: "역만 취급"
     group-local: "로컬 룰"
+    group-yaku-normal: '일반 역'
+    group-yaku-yakuman: '역만'
+    group-yaku-dora: '도라'
     group-local-yaku: "로컬 역"
     local-shibari: "로컬 역 필수"
     local-shibari-caption: "로컬 역이나 역만이 없으면 화료할 수 없음"

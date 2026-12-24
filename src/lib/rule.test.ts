@@ -35,6 +35,7 @@ describe('compareRules', () => {
       else if (key === 'yakitoriPoints') other.yakitoriPoints = 5000;
       else if (key === 'yakitoriPt') other.yakitoriPt = 10;
       else if (key === 'localYaku') other.localYaku = ['renho'];
+      else if (key === 'disabledYaku') other.disabledYaku = ['tanyao'];
       else throw new Error(`Unhandled key in test: ${key}`);
       expect(compareRules(defaultRule, other)).toBe(false);
     }
@@ -127,6 +128,7 @@ describe('プリセット', () => {
           ...r,
           openRiichi: false,
           openRiichiExemptsRiichiDiscarder: false,
+          disabledYaku: [],
           localYaku: [],
           localYakuShibari: false,
           players: 4,

@@ -459,6 +459,9 @@ translation:
     group-score: "点数"
     group-yakuman: "役满的处理"
     group-local: "本地规则"
+    group-yaku-normal: '常规役种'
+    group-yaku-yakuman: '役满'
+    group-yaku-dora: '宝牌'
     group-local-yaku: "本地役种"
     local-shibari: "本地役缚"
     local-shibari-caption: "没有本地役或役满则不能和牌"

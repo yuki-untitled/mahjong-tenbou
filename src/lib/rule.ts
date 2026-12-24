@@ -3,6 +3,7 @@
 // 仕様: docs/spec/refactoring.md#3-ルール項目の定義の集約
 import { type LocalYakuId, sortLocalYaku } from './local-yaku';
 import { isRecord } from './util';
+import { type ToggleYakuId, sortToggleYaku } from './yaku-toggle';
 
 export interface Rule {
   red: {
@@ -27,6 +28,9 @@ export interface Rule {
   /** 放銃者が立直中のロン和了は、オープン立直を役満にしないか */
   // 仕様: docs/spec/open-riichi.md#放銃者が立直中の扱い
   openRiichiExemptsRiichiDiscarder: boolean;
+  // 仕様: docs/spec/yaku-toggle.md#ルールの項目
+  /** オフにした通常の役・役満・ドラ。表の順。 */
+  disabledYaku: ToggleYakuId[];
   // 仕様: docs/spec/local-yaku.md#ルールの項目
   /** 有効なローカル役（オープン立直を除く）。表の順。 */
   localYaku: LocalYakuId[];
@@ -135,6 +139,7 @@ export const defaultRule: Rule = {
   sukantsuDoubleYakuman: false,
   openRiichi: false,
   openRiichiExemptsRiichiDiscarder: false,
+  disabledYaku: [],
   localYaku: [],
   localYakuShibari: false,
   players: 4,
@@ -247,6 +252,8 @@ export const sanitizeRule = (
           redCounts.includes(r[k] as number) ? r[k] : d
         ])
       );
+    } else if (key === 'disabledYaku') {
+      ret[key] = Array.isArray(v) ? sortToggleYaku(v) : def;
     } else if (key === 'localYaku') {
       ret[key] = Array.isArray(v) ? sortLocalYaku(v) : def;
     } else if (typeof v !== typeof def) {
@@ -283,7 +290,9 @@ export const compareRules = (a: Rule, b: Rule): boolean =>
         ? a.uma.length === b.uma.length && a.uma.every((u, i) => u === b.uma[i])
         : key === 'localYaku'
           ? a.localYaku.join() === b.localYaku.join()
-          : a[key] === b[key]
+          : key === 'disabledYaku'
+            ? a.disabledYaku.join() === b.disabledYaku.join()
+            : a[key] === b[key]
   );
 
 /** 保存済みルールの中から、現在のルールと同じものの名前を返す。無ければ undefined。 */

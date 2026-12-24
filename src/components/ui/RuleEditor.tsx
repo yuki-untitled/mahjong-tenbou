@@ -16,6 +16,11 @@ import {
   isValidYakitoriPoints,
   isValidYakitoriPt
 } from '../../lib/rule';
+import {
+  type ToggleGroup,
+  sortToggleYaku,
+  toggleGroups
+} from '../../lib/yaku-toggle';
 import { Button } from './Button';
 import {
   SettingsGroup,
@@ -241,6 +246,47 @@ export const RuleEditor: FC<RuleEditorProps> = ({
           />
         )}
       </SettingsGroup>
+      {/* 仕様: docs/spec/yaku-toggle.md#ルールの項目 */}
+      {(Object.keys(toggleGroups) as ToggleGroup[]).map(group => {
+        const ids = toggleGroups[group];
+        const rest = rule.disabledYaku.filter(
+          id => !(ids as readonly string[]).includes(id)
+        );
+        return (
+          <SettingsGroup
+            key={group}
+            heading={t(`settings.group-yaku-${group}`)}
+          >
+            <div className="flex gap-2 px-3 py-2">
+              <Button fullWidth onClick={() => set({ disabledYaku: rest })}>
+                <span className="w-full">{t('settings.local-all-on')}</span>
+              </Button>
+              <Button
+                fullWidth
+                onClick={() =>
+                  set({ disabledYaku: sortToggleYaku([...rest, ...ids]) })
+                }
+              >
+                <span className="w-full">{t('settings.local-all-off')}</span>
+              </Button>
+            </div>
+            {ids.map(id => (
+              <SettingsSwitchRow
+                key={id}
+                label={t(`yaku.${id}`)}
+                checked={!rule.disabledYaku.includes(id)}
+                onChange={checked =>
+                  set({
+                    disabledYaku: checked
+                      ? rule.disabledYaku.filter(x => x !== id)
+                      : sortToggleYaku([...rule.disabledYaku, id])
+                  })
+                }
+              />
+            ))}
+          </SettingsGroup>
+        );
+      })}
       {/* 仕様: docs/spec/local-yaku.md#ルールの項目 */}
       <SettingsGroup heading={t('settings.group-local-yaku')}>
         <SettingsSwitchRow

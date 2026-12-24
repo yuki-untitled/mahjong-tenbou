@@ -11,6 +11,7 @@ import type { Rule } from '../rule';
 import type { Table } from '../table';
 import { type Tile, tileToCountsIndex, tilesToCounts } from '../tile';
 import type { DecomposeResult } from '../tile/shanten';
+import { enabledYaku } from '../yaku-toggle';
 import {
   buildMentsuContext,
   horaTileIndices,
@@ -59,16 +60,6 @@ const horaForTile = (c: MentsuContext): Hora[] => {
     ),
     ...tenho(c)
   ];
-  if (c.input.melds.length === 0 && c.input.nuki === 0 && c.options.tenho) {
-    // 天和・地和は、ツモ和了のみ。
-    return [
-      makeHora(
-        'tsumo',
-        yakuman.flatMap(y => (y.tsumo ? [y.value] : []))
-      )
-    ];
-  }
-
   const yaku = [
     ...yakuDetectors.flatMap(d => d(c)),
     ...local.filter(e => e.value.type === 'yaku')
@@ -79,23 +70,32 @@ const horaForTile = (c: MentsuContext): Hora[] => {
       by,
       c
     );
-    const all = [
-      ...yakuman.flatMap(y => (y[by] ? [y.value] : [])),
-      ...finished.yakuman
-    ];
-    return all.length > 0 ? all : finished.yaku;
+    // 仕様: docs/spec/yaku-toggle.md#オフにした役の扱い
+    const all = enabledYaku(
+      [...yakuman.flatMap(y => (y[by] ? [y.value] : [])), ...finished.yakuman],
+      c.rule.disabledYaku
+    );
+    return all.length > 0
+      ? all
+      : enabledYaku(finished.yaku, c.rule.disabledYaku);
   };
+
+  // 天和・地和は、ツモ和了のみ。
+  if (c.input.melds.length === 0 && c.input.nuki === 0 && c.options.tenho) {
+    return [makeHora('tsumo', pick('tsumo'))];
+  }
 
   const tsumo = makeHora('tsumo', pick('tsumo'));
   const ron = makeHora('ron', pick('ron'));
 
+  const raw = (name: string) => yaku.some(y => y.value.name === name);
   if (
-    (c.options.rinshan && tsumo.yaku.some(y => y.name === 'rinshan')) ||
+    (c.options.rinshan && raw('rinshan')) ||
     tsumo.yaku.some(y => y.name === 'renkaiho' || y.name === 'tokan-ho')
   ) {
     return [tsumo];
   }
-  if (c.options.chankan && ron.yaku.some(y => y.name === 'chankan')) {
+  if (c.options.chankan && raw('chankan')) {
     return [ron];
   }
   return [tsumo, ron];

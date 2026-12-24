@@ -10,6 +10,7 @@
 | [refactoring.md](refactoring.md) | 計算ロジック・保存形式・テスト・ロケールの整理 | 実装済み |
 | [sanma.md](sanma.md) | 三人麻雀（3 麻） | 実装済み（プリセットの値は要確認） |
 | [open-riichi.md](open-riichi.md) | オープン立直（ローカルルール） | 実装済み |
+| [yaku-toggle.md](yaku-toggle.md) | 通常の役・役満・ドラのオン・オフ | 実装済み |
 | [local-yaku.md](local-yaku.md) | ローカル役（61 役）と、ローカル役・役満縛り | 実装済み |
 | [game-room.md](game-room.md) | 対局ルーム（複数端末で点数を管理） | 実装済み |
 | [room-server.md](room-server.md) | 対局ルームのサーバー（自前運用） | 実装済み |

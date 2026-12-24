@@ -360,6 +360,8 @@ export const isYakuListed = (
       !(rule.players === 3 && localYakuTable[entry.id].yonmaOnly)
     );
   }
+  // 仕様: docs/spec/yaku-toggle.md#オフにした役の扱い
+  if ((rule.disabledYaku as readonly string[]).includes(entry.id)) return false;
   switch (entry.id) {
     case 'sanshoku-dojun':
       // 3 人麻雀では、萬子の順子が作れない。
