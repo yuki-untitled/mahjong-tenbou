@@ -85,6 +85,7 @@ translation:
     ron: ロン
     no-yaku: 役無し
     yaku-hints: 狙える役
+    yaku-hints-local: '狙えるローカル役'
     yaku-hints-none: 近い役はありません
     yaku-hints-tiles: "{{count}} 枚"
     points: 点

@@ -85,6 +85,7 @@ translation:
     ron: 荣和
     no-yaku: 无役
     yaku-hints: 可以追求的役
+    yaku-hints-local: '可以追求的地方役'
     yaku-hints-none: 没有接近的役
     yaku-hints-tiles: "{{count}} 张"
     points: 点

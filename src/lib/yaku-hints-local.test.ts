@@ -1,10 +1,10 @@
 // 仕様: docs/spec/yaku-hints.md#ローカル役
 import { describe, expect, test } from 'vitest';
-import { localYakuIds, localYakuTable } from './local-yaku';
+import { isLocalYakuId, localYakuIds, localYakuTable } from './local-yaku';
 import { createRule } from './rule';
 import { input } from './testing';
 import { parseTiles, tilesToMpsz } from './tile';
-import { yakuHints } from './yaku-hints';
+import { maxYakuHints, yakuHints } from './yaku-hints';
 
 const table = { round: 'east', seat: 'south' } as const;
 /** 狙える役の対象外（状況・第 1 ツモ・待ちの形で決まる役と、和了の形がない役）。 */
@@ -54,6 +54,14 @@ describe('ローカル役の向聴数', () => {
     const found = yakuHints(input(hand), table, rule).find(h => h.id === id);
     expect(found?.shanten).toBe(0);
     expect(found?.tiles).toBeGreaterThan(0);
+  });
+
+  test('縛りがなく、手が遠くても、ローカル役は通常の役と別に出る', () => {
+    const rule = createRule({ localYaku: [...localYakuIds] });
+    const hints = yakuHints(input('234m56788p34567s'), table, rule);
+    const local = hints.filter(h => isLocalYakuId(h.id));
+    expect(local).toHaveLength(maxYakuHints);
+    expect(hints.length).toBeGreaterThan(local.length);
   });
 
   test('すべて有効な 14 枚の手牌でも、すぐに終わる', () => {

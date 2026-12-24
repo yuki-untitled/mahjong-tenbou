@@ -5,7 +5,12 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
 import { useIsDark } from '../hooks/theme';
-import { maxGlanceYakuHints, yakuHints } from '../lib/yaku-hints';
+import { isLocalYakuId } from '../lib/local-yaku';
+import {
+  type YakuHint,
+  maxGlanceYakuHints,
+  yakuHints
+} from '../lib/yaku-hints';
 import { yakuListEntries } from '../lib/yaku-list';
 import { YakuCard } from './YakuReference';
 
@@ -71,6 +76,49 @@ const YakuHintDetail: FC<{ id: string; onClose: () => void }> = ({
   );
 };
 
+/** 狙える役の行の並び。 */
+const HintRows: FC<{
+  hints: YakuHint[];
+  onSelect: (id: string) => void;
+}> = ({ hints, onSelect }) => {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-1">
+      {hints.map(h => (
+        <button
+          type="button"
+          key={h.id}
+          data-yaku-hint={h.id}
+          className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md bg-white px-3 py-2 text-left shadow transition active:bg-neutral-200 dark:bg-black dark:active:bg-neutral-700"
+          onClick={() => onSelect(h.id)}
+        >
+          <div className="font-bold">{t(`yaku.${h.id}`)}</div>
+          <div className="flex items-center gap-2 text-sm">
+            <span>
+              {h.yakuman
+                ? t(h.double ? 'result.double-yakuman' : 'result.yakuman')
+                : t('result.han', { count: h.han })}
+            </span>
+            <span
+              className={`rounded-full px-2 ${
+                h.shanten === 0
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-neutral-200 dark:bg-neutral-700'
+              }`}
+            >
+              {h.shanten === 0
+                ? t('result.tempai')
+                : t('result.shanten', { count: h.shanten })}
+              {' · '}
+              {t('result.yaku-hints-tiles', { count: h.tiles })}
+            </span>
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+};
+
 export const YakuHints: FC = () => {
   const { t } = useTranslation();
   const [detail, setDetail] = useState<string | null>(null);
@@ -79,6 +127,8 @@ export const YakuHints: FC = () => {
     () => yakuHints(input, table, currentRule),
     [input, table, currentRule]
   );
+  // 仕様: docs/spec/yaku-hints.md#ローカル役
+  const localHints = hints.filter(h => isLocalYakuId(h.id));
   return (
     <div data-yaku-hints className="flex flex-col gap-2">
       <div className="text-xl font-bold">{t('result.yaku-hints')}</div>
@@ -87,39 +137,18 @@ export const YakuHints: FC = () => {
           {t('result.yaku-hints-none')}
         </div>
       ) : (
-        <div className="flex flex-col gap-1">
-          {hints.map(h => (
-            <button
-              type="button"
-              key={h.id}
-              data-yaku-hint={h.id}
-              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md bg-white px-3 py-2 text-left shadow transition active:bg-neutral-200 dark:bg-black dark:active:bg-neutral-700"
-              onClick={() => setDetail(h.id)}
-            >
-              <div className="font-bold">{t(`yaku.${h.id}`)}</div>
-              <div className="flex items-center gap-2 text-sm">
-                <span>
-                  {h.yakuman
-                    ? t(h.double ? 'result.double-yakuman' : 'result.yakuman')
-                    : t('result.han', { count: h.han })}
-                </span>
-                <span
-                  className={`rounded-full px-2 ${
-                    h.shanten === 0
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-neutral-200 dark:bg-neutral-700'
-                  }`}
-                >
-                  {h.shanten === 0
-                    ? t('result.tempai')
-                    : t('result.shanten', { count: h.shanten })}
-                  {' · '}
-                  {t('result.yaku-hints-tiles', { count: h.tiles })}
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
+        <HintRows
+          hints={hints.filter(h => !isLocalYakuId(h.id))}
+          onSelect={setDetail}
+        />
+      )}
+      {localHints.length > 0 && (
+        <>
+          <div className="text-xl font-bold">
+            {t('result.yaku-hints-local')}
+          </div>
+          <HintRows hints={localHints} onSelect={setDetail} />
+        </>
       )}
       {detail !== null && (
         <YakuHintDetail id={detail} onClose={() => setDetail(null)} />

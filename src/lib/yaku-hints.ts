@@ -872,8 +872,10 @@ export const yakuHints = (
   const shown = (id: string, shanten: number) => {
     const { kind } = entryOf(id).han;
     const yakuman = kind === 'yakuman' || kind === 'ryuiso';
-    // 縛りありのときは、和了れる役だけを、近いほうから出す。
-    if (rule.localYakuShibari) return yakuman || isLocalYakuId(id);
+    // ローカル役は、遠くても出す。仕様: docs/spec/yaku-hints.md#ローカル役
+    if (isLocalYakuId(id)) return true;
+    // 縛りありのときは、通常の役は和了れないので、役満だけを出す。
+    if (rule.localYakuShibari) return yakuman;
     return shanten <= current + 1 && (!yakuman || shanten <= maxYakumanShanten);
   };
 
@@ -972,9 +974,12 @@ export const yakuHints = (
       : [];
   });
 
-  return found
+  const sorted = found
     .filter(h => isYakuListed({ id: h.id }, rule))
     .filter(h => !yakuhai.includes(h) && !contained.includes(h))
-    .sort(compare)
-    .slice(0, maxYakuHints);
+    .sort(compare);
+  // ローカル役と、それ以外は、別々に数える。
+  const top = (local: boolean) =>
+    sorted.filter(h => isLocalYakuId(h.id) === local).slice(0, maxYakuHints);
+  return [...top(false), ...top(true)].sort(compare);
 };

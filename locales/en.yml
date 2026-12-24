@@ -85,6 +85,7 @@ translation:
     ron: Ron
     no-yaku: No Yaku
     yaku-hints: Possible Yaku
+    yaku-hints-local: 'Possible Local Yaku'
     yaku-hints-none: No yaku are close
     yaku-hints-tiles: "{{count}} left"
     points: Points
