@@ -31,7 +31,8 @@ const PlayerCard: FC<{
   seat: number;
   me: number;
   view: ScoreView;
-}> = ({ room, seat, me, view }) => {
+  onToggle: () => void;
+}> = ({ room, seat, me, view, onToggle }) => {
   const { t } = useTranslation();
   const name = useSeatName(room.members);
   const isMe = seat === me;
@@ -54,9 +55,11 @@ const PlayerCard: FC<{
   const caption = t(`room.score-view-${signed ? view : 'actual'}`);
   if (isMe) {
     return (
-      <div
+      <button
+        type="button"
         data-score-card="me"
-        className="flex flex-col items-center gap-1 rounded-md border-2 border-blue-600 bg-white p-4 shadow dark:bg-black"
+        onClick={onToggle}
+        className="flex flex-col items-center gap-1 rounded-md border-2 border-blue-600 bg-white p-4 shadow transition active:bg-neutral-200 dark:bg-black dark:active:bg-neutral-800"
       >
         <div className="flex items-center gap-2">
           <SeatAvatar room={room} seat={seat} size="2.5rem" />
@@ -67,13 +70,15 @@ const PlayerCard: FC<{
           {text}
         </div>
         <div className="text-xs opacity-60">{caption}</div>
-      </div>
+      </button>
     );
   }
   return (
-    <div
+    <button
+      type="button"
       data-score-card="other"
-      className="flex flex-col items-center gap-1 rounded-md border border-neutral-300 bg-white p-3 shadow dark:border-neutral-700 dark:bg-black"
+      onClick={onToggle}
+      className="flex flex-col items-center gap-1 rounded-md border border-neutral-300 bg-white p-3 shadow transition active:bg-neutral-200 dark:border-neutral-700 dark:bg-black dark:active:bg-neutral-800"
     >
       <SeatAvatar room={room} seat={seat} size="2rem" />
       <div className="flex flex-wrap items-center justify-center gap-2">
@@ -84,7 +89,7 @@ const PlayerCard: FC<{
         {text}
       </div>
       <div className="text-xs opacity-60">{caption}</div>
-    </div>
+    </button>
   );
 };
 
@@ -230,18 +235,23 @@ export const GameView: FC = () => {
         className={`grid gap-2 ${others.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'}`}
       >
         {others.map(seat => (
-          <PlayerCard key={seat} room={room} seat={seat} me={me} view={view} />
+          <PlayerCard
+            key={seat}
+            room={room}
+            seat={seat}
+            me={me}
+            view={view}
+            onToggle={nextView}
+          />
         ))}
       </div>
-      <PlayerCard room={room} seat={me} me={me} view={view} />
-      <button
-        type="button"
-        data-score-view-button
-        className="min-h-11 rounded-md border border-neutral-300 bg-white px-3 py-2 shadow transition hover:bg-neutral-200 dark:border-neutral-700 dark:bg-black dark:hover:bg-neutral-800"
-        onClick={nextView}
-      >
-        {t('room.score-view')}: {t(`room.score-view-${view}`)}
-      </button>
+      <PlayerCard
+        room={room}
+        seat={me}
+        me={me}
+        view={view}
+        onToggle={nextView}
+      />
       {ended && <Standings room={room} me={me} />}
       {error !== null && (
         <div className="text-red-600 dark:text-red-400">{error}</div>

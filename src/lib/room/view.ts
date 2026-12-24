@@ -1,5 +1,6 @@
 // 対局画面の表示に使う、画面に依存しない補助関数。
 // 仕様: docs/spec/game-room.md#画面, #ルームの作成
+import type { Table, Wind } from '../table';
 import {
   type RoomState,
   passphraseLength,
@@ -7,7 +8,7 @@ import {
   roomCodeLength
 } from './types';
 
-import { type Wind, winds } from '../table';
+import { winds } from '../table';
 
 /** その局での、席の風（親が東）。 */
 export const seatWindOf = (
@@ -92,6 +93,19 @@ export const roundOf = (
   wind: roundIndex < players ? 'east' : 'south',
   number: (roundIndex % players) + 1
 });
+
+/** 点数計算の画面に入れる、場の設定。 */
+// 仕様: docs/spec/game-room.md#点数計算との連動
+export const roomTable = (room: RoomState, me: number): Table => {
+  const { players } = room.config.rule;
+  const { roundIndex, honba, deposit } = room.game;
+  return {
+    round: roundOf(roundIndex, players).wind,
+    seat: seatWindOf(me, roundIndex % players, players),
+    continue: honba,
+    deposit
+  };
+};
 
 export type DisplaySide = 'bottom' | 'right' | 'top' | 'left';
 

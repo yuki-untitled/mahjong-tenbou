@@ -595,7 +595,6 @@ translation:
     display-fullscreen: 全画面
     display-exit-fullscreen: 全画面を終了
     display-leave-message: この端末を表示専用から外します。ルームの席・点数・記録は変わりません。
-    score-view: 表示
     score-view-actual: 実際の点数
     score-view-from-start: 開始点からの増減
     score-view-from-me: 自分との差

@@ -14,6 +14,7 @@ import {
   normalizeCode,
   parseInviteHash,
   randomPass,
+  roomTable,
   roundOf,
   scoreViewValue,
   seatWindOf
@@ -209,5 +210,21 @@ describe('招待文からの取り出し', () => {
   test('コードが長すぎる・合言葉が 5 桁のときは、取り出さない部分がある', () => {
     expect(extractInvite('https://x/#/room/ABC2345?pass=1234')).toBeNull();
     expect(extractInvite('https://x/#/room/ABC234?pass=12345')?.pass).toBe('');
+  });
+});
+
+// 仕様: docs/spec/game-room.md#点数計算との連動
+describe('点数計算に入れる場の設定', () => {
+  test('南 2 局 1 本場・供託 2、自分が起家', () => {
+    const room = {
+      config: { rule: { players: 4 } },
+      game: { roundIndex: 5, honba: 1, deposit: 2 }
+    } as unknown as Parameters<typeof roomTable>[0];
+    expect(roomTable(room, 0)).toEqual({
+      round: 'south',
+      seat: 'north',
+      continue: 1,
+      deposit: 2
+    });
   });
 });

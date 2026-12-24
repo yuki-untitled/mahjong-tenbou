@@ -9,6 +9,7 @@ import { compareTiles, tilesToCounts } from '../lib/tile';
 import { countBy, sumBy, uniqueSorted } from '../lib/util';
 import { isDoraYaku } from '../lib/yaku';
 import { TileButton } from './ui/TileButton';
+import { useDiscard } from './useDiscard';
 
 const HoraSummary: FC<{ hora: Hora[] }> = ({ hora }) => {
   const [
@@ -97,6 +98,7 @@ export const DiscardItem: FC<DiscardItemProps> = ({ discard }) => {
     dispatch
   ] = useStore();
   const { t } = useTranslation();
+  const discardTile = useDiscard();
 
   const tiles = uniqueSorted(
     (discard.next.type === 'tempai'
@@ -119,17 +121,7 @@ export const DiscardItem: FC<DiscardItemProps> = ({ discard }) => {
         <div className="w-12 shrink-0">
           <TileButton
             tile={discard.tile}
-            onClick={() => {
-              const focus = inputFocus.type !== 'hand' ? inputFocus : null;
-              dispatch({
-                type: 'remove-hand-tile',
-                payload: hand.findIndex(
-                  h => compareTiles(h, discard.tile) === 0
-                )
-              });
-              if (focus !== null)
-                dispatch({ type: 'set-input-focus', payload: focus });
-            }}
+            onClick={() => discardTile(discard.tile)}
           />
         </div>
       </div>

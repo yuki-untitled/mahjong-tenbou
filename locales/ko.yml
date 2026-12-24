@@ -595,7 +595,6 @@ translation:
     display-fullscreen: 전체 화면
     display-exit-fullscreen: 전체 화면 종료
     display-leave-message: 이 기기를 표시 전용에서 해제합니다. 자리·점수·기록은 그대로입니다.
-    score-view: 표시
     score-view-actual: 실제 점수
     score-view-from-start: 시작 점수 대비
     score-view-from-me: 나와의 차이

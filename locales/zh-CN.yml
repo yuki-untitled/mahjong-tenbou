@@ -595,7 +595,6 @@ translation:
     display-fullscreen: 全屏
     display-exit-fullscreen: 退出全屏
     display-leave-message: 将此设备从仅显示模式移除。座位、点数和记录不变。
-    score-view: 显示
     score-view-actual: 实际点数
     score-view-from-start: 相对起始点的增减
     score-view-from-me: 与自己的差

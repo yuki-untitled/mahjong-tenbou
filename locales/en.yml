@@ -597,7 +597,6 @@ translation:
     display-fullscreen: Full screen
     display-exit-fullscreen: Exit full screen
     display-leave-message: This removes this device as a display. Seats, scores and the log stay as they are.
-    score-view: Show
     score-view-actual: Actual score
     score-view-from-start: Change from start
     score-view-from-me: Difference from you

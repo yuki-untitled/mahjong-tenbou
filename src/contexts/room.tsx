@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { Confirm } from '../components/room/Modal';
 import { type ClientState, RoomClient } from '../lib/room/client';
 import { parseInviteHash } from '../lib/room/view';
+import { useRoomSync } from './room-sync';
 import { useStore } from './store';
 
 /** 点数計算画面から、対局へ記録する和了の下書き。 */
@@ -58,6 +59,7 @@ export const RoomProvider: FC<{ children?: ReactNode }> = ({ children }) => {
   // ルームに入っているときに届いた招待。確認に答えるまで、画面は切り替えない。
   const [pending, setPending] = useState<Invite | null>(null);
   const [, dispatch] = useStore();
+  useRoomSync(state);
   const nonce = useRef(0);
   const last = useRef<{ key: string; at: number } | null>(null);
 

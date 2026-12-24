@@ -8,6 +8,8 @@ import { uniqueSorted } from '../lib/util';
 import { showsYakuHints } from '../lib/yaku-hints';
 import { YakuHintChips } from './YakuHints';
 import { Tile } from './tile';
+import { TileButton } from './ui/TileButton';
+import { useDiscard } from './useDiscard';
 
 const scrollMargin = 48;
 
@@ -22,6 +24,7 @@ export const ResultGlance: FC<ResultGlanceProps> = ({
   const { t } = useTranslation();
   const { height } = useWindowSize();
   const [{ input }] = useStore();
+  const discard = useDiscard();
 
   if (handOptionsPosition - height + scrollMargin < 0 || result === null)
     return null;
@@ -71,10 +74,11 @@ export const ResultGlance: FC<ResultGlanceProps> = ({
             })()}
           </div>
           <div className="shrink-0 text-sm">{t('result.discard')}</div>
+          {/* 仕様: docs/spec/layout.md#要約の帯の打牌 */}
           <div className="flex flex-wrap gap-px">
             {result.discards.map((d, i) => (
-              <div key={i} className="w-6">
-                <Tile tile={d.tile} />
+              <div key={i} data-glance-discard className="w-8">
+                <TileButton tile={d.tile} onClick={() => discard(d.tile)} />
               </div>
             ))}
           </div>
