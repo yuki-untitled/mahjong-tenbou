@@ -682,6 +682,9 @@ translation:
       timeout: 서버에서 응답이 없습니다.
   rulebook:
     tab-rules: "규칙"
+    tab-local-yaku: '로컬 역'
+    local-yaku-note: '역의 켜기·끄기는 설정의 "룰"에서 바꿉니다.'
+    local-yaku-yonma-only: '3인 마작에서는 만들 수 없음'
     players-4: "4인 마작 규칙"
     players-3: "3인 마작 규칙"
     section:

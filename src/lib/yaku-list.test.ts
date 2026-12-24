@@ -13,9 +13,11 @@ import {
 import { tilesToMpsz } from './tile';
 import {
   type YakuListEntry,
+  allLocalYaku,
   descriptionKeys,
   exampleMelds,
   exampleTiles,
+  isLocalYakuOn,
   parseReading,
   yakuListEntries,
   yakuListFor,
@@ -294,5 +296,22 @@ describe('役名のルビ', () => {
     expect(yakuReading('rinshan')).toBe('{嶺上開花|リンシャンカイホウ}');
     expect(yakuReading('churen')).toBe('{九蓮宝燈|チューレンポートウ}');
     expect(yakuReading('riichi')).toBe('{立直|リーチ}');
+  });
+});
+
+// 仕様: docs/spec/local-yaku.md#ローカル役のタブ
+describe('ローカル役のタブ', () => {
+  const ids = allLocalYaku().flatMap(s => s.entries.map(e => e.id));
+  test('オン・オフに関係なく、61 役と W オープン立直を載せる', () => {
+    expect(ids).toHaveLength(62);
+    expect(new Set(ids).size).toBe(62);
+  });
+  test('オン・オフは、現在のルールで決まる', () => {
+    expect(ids.some(id => isLocalYakuOn(id, createRule()))).toBe(false);
+    const rule = createRule({ localYaku: ['renho'] });
+    expect(ids.filter(id => isLocalYakuOn(id, rule))).toEqual(['renho']);
+    expect(isLocalYakuOn('open-riichi', createRule({ openRiichi: true }))).toBe(
+      true
+    );
   });
 });

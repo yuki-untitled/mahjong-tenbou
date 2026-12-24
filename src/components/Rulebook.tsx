@@ -1,8 +1,14 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdListAlt, MdMenuBook, MdTableView } from 'react-icons/md';
+import {
+  MdAutoAwesome,
+  MdListAlt,
+  MdMenuBook,
+  MdTableView
+} from 'react-icons/md';
 import { useStore } from '../contexts/store';
 import { type RulebookTab, rulebookTabs } from '../lib/store/state';
+import { LocalYakuReference } from './LocalYakuReference';
 import { RulebookRules } from './RulebookRules';
 import { ScoringTable } from './ScoringTable';
 import { YakuReference } from './YakuReference';
@@ -11,7 +17,8 @@ import { MenuTab } from './ui/MenuTab';
 const tabItems = [
   { id: 'rules', Icon: MdMenuBook, label: 'rulebook.tab-rules' },
   { id: 'scoring-table', Icon: MdTableView, label: 'header.scoring-table' },
-  { id: 'yaku-list', Icon: MdListAlt, label: 'header.yaku-list' }
+  { id: 'yaku-list', Icon: MdListAlt, label: 'header.yaku-list' },
+  { id: 'local-yaku', Icon: MdAutoAwesome, label: 'rulebook.tab-local-yaku' }
 ] as const satisfies readonly {
   id: RulebookTab;
   Icon: FC;
@@ -19,7 +26,7 @@ const tabItems = [
 }[];
 
 /**
- * ルールブックの画面。「ルール」「得点早見表」「役一覧」の 3 つのタブを持つ。
+ * ルールブックの画面。「ルール」「得点早見表」「役一覧」「ローカル役」の 4 つのタブを持つ。
  * タブの行は、画面の上部に置き、スクロールしても固定しない。
  */
 // 仕様: docs/spec/rulebook.md
@@ -32,7 +39,10 @@ export const Rulebook: FC = () => {
         <MenuTab
           row
           items={tabItems.map(({ id, Icon, label }) => (
-            <div key={id} className="flex items-center gap-2">
+            <div
+              key={id}
+              className="flex flex-col items-center gap-1 whitespace-nowrap text-sm sm:flex-row sm:gap-2 sm:text-base"
+            >
               <Icon />
               <div>{t(label)}</div>
             </div>
@@ -50,6 +60,7 @@ export const Rulebook: FC = () => {
       {currentRulebookTab === 'rules' && <RulebookRules />}
       {currentRulebookTab === 'scoring-table' && <ScoringTable />}
       {currentRulebookTab === 'yaku-list' && <YakuReference />}
+      {currentRulebookTab === 'local-yaku' && <LocalYakuReference />}
     </div>
   );
 };

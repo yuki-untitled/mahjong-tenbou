@@ -525,3 +525,38 @@ export const exampleMelds = (example: YakuExample): Meld[] =>
     tile: parseTiles(m.tile)[0] ?? null,
     closed: m.closed
   }));
+
+/** 「ローカル役」のタブの見出し（飜数）。 */
+export const localYakuSections = [
+  'han-1',
+  'han-2',
+  'han-3',
+  'han-5',
+  'yakuman'
+] as const;
+export type LocalYakuSection = (typeof localYakuSections)[number];
+
+const localSectionOf = (han: HanSpec): LocalYakuSection => {
+  if (han.kind === 'fixed' || han.kind === 'menzen-only')
+    return `han-${han.han}` as LocalYakuSection;
+  if (han.kind === 'kui') return `han-${han.menzen}` as LocalYakuSection;
+  return 'yakuman';
+};
+
+/** オン・オフに関係なく、全てのローカル役（オープン立直を含む）を、飜数の見出しごとに返す。 */
+// 仕様: docs/spec/local-yaku.md#ローカル役のタブ
+export const allLocalYaku = () =>
+  localYakuSections.map(section => ({
+    section,
+    entries: yakuListEntries.filter(
+      e =>
+        (e.section === 'local' ||
+          e.id === 'open-riichi' ||
+          e.id === 'double-open-riichi') &&
+        localSectionOf(e.han) === section
+    )
+  }));
+
+/** 現在のルールで、そのローカル役がオンか。 */
+export const isLocalYakuOn = (id: string, rule: Rule): boolean =>
+  isLocalYakuId(id) ? rule.localYaku.includes(id) : rule.openRiichi;

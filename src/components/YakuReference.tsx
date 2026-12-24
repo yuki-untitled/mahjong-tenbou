@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '../contexts/store';
 import type { Rule } from '../lib/rule';
@@ -117,7 +117,9 @@ export const YakuCard: FC<{
   rule: Rule;
   /** カードの角の丸み（Tailwind のクラス） */
   rounded?: string;
-}> = ({ entry, rule, rounded = 'rounded-md' }) => {
+  /** 説明の下に足す表示 */
+  footer?: ReactNode;
+}> = ({ entry, rule, rounded = 'rounded-md', footer }) => {
   const { t } = useTranslation();
   const hanText = useHanText();
   const yakuman = entry.han.kind === 'yakuman' || entry.han.kind === 'ryuiso';
@@ -148,6 +150,7 @@ export const YakuCard: FC<{
       {entry.example !== undefined && (
         <Example entry={entry as YakuListEntry & { example: object }} />
       )}
+      {footer}
     </section>
   );
 };

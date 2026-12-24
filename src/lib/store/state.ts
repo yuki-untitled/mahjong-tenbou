@@ -10,7 +10,12 @@ import {
 import type { Table } from '../table';
 
 /** ルールブックのタブ。仕様: docs/spec/rulebook.md#タブ */
-export const rulebookTabs = ['rules', 'scoring-table', 'yaku-list'] as const;
+export const rulebookTabs = [
+  'rules',
+  'scoring-table',
+  'yaku-list',
+  'local-yaku'
+] as const;
 export type RulebookTab = (typeof rulebookTabs)[number];
 
 /** 設定画面の画面。一覧・詳細 5 つ・デフォルトのルールの選択 2 つ。仕様: docs/spec/settings.md#構成 */

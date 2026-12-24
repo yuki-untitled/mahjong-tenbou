@@ -684,6 +684,9 @@ translation:
       timeout: The server did not respond.
   rulebook:
     tab-rules: "Rules"
+    tab-local-yaku: 'Local Yaku'
+    local-yaku-note: 'Turn each yaku on or off under Settings → Rule.'
+    local-yaku-yonma-only: 'Not possible in 3-player mahjong'
     players-4: "Rules for 4-player mahjong"
     players-3: "Rules for 3-player mahjong"
     section:
